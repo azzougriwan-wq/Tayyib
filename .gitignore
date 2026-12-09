@@ -6,3 +6,4 @@ android/
 *.p12
 *.jks
 resources/signing/
+__pycache__/

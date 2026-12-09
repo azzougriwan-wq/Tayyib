@@ -7,6 +7,8 @@
   var H = window.TayyibHours;
   var IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   var IS_ANDROID = /Android/i.test(navigator.userAgent);
+  // Les pages villes et cuisines n'existent que sur le site web, pas dans l'APK
+  if (IS_NATIVE) { var seoLink = document.getElementById('seoLink'); if (seoLink) seoLink.remove(); }
   var DEPS = ['75', '92', '93', '94'];
   var PRICES = ['lt15', '15-30', 'gt30'];
   var LEVELS = ['certifie', 'declare', 'non_verifie'];
@@ -543,7 +545,8 @@
   function share(id) {
     var it = state.byId.get(id);
     var base = configured(CFG.siteUrl) ? CFG.siteUrl : location.href.split('#')[0];
-    var url = base + '#r-' + id;
+    // Adresse de la page du restaurant (lisible par Google) quand elle existe, sinon la fiche dans l'appli
+    var url = it && it.page ? base + it.page : base + '#r-' + id;
     if (navigator.share && !IS_NATIVE) {
       navigator.share({ title: it ? it.name : 'Tayyib', text: it ? it.name + ' — Tayyib' : 'Tayyib', url: url }).catch(function () {});
       return;
@@ -656,7 +659,8 @@
               return '<label><input type="radio" name="theme" id="theme-' + v + '" value="' + v + '"' + (state.theme === v ? ' checked' : '') + '><span>' + esc(t('theme.' + v)) + '</span></label>';
             }).join('') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('menu.data')) + '</h3><p>' + esc(updated) + '</p><p class="hint">' + esc(t('menu.license')) + '</p></div>' +
-        '<div class="legal-links">' + extLink(siteBase() + 'mentions-legales.html', t('menu.legal'), null, 'src-link') +
+        '<div class="legal-links">' + extLink(siteBase() + 'halal/', t('menu.browse'), null, 'src-link') +
+          extLink(siteBase() + 'mentions-legales.html', t('menu.legal'), null, 'src-link') +
           extLink(siteBase() + 'confidentialite.html', t('menu.privacy'), null, 'src-link') + '</div>' +
       '</div>';
   }

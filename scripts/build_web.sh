@@ -51,7 +51,7 @@ fi
 BUILD="$(date -u +%Y%m%d%H%M)-${GITHUB_SHA:-local}"
 BUILD="${BUILD:0:24}"
 
-for f in "$OUT/config.js" "$OUT/sw.js" "$OUT/mentions-legales.html" "$OUT/confidentialite.html"; do
+for f in "$OUT/config.js" "$OUT/sw.js" "$OUT/index.html" "$OUT/mentions-legales.html" "$OUT/confidentialite.html"; do
   [ -f "$f" ] || continue
   sed -i.bak -e "s#__SITE_URL__#$SITE#g" -e "s#__REPO__#$REPO_FULL#g" -e "s#__BUILD__#$BUILD#g" "$f"
   rm -f "$f.bak"
