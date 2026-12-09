@@ -1,0 +1,3173 @@
+{
+"note": "Ville et code postal déduits des coordonnées (Géoplateforme IGN / geo.api.gouv.fr). Fichier tenu à jour automatiquement.",
+"items": {
+"n10002137296": {
+"cp": "93370",
+"city": "Montfermeil",
+"citycode": "93047",
+"src": "geopf",
+"lat": 48.90059,
+"lon": 2.555797
+},
+"n10041378589": {
+"cp": "93100",
+"city": "Montreuil",
+"citycode": "93048",
+"src": "geopf",
+"lat": 48.877945,
+"lon": 2.457781
+},
+"n10047018582": {
+"cp": "94200",
+"city": "Ivry-sur-Seine",
+"citycode": "94041",
+"src": "geopf",
+"lat": 48.817117,
+"lon": 2.379405
+},
+"n10062588715": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.892303,
+"lon": 2.363516
+},
+"n10076734491": {
+"cp": "75019",
+"city": "Paris",
+"citycode": "75119",
+"src": "geopf",
+"lat": 48.887873,
+"lon": 2.392327
+},
+"n10078448617": {
+"cp": "75019",
+"city": "Paris",
+"citycode": "75119",
+"src": "geopf",
+"lat": 48.88758,
+"lon": 2.380162
+},
+"n10125185442": {
+"cp": "75005",
+"city": "Paris",
+"citycode": "75105",
+"src": "geopf",
+"lat": 48.847636,
+"lon": 2.348032
+},
+"n1015830973": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.887565,
+"lon": 2.352336
+},
+"n10206905589": {
+"cp": "75014",
+"city": "Paris",
+"citycode": "75114",
+"src": "geopf",
+"lat": 48.828792,
+"lon": 2.316828
+},
+"n10210974744": {
+"cp": "75006",
+"city": "Paris",
+"citycode": "75106",
+"src": "geopf",
+"lat": 48.850525,
+"lon": 2.33036
+},
+"n10218148999": {
+"cp": "94140",
+"city": "Alfortville",
+"citycode": "94002",
+"src": "geopf",
+"lat": 48.814444,
+"lon": 2.413466
+},
+"n10251484596": {
+"cp": "75019",
+"city": "Paris",
+"citycode": "75119",
+"src": "geopf",
+"lat": 48.898302,
+"lon": 2.374359
+},
+"n10289977212": {
+"cp": "93300",
+"city": "Aubervilliers",
+"citycode": "93001",
+"src": "geopf",
+"lat": 48.912187,
+"lon": 2.380075
+},
+"n10290843642": {
+"cp": "93300",
+"city": "Aubervilliers",
+"citycode": "93001",
+"src": "geopf",
+"lat": 48.913066,
+"lon": 2.382655
+},
+"n10310750709": {
+"cp": "92220",
+"city": "Bagneux",
+"citycode": "92007",
+"src": "geopf",
+"lat": 48.792171,
+"lon": 2.320041
+},
+"n10553265389": {
+"cp": "75010",
+"city": "Paris",
+"citycode": "75110",
+"src": "geopf",
+"lat": 48.882605,
+"lon": 2.361165
+},
+"n10577887385": {
+"cp": "92220",
+"city": "Bagneux",
+"citycode": "92007",
+"src": "geopf",
+"lat": 48.803905,
+"lon": 2.321019
+},
+"n10580941367": {
+"cp": "75015",
+"city": "Paris",
+"citycode": "75115",
+"src": "geopf",
+"lat": 48.847519,
+"lon": 2.299695
+},
+"n10598631399": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.866733,
+"lon": 2.382194
+},
+"n10603366997": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.894107,
+"lon": 2.359692
+},
+"n10616089995": {
+"cp": "93260",
+"city": "Les Lilas",
+"citycode": "93045",
+"src": "geopf",
+"lat": 48.876509,
+"lon": 2.412886
+},
+"n10749540482": {
+"cp": "93300",
+"city": "Aubervilliers",
+"citycode": "93001",
+"src": "geopf",
+"lat": 48.904685,
+"lon": 2.390788
+},
+"n10767319939": {
+"cp": "75020",
+"city": "Paris",
+"citycode": "75120",
+"src": "geopf",
+"lat": 48.851995,
+"lon": 2.398288
+},
+"n10790509404": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.858846,
+"lon": 2.344778
+},
+"n10871837241": {
+"cp": "75010",
+"city": "Paris",
+"citycode": "75110",
+"src": "geopf",
+"lat": 48.875039,
+"lon": 2.355669
+},
+"n10876238296": {
+"cp": "75009",
+"city": "Paris",
+"citycode": "75109",
+"src": "geopf",
+"lat": 48.87368,
+"lon": 2.342322
+},
+"n10910986023": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.849237,
+"lon": 2.378442
+},
+"n10923968140": {
+"cp": "93500",
+"city": "Pantin",
+"citycode": "93055",
+"src": "geopf",
+"lat": 48.891074,
+"lon": 2.403021
+},
+"n10926044788": {
+"cp": "93210",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.916474,
+"lon": 2.362907
+},
+"n10977115830": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.893168,
+"lon": 2.339111
+},
+"n11003215745": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.827121,
+"lon": 2.379596
+},
+"n11011989587": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.853056,
+"lon": 2.387745
+},
+"n11012046079": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.85518,
+"lon": 2.384177
+},
+"n11084320504": {
+"cp": "92110",
+"city": "Clichy",
+"citycode": "92024",
+"src": "geopf",
+"lat": 48.902934,
+"lon": 2.31342
+},
+"n11129757636": {
+"cp": "93200",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.936294,
+"lon": 2.347177
+},
+"n11197524957": {
+"cp": "94270",
+"city": "Le Kremlin-Bicêtre",
+"citycode": "94043",
+"src": "geopf",
+"lat": 48.812012,
+"lon": 2.362047
+},
+"n11215234247": {
+"cp": "75010",
+"city": "Paris",
+"citycode": "75110",
+"src": "geopf",
+"lat": 48.873685,
+"lon": 2.355103
+},
+"n11231341872": {
+"cp": "93300",
+"city": "Aubervilliers",
+"citycode": "93001",
+"src": "geopf",
+"lat": 48.909098,
+"lon": 2.377765
+},
+"n11245905493": {
+"cp": "75005",
+"city": "Paris",
+"citycode": "75105",
+"src": "geopf",
+"lat": 48.839599,
+"lon": 2.338471
+},
+"n11262965037": {
+"cp": "94800",
+"city": "Villejuif",
+"citycode": "94076",
+"src": "geopf",
+"lat": 48.787637,
+"lon": 2.368199
+},
+"n11304057369": {
+"cp": "75006",
+"city": "Paris",
+"citycode": "75106",
+"src": "geopf",
+"lat": 48.852486,
+"lon": 2.33802
+},
+"n11372425050": {
+"cp": "94250",
+"city": "Gentilly",
+"citycode": "94037",
+"src": "geopf",
+"lat": 48.816383,
+"lon": 2.338731
+},
+"n11387452025": {
+"cp": "93100",
+"city": "Montreuil",
+"citycode": "93048",
+"src": "geopf",
+"lat": 48.878216,
+"lon": 2.457057
+},
+"n11395886750": {
+"cp": "75008",
+"city": "Paris",
+"citycode": "75108",
+"src": "geopf",
+"lat": 48.876711,
+"lon": 2.320961
+},
+"n11400030055": {
+"cp": "75008",
+"city": "Paris",
+"citycode": "75108",
+"src": "geopf",
+"lat": 48.876126,
+"lon": 2.322772
+},
+"n11407434122": {
+"cp": "92220",
+"city": "Bagneux",
+"citycode": "92007",
+"src": "geopf",
+"lat": 48.793004,
+"lon": 2.320355
+},
+"n11417071375": {
+"cp": "93200",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.945941,
+"lon": 2.363115
+},
+"n11423739730": {
+"cp": "93240",
+"city": "Stains",
+"citycode": "93072",
+"src": "geopf",
+"lat": 48.95189,
+"lon": 2.382102
+},
+"n11453210386": {
+"cp": "93700",
+"city": "Drancy",
+"citycode": "93029",
+"src": "geopf",
+"lat": 48.92765,
+"lon": 2.437623
+},
+"n11462793902": {
+"cp": "93700",
+"city": "Drancy",
+"citycode": "93029",
+"src": "geopf",
+"lat": 48.919917,
+"lon": 2.45093
+},
+"n11466872806": {
+"cp": "93450",
+"city": "L'Île-Saint-Denis",
+"citycode": "93039",
+"src": "geopf",
+"lat": 48.923099,
+"lon": 2.331844
+},
+"n11503902112": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.861684,
+"lon": 2.349231
+},
+"n11503924570": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.861638,
+"lon": 2.348989
+},
+"n11602300069": {
+"cp": "94200",
+"city": "Ivry-sur-Seine",
+"citycode": "94041",
+"src": "geopf",
+"lat": 48.821061,
+"lon": 2.390909
+},
+"n11613272021": {
+"cp": "75010",
+"city": "Paris",
+"citycode": "75110",
+"src": "geopf",
+"lat": 48.879751,
+"lon": 2.352269
+},
+"n11665570042": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.895382,
+"lon": 2.362674
+},
+"n1180738772": {
+"cp": "93200",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.936804,
+"lon": 2.35277
+},
+"n11809058842": {
+"cp": "93170",
+"city": "Bagnolet",
+"citycode": "93006",
+"src": "geopf",
+"lat": 48.858893,
+"lon": 2.42121
+},
+"n11862632311": {
+"cp": "75019",
+"city": "Paris",
+"citycode": "75119",
+"src": "geopf",
+"lat": 48.887329,
+"lon": 2.380451
+},
+"n11881245070": {
+"cp": "92600",
+"city": "Asnières-sur-Seine",
+"citycode": "92004",
+"src": "geopf",
+"lat": 48.926104,
+"lon": 2.273981
+},
+"n11896417370": {
+"cp": "93000",
+"city": "Bobigny",
+"citycode": "93008",
+"src": "geopf",
+"lat": 48.905325,
+"lon": 2.444288
+},
+"n11896421388": {
+"cp": "93000",
+"city": "Bobigny",
+"citycode": "93008",
+"src": "geopf",
+"lat": 48.905656,
+"lon": 2.444261
+},
+"n11952061799": {
+"cp": "93200",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.94456,
+"lon": 2.356794
+},
+"n11952082582": {
+"cp": "93200",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.944184,
+"lon": 2.355988
+},
+"n1197653504": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.846511,
+"lon": 2.380981
+},
+"n12042448669": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.850139,
+"lon": 2.38336
+},
+"n12063892324": {
+"cp": "94230",
+"city": "Cachan",
+"citycode": "94016",
+"src": "geopf",
+"lat": 48.80116,
+"lon": 2.324119
+},
+"n12074124400": {
+"cp": "75019",
+"city": "Paris",
+"citycode": "75119",
+"src": "geopf",
+"lat": 48.898951,
+"lon": 2.372577
+},
+"n12092099912": {
+"cp": "94200",
+"city": "Ivry-sur-Seine",
+"citycode": "94041",
+"src": "geopf",
+"lat": 48.817791,
+"lon": 2.394029
+},
+"n12093136896": {
+"cp": "93200",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.928833,
+"lon": 2.340269
+},
+"n12106486101": {
+"cp": "94270",
+"city": "Le Kremlin-Bicêtre",
+"citycode": "94043",
+"src": "geopf",
+"lat": 48.815405,
+"lon": 2.360303
+},
+"n12273318121": {
+"cp": "94000",
+"city": "Créteil",
+"citycode": "94028",
+"src": "geopf",
+"lat": 48.790597,
+"lon": 2.46535
+},
+"n12312500456": {
+"cp": "93110",
+"city": "Rosny-sous-Bois",
+"citycode": "93064",
+"src": "geopf",
+"lat": 48.861089,
+"lon": 2.49015
+},
+"n1243136052": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.835876,
+"lon": 2.406375
+},
+"n12620618456": {
+"cp": "93100",
+"city": "Montreuil",
+"citycode": "93048",
+"src": "geopf",
+"lat": 48.867876,
+"lon": 2.447058
+},
+"n12739553306": {
+"cp": "93100",
+"city": "Montreuil",
+"citycode": "93048",
+"src": "geopf",
+"lat": 48.859808,
+"lon": 2.449162
+},
+"n12747680671": {
+"cp": "75002",
+"city": "Paris",
+"citycode": "75102",
+"src": "geopf",
+"lat": 48.867214,
+"lon": 2.351377
+},
+"n12747725004": {
+"cp": "75009",
+"city": "Paris",
+"citycode": "75109",
+"src": "geopf",
+"lat": 48.876771,
+"lon": 2.338413
+},
+"n12749765984": {
+"cp": "93290",
+"city": "Tremblay-en-France",
+"citycode": "93073",
+"src": "geopf",
+"lat": 48.949732,
+"lon": 2.566666
+},
+"n12788057612": {
+"cp": "75019",
+"city": "Paris",
+"citycode": "75119",
+"src": "geopf",
+"lat": 48.89892,
+"lon": 2.372437
+},
+"n12833518993": {
+"cp": "93210",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.910892,
+"lon": 2.357618
+},
+"n12847338878": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.850014,
+"lon": 2.394642
+},
+"n12912061759": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.862834,
+"lon": 2.349136
+},
+"n12918742095": {
+"cp": "75010",
+"city": "Paris",
+"citycode": "75110",
+"src": "geopf",
+"lat": 48.876265,
+"lon": 2.356708
+},
+"n12964197956": {
+"cp": "75010",
+"city": "Paris",
+"citycode": "75110",
+"src": "geopf",
+"lat": 48.870564,
+"lon": 2.352933
+},
+"n12966560103": {
+"cp": "93430",
+"city": "Villetaneuse",
+"citycode": "93079",
+"src": "geopf",
+"lat": 48.951133,
+"lon": 2.339938
+},
+"n12974071679": {
+"cp": "94000",
+"city": "Créteil",
+"citycode": "94028",
+"src": "geopf",
+"lat": 48.789337,
+"lon": 2.449781
+},
+"n12991840941": {
+"cp": "75019",
+"city": "Paris",
+"citycode": "75119",
+"src": "geopf",
+"lat": 48.892132,
+"lon": 2.379085
+},
+"n12992119597": {
+"cp": "93400",
+"city": "Saint-Ouen-sur-Seine",
+"citycode": "93070",
+"src": "geopf",
+"lat": 48.903072,
+"lon": 2.348577
+},
+"n12999936951": {
+"cp": "93350",
+"city": "Le Bourget",
+"citycode": "93013",
+"src": "geopf",
+"lat": 48.93407,
+"lon": 2.424714
+},
+"n13013959991": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.856861,
+"lon": 2.380202
+},
+"n13019501502": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.88894,
+"lon": 2.326265
+},
+"n13021616212": {
+"cp": "92270",
+"city": "Bois-Colombes",
+"citycode": "92009",
+"src": "geopf",
+"lat": 48.91917,
+"lon": 2.280394
+},
+"n13026922101": {
+"cp": "92110",
+"city": "Clichy",
+"citycode": "92024",
+"src": "geopf",
+"lat": 48.910001,
+"lon": 2.31331
+},
+"n13041929332": {
+"cp": "93300",
+"city": "Aubervilliers",
+"citycode": "93001",
+"src": "geopf",
+"lat": 48.902971,
+"lon": 2.390995
+},
+"n13046082486": {
+"cp": "94500",
+"city": "Champigny-sur-Marne",
+"citycode": "94017",
+"src": "geopf",
+"lat": 48.823504,
+"lon": 2.49673
+},
+"n13098782501": {
+"cp": "92600",
+"city": "Asnières-sur-Seine",
+"citycode": "92004",
+"src": "geopf",
+"lat": 48.906526,
+"lon": 2.284404
+},
+"n13110262415": {
+"cp": "93370",
+"city": "Montfermeil",
+"citycode": "93047",
+"src": "geopf",
+"lat": 48.899588,
+"lon": 2.565683
+},
+"n13175354365": {
+"cp": "92230",
+"city": "Gennevilliers",
+"citycode": "92036",
+"src": "geopf",
+"lat": 48.923222,
+"lon": 2.321769
+},
+"n13180228936": {
+"cp": "93100",
+"city": "Montreuil",
+"citycode": "93048",
+"src": "geopf",
+"lat": 48.855845,
+"lon": 2.424367
+},
+"n13198281465": {
+"cp": "94000",
+"city": "Créteil",
+"citycode": "94028",
+"src": "geopf",
+"lat": 48.786864,
+"lon": 2.446486
+},
+"n13243870979": {
+"cp": "93000",
+"city": "Bobigny",
+"citycode": "93008",
+"src": "geopf",
+"lat": 48.906718,
+"lon": 2.443446
+},
+"n13253089601": {
+"cp": "94270",
+"city": "Le Kremlin-Bicêtre",
+"citycode": "94043",
+"src": "geopf",
+"lat": 48.815391,
+"lon": 2.360305
+},
+"n13256956597": {
+"cp": "93000",
+"city": "Bobigny",
+"citycode": "93008",
+"src": "geopf",
+"lat": 48.910442,
+"lon": 2.43697
+},
+"n13256956702": {
+"cp": "93000",
+"city": "Bobigny",
+"citycode": "93008",
+"src": "geopf",
+"lat": 48.91018,
+"lon": 2.437071
+},
+"n13256956709": {
+"cp": "93000",
+"city": "Bobigny",
+"citycode": "93008",
+"src": "geopf",
+"lat": 48.91217,
+"lon": 2.436892
+},
+"n13276435028": {
+"cp": "93120",
+"city": "La Courneuve",
+"citycode": "93027",
+"src": "geopf",
+"lat": 48.923589,
+"lon": 2.414007
+},
+"n13313761662": {
+"cp": "93170",
+"city": "Bagnolet",
+"citycode": "93006",
+"src": "geopf",
+"lat": 48.870285,
+"lon": 2.420138
+},
+"n13319505724": {
+"cp": "75010",
+"city": "Paris",
+"citycode": "75110",
+"src": "geopf",
+"lat": 48.87606,
+"lon": 2.369962
+},
+"n1333553821": {
+"cp": "92100",
+"city": "Boulogne-Billancourt",
+"citycode": "92012",
+"src": "geopf",
+"lat": 48.841722,
+"lon": 2.237655
+},
+"n13353862672": {
+"cp": "93230",
+"city": "Romainville",
+"citycode": "93063",
+"src": "geopf",
+"lat": 48.882116,
+"lon": 2.439443
+},
+"n13386889537": {
+"cp": "93120",
+"city": "La Courneuve",
+"citycode": "93027",
+"src": "geopf",
+"lat": 48.921481,
+"lon": 2.411698
+},
+"n13386889542": {
+"cp": "93120",
+"city": "La Courneuve",
+"citycode": "93027",
+"src": "geopf",
+"lat": 48.921329,
+"lon": 2.411548
+},
+"n13424401149": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.83608,
+"lon": 2.39912
+},
+"n1349129240": {
+"cp": "92200",
+"city": "Neuilly-sur-Seine",
+"citycode": "92051",
+"src": "geopf",
+"lat": 48.88375,
+"lon": 2.259856
+},
+"n13516580587": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.82627,
+"lon": 2.363005
+},
+"n13556547736": {
+"cp": "75008",
+"city": "Paris",
+"citycode": "75108",
+"src": "geopf",
+"lat": 48.87241,
+"lon": 2.303043
+},
+"n13571296773": {
+"cp": "93100",
+"city": "Montreuil",
+"citycode": "93048",
+"src": "geopf",
+"lat": 48.862365,
+"lon": 2.444365
+},
+"n13662913170": {
+"cp": "93160",
+"city": "Noisy-le-Grand",
+"citycode": "93051",
+"src": "geopf",
+"lat": 48.841278,
+"lon": 2.542652
+},
+"n1370513106": {
+"cp": "93210",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.925296,
+"lon": 2.364805
+},
+"n13725830898": {
+"cp": "94200",
+"city": "Ivry-sur-Seine",
+"citycode": "94041",
+"src": "geopf",
+"lat": 48.813688,
+"lon": 2.402327
+},
+"n13729926966": {
+"cp": "75010",
+"city": "Paris",
+"citycode": "75110",
+"src": "geopf",
+"lat": 48.874056,
+"lon": 2.355887
+},
+"n13749725901": {
+"cp": "93200",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.940904,
+"lon": 2.356483
+},
+"n13799269261": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.854686,
+"lon": 2.371478
+},
+"n13860645177": {
+"cp": "93260",
+"city": "Les Lilas",
+"citycode": "93045",
+"src": "geopf",
+"lat": 48.87897,
+"lon": 2.412599
+},
+"n13860645178": {
+"cp": "93260",
+"city": "Les Lilas",
+"citycode": "93045",
+"src": "geopf",
+"lat": 48.879681,
+"lon": 2.416862
+},
+"n13860645180": {
+"cp": "93260",
+"city": "Les Lilas",
+"citycode": "93045",
+"src": "geopf",
+"lat": 48.87983,
+"lon": 2.417962
+},
+"n13860645181": {
+"cp": "93260",
+"city": "Les Lilas",
+"citycode": "93045",
+"src": "geopf",
+"lat": 48.881234,
+"lon": 2.420612
+},
+"n13860645182": {
+"cp": "93260",
+"city": "Les Lilas",
+"citycode": "93045",
+"src": "geopf",
+"lat": 48.880404,
+"lon": 2.418444
+},
+"n13987980058": {
+"cp": "92230",
+"city": "Gennevilliers",
+"citycode": "92036",
+"src": "geopf",
+"lat": 48.923864,
+"lon": 2.320543
+},
+"n14018530529": {
+"cp": "93110",
+"city": "Rosny-sous-Bois",
+"citycode": "93064",
+"src": "geopf",
+"lat": 48.878583,
+"lon": 2.478489
+},
+"n14075014902": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.862372,
+"lon": 2.344501
+},
+"n14097882069": {
+"cp": "94200",
+"city": "Ivry-sur-Seine",
+"citycode": "94041",
+"src": "geopf",
+"lat": 48.817298,
+"lon": 2.37575
+},
+"n14097882250": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.849409,
+"lon": 2.378334
+},
+"n14100831290": {
+"cp": "75017",
+"city": "Paris",
+"citycode": "75117",
+"src": "geopf",
+"lat": 48.881757,
+"lon": 2.295086
+},
+"n14124745085": {
+"cp": "75019",
+"city": "Paris",
+"citycode": "75119",
+"src": "geopf",
+"lat": 48.893631,
+"lon": 2.373942
+},
+"n14125851641": {
+"cp": "93170",
+"city": "Bagnolet",
+"citycode": "93006",
+"src": "geopf",
+"lat": 48.858565,
+"lon": 2.423334
+},
+"n14131684435": {
+"cp": "93160",
+"city": "Noisy-le-Grand",
+"citycode": "93051",
+"src": "geopf",
+"lat": 48.839315,
+"lon": 2.550422
+},
+"n14140957145": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.883683,
+"lon": 2.346861
+},
+"n14150072981": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.843479,
+"lon": 2.402021
+},
+"n14159367307": {
+"cp": "92100",
+"city": "Boulogne-Billancourt",
+"citycode": "92012",
+"src": "geopf",
+"lat": 48.829551,
+"lon": 2.234603
+},
+"n1418667941": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.83553,
+"lon": 2.386174
+},
+"n14246540474": {
+"cp": "75009",
+"city": "Paris",
+"citycode": "75109",
+"src": "geopf",
+"lat": 48.876786,
+"lon": 2.336766
+},
+"n14291041299": {
+"cp": "93230",
+"city": "Romainville",
+"citycode": "93063",
+"src": "geopf",
+"lat": 48.882088,
+"lon": 2.439357
+},
+"n14309912246": {
+"cp": "94270",
+"city": "Le Kremlin-Bicêtre",
+"citycode": "94043",
+"src": "geopf",
+"lat": 48.812149,
+"lon": 2.361307
+},
+"n14356228278": {
+"cp": "94500",
+"city": "Champigny-sur-Marne",
+"citycode": "94017",
+"src": "geopf",
+"lat": 48.815368,
+"lon": 2.505783
+},
+"n14403209819": {
+"cp": "94600",
+"city": "Choisy-le-Roi",
+"citycode": "94022",
+"src": "geopf",
+"lat": 48.762392,
+"lon": 2.413236
+},
+"n1455448037": {
+"cp": "92210",
+"city": "Saint-Cloud",
+"citycode": "92064",
+"src": "geopf",
+"lat": 48.842163,
+"lon": 2.221141
+},
+"n1483017739": {
+"cp": "75009",
+"city": "Paris",
+"citycode": "75109",
+"src": "geopf",
+"lat": 48.876908,
+"lon": 2.33804
+},
+"n1514722079": {
+"cp": "92000",
+"city": "Nanterre",
+"citycode": "92050",
+"src": "geopf",
+"lat": 48.890243,
+"lon": 2.195987
+},
+"n1544890373": {
+"cp": "75020",
+"city": "Paris",
+"citycode": "75120",
+"src": "geopf",
+"lat": 48.853068,
+"lon": 2.410427
+},
+"n1635124546": {
+"cp": "94230",
+"city": "Cachan",
+"citycode": "94016",
+"src": "geopf",
+"lat": 48.797567,
+"lon": 2.329607
+},
+"n1635124549": {
+"cp": "94230",
+"city": "Cachan",
+"citycode": "94016",
+"src": "geopf",
+"lat": 48.798022,
+"lon": 2.328481
+},
+"n1635851254": {
+"cp": "94230",
+"city": "Cachan",
+"citycode": "94016",
+"src": "geopf",
+"lat": 48.794686,
+"lon": 2.335708
+},
+"n1657625389": {
+"cp": "93500",
+"city": "Pantin",
+"citycode": "93055",
+"src": "geopf",
+"lat": 48.903361,
+"lon": 2.392088
+},
+"n1685218992": {
+"cp": "94230",
+"city": "Cachan",
+"citycode": "94016",
+"src": "geopf",
+"lat": 48.793731,
+"lon": 2.336137
+},
+"n1685218993": {
+"cp": "94230",
+"city": "Cachan",
+"citycode": "94016",
+"src": "geopf",
+"lat": 48.792727,
+"lon": 2.332716
+},
+"n1702570598": {
+"cp": "75005",
+"city": "Paris",
+"citycode": "75105",
+"src": "geopf",
+"lat": 48.843577,
+"lon": 2.349389
+},
+"n1869081297": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.824531,
+"lon": 2.376386
+},
+"n1871175933": {
+"cp": "94470",
+"city": "Boissy-Saint-Léger",
+"citycode": "94004",
+"src": "geopf",
+"lat": 48.752919,
+"lon": 2.506205
+},
+"n1957130719": {
+"cp": "93100",
+"city": "Montreuil",
+"citycode": "93048",
+"src": "geopf",
+"lat": 48.856071,
+"lon": 2.425647
+},
+"n2046149456": {
+"cp": "94400",
+"city": "Vitry-sur-Seine",
+"citycode": "94081",
+"src": "geopf",
+"lat": 48.793094,
+"lon": 2.392674
+},
+"n2065214032": {
+"cp": "75020",
+"city": "Paris",
+"citycode": "75120",
+"src": "geopf",
+"lat": 48.864307,
+"lon": 2.400275
+},
+"n2126361723": {
+"cp": "75009",
+"city": "Paris",
+"citycode": "75109",
+"src": "geopf",
+"lat": 48.871699,
+"lon": 2.343247
+},
+"n2142850966": {
+"cp": "94400",
+"city": "Vitry-sur-Seine",
+"citycode": "94081",
+"src": "geopf",
+"lat": 48.789742,
+"lon": 2.389672
+},
+"n2191750645": {
+"cp": "94270",
+"city": "Le Kremlin-Bicêtre",
+"citycode": "94043",
+"src": "geopf",
+"lat": 48.815129,
+"lon": 2.360196
+},
+"n2252720264": {
+"cp": "75014",
+"city": "Paris",
+"citycode": "75114",
+"src": "geopf",
+"lat": 48.826317,
+"lon": 2.312568
+},
+"n2273112667": {
+"cp": "75014",
+"city": "Paris",
+"citycode": "75114",
+"src": "geopf",
+"lat": 48.824339,
+"lon": 2.328667
+},
+"n2273154245": {
+"cp": "75014",
+"city": "Paris",
+"citycode": "75114",
+"src": "geopf",
+"lat": 48.824587,
+"lon": 2.326363
+},
+"n2283535941": {
+"cp": "75014",
+"city": "Paris",
+"citycode": "75114",
+"src": "geopf",
+"lat": 48.832284,
+"lon": 2.315208
+},
+"n2299895366": {
+"cp": "93600",
+"city": "Aulnay-sous-Bois",
+"citycode": "93005",
+"src": "geopf",
+"lat": 48.956564,
+"lon": 2.475666
+},
+"n2301505887": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.826943,
+"lon": 2.36339
+},
+"n2301673907": {
+"cp": "93270",
+"city": "Sevran",
+"citycode": "93071",
+"src": "geopf",
+"lat": 48.949455,
+"lon": 2.528733
+},
+"n2327299563": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.828805,
+"lon": 2.381639
+},
+"n2334286022": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.834708,
+"lon": 2.397181
+},
+"n2378416373": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.829878,
+"lon": 2.375227
+},
+"n2394065576": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.861537,
+"lon": 2.349147
+},
+"n2413742019": {
+"cp": "92110",
+"city": "Clichy",
+"citycode": "92024",
+"src": "geopf",
+"lat": 48.902481,
+"lon": 2.302314
+},
+"n2435592335": {
+"cp": "94200",
+"city": "Ivry-sur-Seine",
+"citycode": "94041",
+"src": "geopf",
+"lat": 48.815797,
+"lon": 2.393926
+},
+"n2435687390": {
+"cp": "94200",
+"city": "Ivry-sur-Seine",
+"citycode": "94041",
+"src": "geopf",
+"lat": 48.817767,
+"lon": 2.39856
+},
+"n2534780308": {
+"cp": "75005",
+"city": "Paris",
+"citycode": "75105",
+"src": "geopf",
+"lat": 48.852882,
+"lon": 2.345875
+},
+"n2575207520": {
+"cp": "75005",
+"city": "Paris",
+"citycode": "75105",
+"src": "geopf",
+"lat": 48.85265,
+"lon": 2.345413
+},
+"n2575207521": {
+"cp": "75005",
+"city": "Paris",
+"citycode": "75105",
+"src": "geopf",
+"lat": 48.852793,
+"lon": 2.345408
+},
+"n2606470384": {
+"cp": "92120",
+"city": "Montrouge",
+"citycode": "92049",
+"src": "geopf",
+"lat": 48.813496,
+"lon": 2.325642
+},
+"n2687106685": {
+"cp": "92320",
+"city": "Châtillon",
+"citycode": "92020",
+"src": "geopf",
+"lat": 48.80568,
+"lon": 2.291733
+},
+"n2705375933": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.830449,
+"lon": 2.354321
+},
+"n2788471578": {
+"cp": "75005",
+"city": "Paris",
+"citycode": "75105",
+"src": "geopf",
+"lat": 48.839496,
+"lon": 2.349738
+},
+"n2836191102": {
+"cp": "75017",
+"city": "Paris",
+"citycode": "75117",
+"src": "geopf",
+"lat": 48.888987,
+"lon": 2.305398
+},
+"n2838978001": {
+"cp": "75005",
+"city": "Paris",
+"citycode": "75105",
+"src": "geopf",
+"lat": 48.845861,
+"lon": 2.354419
+},
+"n2847602303": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.824924,
+"lon": 2.375419
+},
+"n2850433739": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.839489,
+"lon": 2.392505
+},
+"n2866848751": {
+"cp": "92240",
+"city": "Malakoff",
+"citycode": "92046",
+"src": "geopf",
+"lat": 48.81911,
+"lon": 2.300416
+},
+"n286696657": {
+"cp": "75002",
+"city": "Paris",
+"citycode": "75102",
+"src": "geopf",
+"lat": 48.865788,
+"lon": 2.3453
+},
+"n2874544925": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.84921,
+"lon": 2.373963
+},
+"n2882594285": {
+"cp": "75019",
+"city": "Paris",
+"citycode": "75119",
+"src": "geopf",
+"lat": 48.874698,
+"lon": 2.379987
+},
+"n2940075181": {
+"cp": "93500",
+"city": "Pantin",
+"citycode": "93055",
+"src": "geopf",
+"lat": 48.892988,
+"lon": 2.411519
+},
+"n2958477503": {
+"cp": "92000",
+"city": "Nanterre",
+"citycode": "92050",
+"src": "geopf",
+"lat": 48.888181,
+"lon": 2.223065
+},
+"n3023071279": {
+"cp": "75020",
+"city": "Paris",
+"citycode": "75120",
+"src": "geopf",
+"lat": 48.875284,
+"lon": 2.392877
+},
+"n3032599612": {
+"cp": "92240",
+"city": "Malakoff",
+"citycode": "92046",
+"src": "geopf",
+"lat": 48.822684,
+"lon": 2.304156
+},
+"n3047207734": {
+"cp": "92400",
+"city": "Courbevoie",
+"citycode": "92026",
+"src": "geopf",
+"lat": 48.89922,
+"lon": 2.262154
+},
+"n3048851406": {
+"cp": "94200",
+"city": "Ivry-sur-Seine",
+"citycode": "94041",
+"src": "geopf",
+"lat": 48.817449,
+"lon": 2.398927
+},
+"n3127745829": {
+"cp": "93450",
+"city": "L'Île-Saint-Denis",
+"citycode": "93039",
+"src": "geopf",
+"lat": 48.935868,
+"lon": 2.340031
+},
+"n3132069335": {
+"cp": "93450",
+"city": "L'Île-Saint-Denis",
+"citycode": "93039",
+"src": "geopf",
+"lat": 48.935881,
+"lon": 2.340426
+},
+"n3257175776": {
+"cp": "75019",
+"city": "Paris",
+"citycode": "75119",
+"src": "geopf",
+"lat": 48.878785,
+"lon": 2.401068
+},
+"n3281892465": {
+"cp": "93400",
+"city": "Saint-Ouen-sur-Seine",
+"citycode": "93070",
+"src": "geopf",
+"lat": 48.908829,
+"lon": 2.343939
+},
+"n3286375776": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.888473,
+"lon": 2.362756
+},
+"n3290200271": {
+"cp": "92100",
+"city": "Boulogne-Billancourt",
+"citycode": "92012",
+"src": "geopf",
+"lat": 48.835637,
+"lon": 2.250567
+},
+"n3308068547": {
+"cp": "75015",
+"city": "Paris",
+"citycode": "75115",
+"src": "geopf",
+"lat": 48.839447,
+"lon": 2.309402
+},
+"n3351975950": {
+"cp": "75015",
+"city": "Paris",
+"citycode": "75115",
+"src": "geopf",
+"lat": 48.843126,
+"lon": 2.321475
+},
+"n3390395221": {
+"cp": "75020",
+"city": "Paris",
+"citycode": "75120",
+"src": "geopf",
+"lat": 48.867631,
+"lon": 2.385074
+},
+"n3390831489": {
+"cp": "75017",
+"city": "Paris",
+"citycode": "75117",
+"src": "geopf",
+"lat": 48.885303,
+"lon": 2.325667
+},
+"n3391496508": {
+"cp": "75010",
+"city": "Paris",
+"citycode": "75110",
+"src": "geopf",
+"lat": 48.872923,
+"lon": 2.359355
+},
+"n3394211562": {
+"cp": "92220",
+"city": "Bagneux",
+"citycode": "92007",
+"src": "geopf",
+"lat": 48.802028,
+"lon": 2.31093
+},
+"n3407049227": {
+"cp": "75010",
+"city": "Paris",
+"citycode": "75110",
+"src": "geopf",
+"lat": 48.869876,
+"lon": 2.353034
+},
+"n3409192659": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.886161,
+"lon": 2.326386
+},
+"n3430529493": {
+"cp": "75002",
+"city": "Paris",
+"citycode": "75102",
+"src": "geopf",
+"lat": 48.865465,
+"lon": 2.351834
+},
+"n3455146093": {
+"cp": "75015",
+"city": "Paris",
+"citycode": "75115",
+"src": "geopf",
+"lat": 48.844918,
+"lon": 2.310085
+},
+"n3511684407": {
+"cp": "92300",
+"city": "Levallois-Perret",
+"citycode": "92044",
+"src": "geopf",
+"lat": 48.897312,
+"lon": 2.290541
+},
+"n3513941931": {
+"cp": "92300",
+"city": "Levallois-Perret",
+"citycode": "92044",
+"src": "geopf",
+"lat": 48.893165,
+"lon": 2.292757
+},
+"n3519423581": {
+"cp": "75002",
+"city": "Paris",
+"citycode": "75102",
+"src": "geopf",
+"lat": 48.869287,
+"lon": 2.343234
+},
+"n3588249493": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.861793,
+"lon": 2.349293
+},
+"n3632709393": {
+"cp": "92100",
+"city": "Boulogne-Billancourt",
+"citycode": "92012",
+"src": "geopf",
+"lat": 48.835802,
+"lon": 2.249891
+},
+"n3635439666": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.85941,
+"lon": 2.347723
+},
+"n3655699874": {
+"cp": "92110",
+"city": "Clichy",
+"citycode": "92024",
+"src": "geopf",
+"lat": 48.900617,
+"lon": 2.315963
+},
+"n3679952033": {
+"cp": "93300",
+"city": "Aubervilliers",
+"citycode": "93001",
+"src": "geopf",
+"lat": 48.904245,
+"lon": 2.392375
+},
+"n3680774398": {
+"cp": "75002",
+"city": "Paris",
+"citycode": "75102",
+"src": "geopf",
+"lat": 48.86376,
+"lon": 2.35016
+},
+"n3689296456": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.844998,
+"lon": 2.3827
+},
+"n3689296464": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.845761,
+"lon": 2.379873
+},
+"n3710903494": {
+"cp": "93260",
+"city": "Les Lilas",
+"citycode": "93045",
+"src": "geopf",
+"lat": 48.879841,
+"lon": 2.416082
+},
+"n3820993602": {
+"cp": "93400",
+"city": "Saint-Ouen-sur-Seine",
+"citycode": "93070",
+"src": "geopf",
+"lat": 48.908052,
+"lon": 2.332706
+},
+"n4144368973": {
+"cp": "94500",
+"city": "Champigny-sur-Marne",
+"citycode": "94017",
+"src": "geopf",
+"lat": 48.823444,
+"lon": 2.510186
+},
+"n4204483193": {
+"cp": "94200",
+"city": "Ivry-sur-Seine",
+"citycode": "94041",
+"src": "geopf",
+"lat": 48.812561,
+"lon": 2.391305
+},
+"n428158410": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.846252,
+"lon": 2.378691
+},
+"n4338728093": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.838416,
+"lon": 2.371456
+},
+"n4352508093": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.828664,
+"lon": 2.373017
+},
+"n4366473578": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.827004,
+"lon": 2.367163
+},
+"n4543943635": {
+"cp": "93500",
+"city": "Pantin",
+"citycode": "93055",
+"src": "geopf",
+"lat": 48.897629,
+"lon": 2.398936
+},
+"n4596867490": {
+"cp": "93120",
+"city": "La Courneuve",
+"citycode": "93027",
+"src": "geopf",
+"lat": 48.927487,
+"lon": 2.417196
+},
+"n4748913524": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.889347,
+"lon": 2.349834
+},
+"n4760247303": {
+"cp": "75014",
+"city": "Paris",
+"citycode": "75114",
+"src": "geopf",
+"lat": 48.832809,
+"lon": 2.315835
+},
+"n4833264557": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.829363,
+"lon": 2.371998
+},
+"n4942419848": {
+"cp": "93350",
+"city": "Le Bourget",
+"citycode": "93013",
+"src": "geopf",
+"lat": 48.937229,
+"lon": 2.42785
+},
+"n4942420304": {
+"cp": "93350",
+"city": "Le Bourget",
+"citycode": "93013",
+"src": "geopf",
+"lat": 48.937662,
+"lon": 2.428253
+},
+"n4954891340": {
+"cp": "75009",
+"city": "Paris",
+"citycode": "75109",
+"src": "geopf",
+"lat": 48.871488,
+"lon": 2.345735
+},
+"n4964203434": {
+"cp": "92310",
+"city": "Sèvres",
+"citycode": "92072",
+"src": "geopf",
+"lat": 48.824702,
+"lon": 2.213277
+},
+"n4984397526": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.887286,
+"lon": 2.34134
+},
+"n500255597": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.836229,
+"lon": 2.39508
+},
+"n5064539923": {
+"cp": "75010",
+"city": "Paris",
+"citycode": "75110",
+"src": "geopf",
+"lat": 48.874648,
+"lon": 2.356606
+},
+"n5072161437": {
+"cp": "92110",
+"city": "Clichy",
+"citycode": "92024",
+"src": "geopf",
+"lat": 48.900483,
+"lon": 2.31504
+},
+"n5077321884": {
+"cp": "75006",
+"city": "Paris",
+"citycode": "75106",
+"src": "geopf",
+"lat": 48.852182,
+"lon": 2.335117
+},
+"n508588125": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.846689,
+"lon": 2.382456
+},
+"n5127021443": {
+"cp": "75004",
+"city": "Paris",
+"citycode": "75104",
+"src": "geopf",
+"lat": 48.861834,
+"lon": 2.350484
+},
+"n5144143176": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.824657,
+"lon": 2.364332
+},
+"n5255511223": {
+"cp": "75008",
+"city": "Paris",
+"citycode": "75108",
+"src": "geopf",
+"lat": 48.871263,
+"lon": 2.307496
+},
+"n5298105012": {
+"cp": "75005",
+"city": "Paris",
+"citycode": "75105",
+"src": "geopf",
+"lat": 48.839442,
+"lon": 2.351326
+},
+"n5310357448": {
+"cp": "94260",
+"city": "Fresnes",
+"citycode": "94034",
+"src": "geopf",
+"lat": 48.753041,
+"lon": 2.327798
+},
+"n5324631705": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.85395,
+"lon": 2.372086
+},
+"n5324986339": {
+"cp": "93170",
+"city": "Bagnolet",
+"citycode": "93006",
+"src": "geopf",
+"lat": 48.874437,
+"lon": 2.425833
+},
+"n5488737644": {
+"cp": "93120",
+"city": "La Courneuve",
+"citycode": "93027",
+"src": "geopf",
+"lat": 48.93089,
+"lon": 2.384021
+},
+"n5679681803": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.868969,
+"lon": 2.376377
+},
+"n5719678691": {
+"cp": "92300",
+"city": "Levallois-Perret",
+"citycode": "92044",
+"src": "geopf",
+"lat": 48.890524,
+"lon": 2.291044
+},
+"n5792300059": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.86661,
+"lon": 2.337213
+},
+"n5871122108": {
+"cp": "75005",
+"city": "Paris",
+"citycode": "75105",
+"src": "geopf",
+"lat": 48.839303,
+"lon": 2.340081
+},
+"n5908267879": {
+"cp": "93220",
+"city": "Gagny",
+"citycode": "93032",
+"src": "geopf",
+"lat": 48.882845,
+"lon": 2.526045
+},
+"n5908272637": {
+"cp": "93250",
+"city": "Villemomble",
+"citycode": "93077",
+"src": "geopf",
+"lat": 48.882568,
+"lon": 2.525621
+},
+"n5941386588": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.883415,
+"lon": 2.334663
+},
+"n5956786158": {
+"cp": "75002",
+"city": "Paris",
+"citycode": "75102",
+"src": "geopf",
+"lat": 48.865878,
+"lon": 2.350835
+},
+"n5981745087": {
+"cp": "94230",
+"city": "Cachan",
+"citycode": "94016",
+"src": "geopf",
+"lat": 48.785343,
+"lon": 2.331396
+},
+"n5981745090": {
+"cp": "94230",
+"city": "Cachan",
+"citycode": "94016",
+"src": "geopf",
+"lat": 48.785794,
+"lon": 2.331361
+},
+"n5992507331": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.850523,
+"lon": 2.394011
+},
+"n599513428": {
+"cp": "75004",
+"city": "Paris",
+"citycode": "75104",
+"src": "geopf",
+"lat": 48.857609,
+"lon": 2.354653
+},
+"n6115496991": {
+"cp": "92100",
+"city": "Boulogne-Billancourt",
+"citycode": "92012",
+"src": "geopf",
+"lat": 48.836445,
+"lon": 2.236662
+},
+"n6124897586": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.866157,
+"lon": 2.383389
+},
+"n6132867525": {
+"cp": "94220",
+"city": "Charenton-le-Pont",
+"citycode": "94018",
+"src": "geopf",
+"lat": 48.819795,
+"lon": 2.405715
+},
+"n6165765686": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.895862,
+"lon": 2.346763
+},
+"n6202211223": {
+"cp": "92500",
+"city": "Rueil-Malmaison",
+"citycode": "92063",
+"src": "geopf",
+"lat": 48.867493,
+"lon": 2.199955
+},
+"n6219037840": {
+"cp": "92600",
+"city": "Asnières-sur-Seine",
+"citycode": "92004",
+"src": "geopf",
+"lat": 48.927105,
+"lon": 2.273383
+},
+"n6239711538": {
+"cp": "93160",
+"city": "Noisy-le-Grand",
+"citycode": "93051",
+"src": "geopf",
+"lat": 48.838915,
+"lon": 2.573436
+},
+"n6356568790": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.868482,
+"lon": 2.366668
+},
+"n637464449": {
+"cp": "93400",
+"city": "Saint-Ouen-sur-Seine",
+"citycode": "93070",
+"src": "geopf",
+"lat": 48.906131,
+"lon": 2.332051
+},
+"n6388054873": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.896312,
+"lon": 2.35975
+},
+"n6388060052": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.885005,
+"lon": 2.359991
+},
+"n6393463951": {
+"cp": "75002",
+"city": "Paris",
+"citycode": "75102",
+"src": "geopf",
+"lat": 48.86925,
+"lon": 2.353745
+},
+"n6441209633": {
+"cp": "93400",
+"city": "Saint-Ouen-sur-Seine",
+"citycode": "93070",
+"src": "geopf",
+"lat": 48.903637,
+"lon": 2.33381
+},
+"n6577033200": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.865966,
+"lon": 2.379039
+},
+"n658602366": {
+"cp": "92000",
+"city": "Nanterre",
+"citycode": "92050",
+"src": "geopf",
+"lat": 48.890344,
+"lon": 2.19717
+},
+"n6637201643": {
+"cp": "75020",
+"city": "Paris",
+"citycode": "75120",
+"src": "geopf",
+"lat": 48.856796,
+"lon": 2.395478
+},
+"n6655614255": {
+"cp": "75010",
+"city": "Paris",
+"citycode": "75110",
+"src": "geopf",
+"lat": 48.871369,
+"lon": 2.354607
+},
+"n673003895": {
+"cp": "92000",
+"city": "Nanterre",
+"citycode": "92050",
+"src": "geopf",
+"lat": 48.89119,
+"lon": 2.195085
+},
+"n6735984271": {
+"cp": "94230",
+"city": "Cachan",
+"citycode": "94016",
+"src": "geopf",
+"lat": 48.800489,
+"lon": 2.323806
+},
+"n6735994106": {
+"cp": "94230",
+"city": "Cachan",
+"citycode": "94016",
+"src": "geopf",
+"lat": 48.800537,
+"lon": 2.323827
+},
+"n677967628": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.8599,
+"lon": 2.348219
+},
+"n687218546": {
+"cp": "94200",
+"city": "Ivry-sur-Seine",
+"citycode": "94041",
+"src": "geopf",
+"lat": 48.810841,
+"lon": 2.391197
+},
+"n6893770636": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.858044,
+"lon": 2.377413
+},
+"n691721089": {
+"cp": "75002",
+"city": "Paris",
+"citycode": "75102",
+"src": "geopf",
+"lat": 48.864493,
+"lon": 2.3503
+},
+"n6958677162": {
+"cp": "93110",
+"city": "Rosny-sous-Bois",
+"citycode": "93064",
+"src": "geopf",
+"lat": 48.870915,
+"lon": 2.486608
+},
+"n7028008465": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.825783,
+"lon": 2.374471
+},
+"n7040960526": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.859936,
+"lon": 2.348237
+},
+"n7069885096": {
+"cp": "93200",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.914294,
+"lon": 2.344484
+},
+"n7074407494": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.897223,
+"lon": 2.34524
+},
+"n7102202227": {
+"cp": "94350",
+"city": "Villiers-sur-Marne",
+"citycode": "94079",
+"src": "geopf",
+"lat": 48.827522,
+"lon": 2.541253
+},
+"n7140135712": {
+"cp": "93500",
+"city": "Pantin",
+"citycode": "93055",
+"src": "geopf",
+"lat": 48.893449,
+"lon": 2.413119
+},
+"n7154317954": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.890515,
+"lon": 2.351817
+},
+"n722231692": {
+"cp": "75003",
+"city": "Paris",
+"citycode": "75103",
+"src": "geopf",
+"lat": 48.863552,
+"lon": 2.35132
+},
+"n7291760512": {
+"cp": "92300",
+"city": "Levallois-Perret",
+"citycode": "92044",
+"src": "geopf",
+"lat": 48.898595,
+"lon": 2.295131
+},
+"n7374672488": {
+"cp": "75014",
+"city": "Paris",
+"citycode": "75114",
+"src": "geopf",
+"lat": 48.832783,
+"lon": 2.3161
+},
+"n7484784061": {
+"cp": "93260",
+"city": "Les Lilas",
+"citycode": "93045",
+"src": "geopf",
+"lat": 48.875165,
+"lon": 2.41584
+},
+"n7590283843": {
+"cp": "94190",
+"city": "Villeneuve-Saint-Georges",
+"citycode": "94078",
+"src": "geopf",
+"lat": 48.735526,
+"lon": 2.4652
+},
+"n770599521": {
+"cp": "93100",
+"city": "Montreuil",
+"citycode": "93048",
+"src": "geopf",
+"lat": 48.86338,
+"lon": 2.443882
+},
+"n778117632": {
+"cp": "94110",
+"city": "Arcueil",
+"citycode": "94003",
+"src": "geopf",
+"lat": 48.801841,
+"lon": 2.324362
+},
+"n7865917311": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.861651,
+"lon": 2.348358
+},
+"n789520534": {
+"cp": "93200",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.92625,
+"lon": 2.366911
+},
+"n7899778432": {
+"cp": "75002",
+"city": "Paris",
+"citycode": "75102",
+"src": "geopf",
+"lat": 48.870367,
+"lon": 2.348012
+},
+"n7948782803": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.837728,
+"lon": 2.355512
+},
+"n8041219575": {
+"cp": "94230",
+"city": "Cachan",
+"citycode": "94016",
+"src": "geopf",
+"lat": 48.792969,
+"lon": 2.320994
+},
+"n8057510422": {
+"cp": "94240",
+"city": "L'Haÿ-les-Roses",
+"citycode": "94038",
+"src": "geopf",
+"lat": 48.774217,
+"lon": 2.350023
+},
+"n8175124517": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.86295,
+"lon": 2.349572
+},
+"n8179934589": {
+"cp": "94160",
+"city": "Saint-Mandé",
+"citycode": "94067",
+"src": "geopf",
+"lat": 48.84252,
+"lon": 2.417548
+},
+"n8217843686": {
+"cp": "94500",
+"city": "Champigny-sur-Marne",
+"citycode": "94017",
+"src": "geopf",
+"lat": 48.821921,
+"lon": 2.510573
+},
+"n8283677704": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.889752,
+"lon": 2.349234
+},
+"n8302997749": {
+"cp": "92120",
+"city": "Montrouge",
+"citycode": "92049",
+"src": "geopf",
+"lat": 48.817131,
+"lon": 2.307334
+},
+"n8377201282": {
+"cp": "93300",
+"city": "Aubervilliers",
+"citycode": "93001",
+"src": "geopf",
+"lat": 48.913886,
+"lon": 2.382739
+},
+"n8378316481": {
+"cp": "93300",
+"city": "Aubervilliers",
+"citycode": "93001",
+"src": "geopf",
+"lat": 48.914144,
+"lon": 2.379824
+},
+"n839922895": {
+"cp": "75008",
+"city": "Paris",
+"citycode": "75108",
+"src": "geopf",
+"lat": 48.873566,
+"lon": 2.306055
+},
+"n840870728": {
+"cp": "75008",
+"city": "Paris",
+"citycode": "75108",
+"src": "geopf",
+"lat": 48.868673,
+"lon": 2.305003
+},
+"n8438473044": {
+"cp": "75019",
+"city": "Paris",
+"citycode": "75119",
+"src": "geopf",
+"lat": 48.893769,
+"lon": 2.381183
+},
+"n8440760041": {
+"cp": "75009",
+"city": "Paris",
+"citycode": "75109",
+"src": "geopf",
+"lat": 48.883662,
+"lon": 2.328976
+},
+"n8464890569": {
+"cp": "94230",
+"city": "Cachan",
+"citycode": "94016",
+"src": "geopf",
+"lat": 48.791978,
+"lon": 2.320487
+},
+"n8521320334": {
+"cp": "93110",
+"city": "Rosny-sous-Bois",
+"citycode": "93064",
+"src": "geopf",
+"lat": 48.877987,
+"lon": 2.479039
+},
+"n8521338776": {
+"cp": "93110",
+"city": "Rosny-sous-Bois",
+"citycode": "93064",
+"src": "geopf",
+"lat": 48.870473,
+"lon": 2.487971
+},
+"n8595703997": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.887863,
+"lon": 2.349802
+},
+"n8674961590": {
+"cp": "75014",
+"city": "Paris",
+"citycode": "75114",
+"src": "geopf",
+"lat": 48.833642,
+"lon": 2.317409
+},
+"n8815918024": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.819156,
+"lon": 2.365109
+},
+"n8852753661": {
+"cp": "94800",
+"city": "Villejuif",
+"citycode": "94076",
+"src": "geopf",
+"lat": 48.779747,
+"lon": 2.355494
+},
+"n8874400932": {
+"cp": "75011",
+"city": "Paris",
+"citycode": "75111",
+"src": "geopf",
+"lat": 48.85931,
+"lon": 2.375211
+},
+"n8879706721": {
+"cp": "75010",
+"city": "Paris",
+"citycode": "75110",
+"src": "geopf",
+"lat": 48.875063,
+"lon": 2.358845
+},
+"n8883478754": {
+"cp": "92160",
+"city": "Antony",
+"citycode": "92002",
+"src": "geopf",
+"lat": 48.738066,
+"lon": 2.302171
+},
+"n892853437": {
+"cp": "92100",
+"city": "Boulogne-Billancourt",
+"citycode": "92012",
+"src": "geopf",
+"lat": 48.834016,
+"lon": 2.24343
+},
+"n9044402513": {
+"cp": "75012",
+"city": "Paris",
+"citycode": "75112",
+"src": "geopf",
+"lat": 48.833013,
+"lon": 2.386574
+},
+"n9059466018": {
+"cp": "75005",
+"city": "Paris",
+"citycode": "75105",
+"src": "geopf",
+"lat": 48.847524,
+"lon": 2.348399
+},
+"n9060354617": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.89423,
+"lon": 2.33696
+},
+"n913550860": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.828648,
+"lon": 2.381205
+},
+"n913551573": {
+"cp": "75013",
+"city": "Paris",
+"citycode": "75113",
+"src": "geopf",
+"lat": 48.828389,
+"lon": 2.38058
+},
+"n9135932925": {
+"cp": "75018",
+"city": "Paris",
+"citycode": "75118",
+"src": "geopf",
+"lat": 48.892756,
+"lon": 2.359478
+},
+"n9151997325": {
+"cp": "92160",
+"city": "Antony",
+"citycode": "92002",
+"src": "geopf",
+"lat": 48.747142,
+"lon": 2.303521
+},
+"n9204760030": {
+"cp": "93000",
+"city": "Bobigny",
+"citycode": "93008",
+"src": "geopf",
+"lat": 48.905808,
+"lon": 2.442358
+},
+"n9300296363": {
+"cp": "93320",
+"city": "Les Pavillons-sous-Bois",
+"citycode": "93057",
+"src": "geopf",
+"lat": 48.904133,
+"lon": 2.504869
+},
+"n9373875806": {
+"cp": "92110",
+"city": "Clichy",
+"citycode": "92024",
+"src": "geopf",
+"lat": 48.906992,
+"lon": 2.300772
+},
+"n9434732111": {
+"cp": "75017",
+"city": "Paris",
+"citycode": "75117",
+"src": "geopf",
+"lat": 48.895487,
+"lon": 2.317187
+},
+"n9537720526": {
+"cp": "94500",
+"city": "Champigny-sur-Marne",
+"citycode": "94017",
+"src": "geopf",
+"lat": 48.822724,
+"lon": 2.510377
+},
+"n9560681485": {
+"cp": "75001",
+"city": "Paris",
+"citycode": "75101",
+"src": "geopf",
+"lat": 48.862167,
+"lon": 2.348971
+},
+"n9570390217": {
+"cp": "93200",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.930158,
+"lon": 2.355247
+},
+"n9609843681": {
+"cp": "75014",
+"city": "Paris",
+"citycode": "75114",
+"src": "geopf",
+"lat": 48.840391,
+"lon": 2.324284
+},
+"n9662562903": {
+"cp": "75015",
+"city": "Paris",
+"citycode": "75115",
+"src": "geopf",
+"lat": 48.84168,
+"lon": 2.281015
+},
+"n9666083217": {
+"cp": "93130",
+"city": "Noisy-le-Sec",
+"citycode": "93053",
+"src": "geopf",
+"lat": 48.89244,
+"lon": 2.455603
+},
+"n9666084617": {
+"cp": "93130",
+"city": "Noisy-le-Sec",
+"citycode": "93053",
+"src": "geopf",
+"lat": 48.892654,
+"lon": 2.455863
+},
+"n9731280754": {
+"cp": "93230",
+"city": "Romainville",
+"citycode": "93063",
+"src": "geopf",
+"lat": 48.883545,
+"lon": 2.440385
+},
+"n9737112005": {
+"cp": "93100",
+"city": "Montreuil",
+"citycode": "93048",
+"src": "geopf",
+"lat": 48.86543,
+"lon": 2.44386
+},
+"n9752990179": {
+"cp": "75006",
+"city": "Paris",
+"citycode": "75106",
+"src": "geopf",
+"lat": 48.842877,
+"lon": 2.328862
+},
+"n9759649917": {
+"cp": "93230",
+"city": "Romainville",
+"citycode": "93063",
+"src": "geopf",
+"lat": 48.884462,
+"lon": 2.434849
+},
+"n9773857354": {
+"cp": "94700",
+"city": "Maisons-Alfort",
+"citycode": "94046",
+"src": "geopf",
+"lat": 48.79028,
+"lon": 2.434451
+},
+"n9811847581": {
+"cp": "75008",
+"city": "Paris",
+"citycode": "75108",
+"src": "geopf",
+"lat": 48.873411,
+"lon": 2.312319
+},
+"n9831801779": {
+"cp": "93100",
+"city": "Montreuil",
+"citycode": "93048",
+"src": "geopf",
+"lat": 48.861267,
+"lon": 2.442585
+},
+"n9846634783": {
+"cp": "92160",
+"city": "Antony",
+"citycode": "92002",
+"src": "geopf",
+"lat": 48.741562,
+"lon": 2.282541
+},
+"n9907936175": {
+"cp": "93230",
+"city": "Romainville",
+"citycode": "93063",
+"src": "geopf",
+"lat": 48.878505,
+"lon": 2.449592
+},
+"n9910993366": {
+"cp": "93230",
+"city": "Romainville",
+"citycode": "93063",
+"src": "geopf",
+"lat": 48.878549,
+"lon": 2.44974
+},
+"n9915827093": {
+"cp": "93230",
+"city": "Romainville",
+"citycode": "93063",
+"src": "geopf",
+"lat": 48.883444,
+"lon": 2.441512
+},
+"n9927533550": {
+"cp": "75014",
+"city": "Paris",
+"citycode": "75114",
+"src": "geopf",
+"lat": 48.842552,
+"lon": 2.324364
+},
+"n9974705842": {
+"cp": "75014",
+"city": "Paris",
+"citycode": "75114",
+"src": "geopf",
+"lat": 48.832875,
+"lon": 2.315952
+},
+"w103516678": {
+"cp": "94470",
+"city": "Boissy-Saint-Léger",
+"citycode": "94004",
+"src": "geopf",
+"lat": 48.760599,
+"lon": 2.499109
+},
+"w1117917578": {
+"cp": "92390",
+"city": "Villeneuve-la-Garenne",
+"citycode": "92078",
+"src": "geopf",
+"lat": 48.925165,
+"lon": 2.328947
+},
+"w1117917629": {
+"cp": "92390",
+"city": "Villeneuve-la-Garenne",
+"citycode": "92078",
+"src": "geopf",
+"lat": 48.925345,
+"lon": 2.329464
+},
+"w1138711182": {
+"cp": "94000",
+"city": "Créteil",
+"citycode": "94028",
+"src": "geopf",
+"lat": 48.785793,
+"lon": 2.436773
+},
+"w1146056471": {
+"cp": "94140",
+"city": "Alfortville",
+"citycode": "94002",
+"src": "geopf",
+"lat": 48.787618,
+"lon": 2.425852
+},
+"w1172972003": {
+"cp": "93200",
+"city": "Saint-Denis",
+"citycode": "93066",
+"src": "geopf",
+"lat": 48.926661,
+"lon": 2.367074
+},
+"w1239239949": {
+"cp": "92390",
+"city": "Villeneuve-la-Garenne",
+"citycode": "92078",
+"src": "geopf",
+"lat": 48.927117,
+"lon": 2.330475
+},
+"w1239240516": {
+"cp": "92390",
+"city": "Villeneuve-la-Garenne",
+"citycode": "92078",
+"src": "geopf",
+"lat": 48.926835,
+"lon": 2.331027
+},
+"w1318956175": {
+"cp": "92390",
+"city": "Villeneuve-la-Garenne",
+"citycode": "92078",
+"src": "geopf",
+"lat": 48.925317,
+"lon": 2.329523
+},
+"w1350357238": {
+"cp": "94400",
+"city": "Vitry-sur-Seine",
+"citycode": "94081",
+"src": "geopf",
+"lat": 48.785081,
+"lon": 2.392038
+},
+"w146532158": {
+"cp": "93420",
+"city": "Villepinte",
+"citycode": "93078",
+"src": "geopf",
+"lat": 48.963271,
+"lon": 2.552941
+},
+"w1498655519": {
+"cp": "93400",
+"city": "Saint-Ouen-sur-Seine",
+"citycode": "93070",
+"src": "geopf",
+"lat": 48.912731,
+"lon": 2.334346
+},
+"w1514062939": {
+"cp": "92390",
+"city": "Villeneuve-la-Garenne",
+"citycode": "92078",
+"src": "geopf",
+"lat": 48.926471,
+"lon": 2.330554
+},
+"w1514062940": {
+"cp": "92390",
+"city": "Villeneuve-la-Garenne",
+"citycode": "92078",
+"src": "geopf",
+"lat": 48.926273,
+"lon": 2.330265
+},
+"w205507861": {
+"cp": "92210",
+"city": "Saint-Cloud",
+"citycode": "92064",
+"src": "geopf",
+"lat": 48.842142,
+"lon": 2.220476
+},
+"w235192480": {
+"cp": "93120",
+"city": "La Courneuve",
+"citycode": "93027",
+"src": "geopf",
+"lat": 48.928626,
+"lon": 2.418469
+},
+"w263891570": {
+"cp": "94320",
+"city": "Thiais",
+"citycode": "94073",
+"src": "geopf",
+"lat": 48.756774,
+"lon": 2.372342
+},
+"w263891632": {
+"cp": "94320",
+"city": "Thiais",
+"citycode": "94073",
+"src": "geopf",
+"lat": 48.756743,
+"lon": 2.372533
+},
+"w263891647": {
+"cp": "94320",
+"city": "Thiais",
+"citycode": "94073",
+"src": "geopf",
+"lat": 48.756674,
+"lon": 2.372597
+},
+"w396802676": {
+"cp": "92800",
+"city": "Puteaux",
+"citycode": "92062",
+"src": "geopf",
+"lat": 48.889972,
+"lon": 2.23954
+},
+"w51459822": {
+"cp": "92000",
+"city": "Nanterre",
+"citycode": "92050",
+"src": "geopf",
+"lat": 48.890928,
+"lon": 2.194067
+},
+"w64402185": {
+"cp": "94800",
+"city": "Villejuif",
+"citycode": "94076",
+"src": "geopf",
+"lat": 48.788617,
+"lon": 2.364589
+},
+"w67175311": {
+"cp": "93120",
+"city": "La Courneuve",
+"citycode": "93027",
+"src": "geopf",
+"lat": 48.926556,
+"lon": 2.416328
+},
+"w70170825": {
+"cp": "93800",
+"city": "Épinay-sur-Seine",
+"citycode": "93031",
+"src": "geopf",
+"lat": 48.95531,
+"lon": 2.306308
+},
+"w70782613": {
+"cp": "92600",
+"city": "Asnières-sur-Seine",
+"citycode": "92004",
+"src": "geopf",
+"lat": 48.918353,
+"lon": 2.281035
+},
+"w73630726": {
+"cp": "93230",
+"city": "Romainville",
+"citycode": "93063",
+"src": "geopf",
+"lat": 48.877231,
+"lon": 2.445798
+},
+"w73843584": {
+"cp": "93400",
+"city": "Saint-Ouen-sur-Seine",
+"citycode": "93070",
+"src": "geopf",
+"lat": 48.912263,
+"lon": 2.334784
+}
+}
+}
