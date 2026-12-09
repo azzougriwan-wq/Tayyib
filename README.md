@@ -109,7 +109,7 @@ Compter plusieurs semaines avant les premières visites venues de Google. Les pa
 **Note Google.** Créer une clé « Places API (New) » dans Google Cloud (carte bancaire demandée, quota gratuit puis payant), la restreindre à l’adresse du site, et la coller dans `googlePlacesKey`. Les conditions de Google interdisent de stocker les notes : l’appli les charge à l’ouverture de chaque fiche.
 
 **Publicité sur le site.** Il faut d’abord un nom de domaine à toi (Google AdSense refuse les adresses en `github.io`) :
-1. acheter le domaine, créer le fichier `www/CNAME` contenant le domaine (ex. `tayyib.fr`), le déclarer dans **Settings > Pages > Custom domain**, et ajouter la variable `SITE_URL` (**Settings > Secrets and variables > Actions > Variables**) ;
+1. le domaine `tayyib-paris.fr` est déclaré dans `www/CNAME` (l’adresse du site en est déduite) et dans **Settings > Pages > Custom domain** ;
 2. demander la validation AdSense, activer le message de consentement RGPD de Google (**Confidentialité et messages**) ;
 3. coller l’identifiant `ca-pub-…` et le numéro d’emplacement dans `ads` de `config.js`, puis mettre à jour `confidentialite.html`.
 

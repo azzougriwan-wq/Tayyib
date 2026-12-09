@@ -43,6 +43,9 @@ NAME="${REPO_FULL#*/}"
 OWNER_LC="$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')"
 if [ -n "${SITE_URL:-}" ]; then
   SITE="${SITE_URL%/}/"
+elif [ -s "$ROOT/www/CNAME" ]; then
+  # Domaine personnalisé déclaré dans www/CNAME (ex. tayyib-paris.fr)
+  SITE="https://$(tr -d ' \r\n' < "$ROOT/www/CNAME")/"
 elif [ "$(echo "$NAME" | tr '[:upper:]' '[:lower:]')" = "$OWNER_LC.github.io" ]; then
   SITE="https://$OWNER_LC.github.io/"
 else
@@ -56,6 +59,7 @@ for f in "$OUT/config.js" "$OUT/sw.js" "$OUT/index.html" "$OUT/mentions-legales.
   sed -i.bak -e "s#__SITE_URL__#$SITE#g" -e "s#__REPO__#$REPO_FULL#g" -e "s#__BUILD__#$BUILD#g" "$f"
   rm -f "$f.bak"
 done
-# Un domaine personnalisé ? Créez le fichier www/CNAME (ex. tayyib.fr) et définissez SITE_URL.
+# Domaine personnalisé : le fichier www/CNAME suffit (ex. tayyib-paris.fr). Le déclarer aussi dans
+# Settings > Pages > Custom domain du dépôt GitHub.
 touch "$OUT/.nojekyll"
 echo "Site prêt dans $OUT (adresse : $SITE)"
