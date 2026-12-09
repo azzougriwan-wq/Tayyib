@@ -57,7 +57,7 @@ Deux façons :
 {
   "remove": ["n123456"],
   "edit": {
-    "n654321": { "halal": "certifie", "cert": "AVS", "price": "15-30", "alcohol": false }
+    "n654321": { "halal": "declare", "src": "https://site-du-restaurant.fr", "srcName": "site du restaurant", "price": "15-30" }
   },
   "add": [
     { "id": "x-1", "name": "Nom du restaurant", "lat": 48.8841, "lon": 2.3712, "dep": "75",
@@ -68,10 +68,34 @@ Deux façons :
 ```
 
 Valeurs possibles :
-- `halal` : `certifie`, `declare`, `non_verifie`
-- `price` : `lt15` (moins de 15 €), `15-30`, `gt30` (plus de 30 €)
-- `cuisines` : `kebab`, `turque`, `libanaise`, `maghreb`, `moyen_orient`, `indo_pak`, `burger`, `poulet`, `pizza`, `tacos`, `sandwich`, `asiatique`, `africaine`, `grillades`, `francaise`, `italienne`, `dessert`, `autre`
+- `halal` (statut de transparence) : `certification` (certificat vu par Tayyib : `certBody` et `verifie` obligatoires), `fournisseurs` (justificatifs vus : `verifie` et `passport.supplier` ou `passport.docs`), `declare` (le restaurateur l’affirme, avec `src`), `partiel` (avec `partielNote`), `non_verifie`, `contradictoire` (vérification en cours). Un statut vérifié repasse en « non vérifié » après 12 mois ou à l’échéance du certificat.
+- `price` : `lt15` (moins de 15 €), `15-30`, `gt30` (plus de 30 €) — fourchette **estimée**
+- `cuisines` : voir la liste dans `scripts/build_seo.py` (CUISINES), ex. `marocaine`, `libanaise`, `indienne`, `francaise`, `pizza`, `kebab`, `burger`, `poulet`…
 - `oh` : horaires au format OpenStreetMap, ex. `Mo-Fr 11:30-14:30,18:30-23:00; Sa,Su 12:00-00:00`
+
+Champs de la fiche complète (tous facultatifs). Chaque valeur peut être simple, ou détaillée avec sa source :
+`{"v": valeur, "by": "tayyib" | "restaurateur" | "communaute", "src": "lien", "date": "AAAA-MM-JJ"}`.
+
+```json
+"n654321": {
+  "halal": "certification", "certBody": "Nom de l'organisme", "verifie": "2026-12-01",
+  "passport": { "certUntil": "2027-06-30", "supplier": {"v": "Nom du fournisseur", "by": "restaurateur"},
+                "docs": ["certificat"], "perimetre": "integral", "nonHalalMeat": false, "alcohol": false,
+                "alcoolCuisine": false, "preparation": "Cuisine séparée" },
+  "family": { "chaiseHaute": true, "menuEnfant": {"v": true, "by": "communaute", "date": "2026-12-05"},
+              "poussette": true, "tableLanger": false, "jeux": false, "grandesTables": true,
+              "parking": "Parking public à 100 m", "groupes": true, "calme": "calme" },
+  "dishes": [ {"name": "Couscous royal", "price": 18}, {"name": "Entrecôte frites", "price": 24} ],
+  "menuDate": "2026-12-01", "menuSrc": "https://lien-de-la-carte",
+  "prixMoyen": {"v": 22, "by": "tayyib", "date": "2026-12-01"},
+  "offers": [ {"type": "iftar", "title": "Menu iftar", "price": 25, "from": "2027-02-08", "to": "2027-03-09",
+               "src": "https://instagram.com/…", "by": "restaurateur"} ],
+  "ohRamadan": "Tous les jours 17:30-02:00"
+}
+```
+- `offers.type` : `iftar`, `suhoor`, `buffet`, `promo`, `menu`, `evenement`. Une offre disparaît d’elle-même après sa date de fin.
+- `calme` : `calme`, `modere`, `anime`.
+- Avant chaque publication, `scripts/check_data.py` contrôle ces champs : en cas d’erreur, le message dans l’onglet **Actions** dit quoi corriger.
 
 Les modifications sont prises en compte à la prochaine publication (relancer **Site et liste des restaurants** pour ne pas attendre lundi).
 
@@ -104,7 +128,26 @@ Compter plusieurs semaines avant les premières visites venues de Google. Les pa
 
 **Nom de domaine.** Recommandé pour le référencement et la confiance (et obligatoire pour la pub) : voir ci-dessous. Avec un domaine, la propriété Search Console peut être de type **Domaine** (validation par le fournisseur du domaine).
 
-## 5. Plus tard
+## 5. Dons, publicité, formulaire, guides
+
+Tout se règle dans `www/config.js` ; tant qu’un réglage est vide, rien ne s’affiche (pas de case vide sur le site) :
+- `paypalDonateUrl` : lien PayPal.Me. L’encart « Soutenir Tayyib » apparaît alors sur l’accueil, les fiches et en bas de chaque page.
+- `ads.adsenseClient` (`ca-pub-…`) et `ads.listSlot` : emplacements publicitaires sur l’accueil (deux), sur chaque fiche et en bas des pages de liste. Avant d’activer : domaine à soi, validation AdSense, bandeau de consentement RGPD.
+- `suggestFormUrl` (lien d’un Google Form) ou `contactEmail` : la page « Proposer un restaurant » envoie vers l’un ou l’autre.
+
+Les guides se trouvent dans `data/guides.json` (blocs de texte, fiches choisies, restaurants autour d’un lieu, offres citées avec leur source). Le bandeau d’événement (ramadan) s’affiche seul entre les dates `from` et `to`. La sélection « Petits prix de la semaine » change chaque lundi.
+
+## 6. Outils du site, alertes, espace Ramadan, administration
+
+- **On mange quoi ?** (`/on-mange-quoi/`), **Selon mon budget** (`/budget/`), **Chercher un plat** (`/plats/`), **Comparer** (`/comparer/`), **Alertes** (`/alertes/`) : tout fonctionne dans le navigateur, à partir de la liste publiée. Favoris, comparaison et réglages d’alertes restent sur l’appareil de la personne (aucun compte, aucune donnée personnelle collectée).
+- **Recherche par plat** : un plat n’apparaît que s’il est sur la carte (`dishes`), dans les spécialités citées (`plats`) ou dans l’étiquette `cuisine` d’OpenStreetMap. Le dictionnaire des plats et synonymes est dans `data/plats.json`.
+- **Prix** : « vérifiés » = `dishes` ou `prixMoyen` (avec date) ; « estimés » = `price`. Les deux sont toujours séparés.
+- **Nouveautés et alertes** : chaque lundi, `scripts/changes.py` compare la liste à celle de la semaine précédente et écrit `www/data/changes.json` (nouvelles adresses, statuts halal, certifications, offres, cartes). Page `/nouveautes/`, flux RSS `/nouveautes/feed.xml`, pastille sur « Alertes ». Les alertes par e-mail ou notification push demandent un service externe (voir plus bas).
+- **Espace Ramadan** (`/ramadan/`) : réglé dans `data/guides.json`, `events.ramadan` : `active` = `auto` (visible entre `from` et `to`), `on` ou `off` ; `start` et `end` = premier et dernier jour de jeûne. L’heure de rupture du jeûne est calculée (coucher du soleil à Paris).
+- **Tableau de bord** (`/admin/`, non référencé) : chiffres, statuts, fiches à revoir (vérifications qui expirent, certificats, offres qui se terminent, cartes anciennes), derniers changements et liens pour modifier les fichiers. L’historique des modifications est celui de GitHub.
+- **Statistiques** : créer un compte gratuit sur goatcounter.com (sans cookie, donc pas de bandeau de consentement) et mettre le code dans `goatcounterCode` de `config.js`. Les pages vues et l’utilisation des outils y apparaissent. Gratuit pour un usage non commercial ; avec de la publicité, prévoir l’offre payante.
+
+## 7. Plus tard
 
 **Note Google.** Créer une clé « Places API (New) » dans Google Cloud (carte bancaire demandée, quota gratuit puis payant), la restreindre à l’adresse du site, et la coller dans `googlePlacesKey`. Les conditions de Google interdisent de stocker les notes : l’appli les charge à l’ouverture de chaque fiche.
 
@@ -117,11 +160,11 @@ La publicité dans l’APK passe par Google AdMob et demande un module suppléme
 
 **Play Store.** Compte développeur Google (25 $, une fois). L’APK est déjà signé avec une clé stable, gardée dans les secrets GitHub.
 
-## 6. Obligations
+## 8. Obligations
 
 - **Mentions légales** : compléter les champs surlignés dans `www/mentions-legales.html` (nom de l’éditeur). Dès que l’appli génère des revenus réguliers, ils sont à déclarer (souvent en micro-entreprise) : vérifier auprès de l’Urssaf ou d’un comptable.
 - **OpenStreetMap** : la mention « © contributeurs OpenStreetMap » doit rester visible (déjà faite sur la carte, dans le menu et les fiches). La liste dérivée est diffusée sous licence ODbL.
-- **Halal** : l’appli affiche le niveau d’information disponible, pas une certification. Le texte d’avertissement est dans le menu et les mentions légales.
+- **Halal** : l’appli affiche le niveau d’information disponible, pas une certification. Le texte d’avertissement est dans le menu et les mentions légales. Aucun statut ne s’achète : la publicité et les dons n’ont aucun effet sur les statuts ni sur les résultats.
 
 ## Organisation des fichiers
 
@@ -129,7 +172,13 @@ La publicité dans l’APK passe par Google AdMob et demande un module suppléme
 www/                    Le site et l'appli (HTML, CSS, JS)
   config.js             Réglages : PayPal, contact, formulaire, Google, pub
   data/restaurants.json Liste générée automatiquement (ne pas modifier à la main)
-data/overrides.json     Corrections manuelles
+  tools.js              Outils du site : On mange quoi ?, budget, plats, comparateur, alertes, favoris
+  data/changes.json     Journal des changements (automatique)
+data/overrides.json     Corrections manuelles, passeport halal, familles, cartes, offres
+data/plats.json         Dictionnaire de la recherche par plat
+data/guides.json        Guides et espace Ramadan
+scripts/check_data.py   Contrôle des données avant publication
+scripts/changes.py      Journal des changements de la semaine
 scripts/fetch_osm.py    Récupération hebdomadaire depuis OpenStreetMap
 scripts/build_web.sh    Préparation du site
 scripts/build_seo.py    Pages pour Google (restaurants, villes, cuisines, sitemap)

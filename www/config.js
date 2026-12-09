@@ -10,11 +10,11 @@ window.TAYYIB_CONFIG = {
 
   // DONS — colle ici ton lien PayPal.Me (ex. 'https://paypal.me/tonpseudo')
   // ou le lien d'un bouton « Faire un don » PayPal. Vide = bouton masqué.
-  paypalDonateUrl: '',
+  paypalDonateUrl: 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=Jimmy.doobies%40gmail.com&currency_code=EUR&item_name=Soutien%20%C3%A0%20Tayyib',
 
   // CONTACT — adresse affichée dans les mentions légales et pour signaler une erreur.
   // Conseil : crée une adresse dédiée plutôt que ton adresse personnelle.
-  contactEmail: '',
+  contactEmail: 'contact@tayyib-paris.fr',
 
   // FORMULAIRE « Proposer un restaurant / signaler une erreur » (ex. un Google Form).
   // Vide = l'appli affiche l'adresse de contact à la place.
@@ -26,6 +26,10 @@ window.TAYYIB_CONFIG = {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>',
     maxZoom: 19
   },
+
+  // STATISTIQUES (site uniquement) — code GoatCounter (ex. 'tayyib' pour tayyib.goatcounter.com) :
+  // pages vues et utilisation des outils, sans cookie ni donnée personnelle. Vide = aucune statistique.
+  goatcounterCode: '',
 
   // NOTE GOOGLE — clé API Google Places (New). Vide = lien « Voir les avis Google » seulement.
   googlePlacesKey: '',

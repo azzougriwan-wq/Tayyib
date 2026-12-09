@@ -1,19 +1,155 @@
 {
-  "note": "Photos libres de droits (licence Pexels : usage gratuit, y compris commercial, sans attribution obligatoire). Clé = type de cuisine de l'appli ; « hero » = page d'accueil. Pour changer une photo : remplacer l'identifiant par celui d'une autre photo Pexels (le nombre à la fin de l'adresse de la page).",
+  "note": "Photos d'illustration libres de droits (licence Pexels : usage gratuit, y compris commercial). Clé = type de cuisine de l'appli ; hero, hero2, hero3 = page d'accueil. Pour changer une photo : remplacer l'identifiant par celui d'une autre photo Pexels (le nombre à la fin de l'adresse de sa page). Éviter les photos avec de l'alcool.",
   "photos": {
-    "hero": { "id": 5944, "author": "Karolina Grabowska", "alt": "Assortiment de mezzés, houmous et falafels" },
-    "burger": { "id": 1552641, "author": "Engin Akyurt", "alt": "Burger et frites" },
-    "kebab": { "id": 29306498, "author": "Nano Erdozain", "alt": "Kebab et frites" },
-    "poulet": { "id": 5652266, "author": "Kai-Chieh Chan", "alt": "Ailes de poulet frit" },
-    "pizza": { "id": 19102880, "author": "Rene Strgar", "alt": "Pizza margherita" },
-    "indo_pak": { "id": 28674660, "author": "Kunal Lakhotia", "alt": "Biryani au poulet et curry" },
-    "asiatique": { "id": 2347311, "author": "Pexels", "alt": "Bol de nouilles sautées aux légumes" },
-    "libanaise": { "id": 5944, "author": "Karolina Grabowska", "alt": "Mezzés libanais" },
-    "moyen_orient": { "id": 5944, "author": "Karolina Grabowska", "alt": "Mezzés du Moyen-Orient" },
-    "maghreb": { "id": 39656055, "author": "Abdellatif Jellab", "alt": "Tajine marocain" },
-    "turque": { "id": 34106235, "author": "Peyman Hamsayeh", "alt": "Dürüm et frites" },
-    "sandwich": { "id": 18330028, "author": "Valeria Boltneva", "alt": "Wrap garni" },
-    "tacos": { "id": 5837193, "author": "Roman Odintsov", "alt": "Tacos garnis" },
-    "dessert": { "id": 5620412, "author": "Pexels", "alt": "Baklavas à la pistache" }
+    "hero": {
+      "id": 38855294,
+      "author": "Pexels",
+      "alt": "Table marocaine dressée, vue de dessus"
+    },
+    "hero2": {
+      "id": 323682,
+      "author": "Chevanon Photography",
+      "alt": "Côtelettes d'agneau dressées à l'assiette"
+    },
+    "hero3": {
+      "id": 5944,
+      "author": "Karolina Grabowska",
+      "alt": "Assortiment de mezzés"
+    },
+    "marocaine": {
+      "id": 39656055,
+      "author": "Abdellatif Jellab",
+      "alt": "Tajine marocain"
+    },
+    "couscous": {
+      "id": 38785621,
+      "author": "Msaidi Art",
+      "alt": "Couscous aux légumes"
+    },
+    "algerienne": {
+      "id": 38785621,
+      "author": "Msaidi Art",
+      "alt": "Couscous aux légumes"
+    },
+    "libanaise": {
+      "id": 21856012,
+      "author": "Ali Dashti",
+      "alt": "Mezzés et falafels"
+    },
+    "francaise": {
+      "id": 323682,
+      "author": "Chevanon Photography",
+      "alt": "Assiette gastronomique d'agneau"
+    },
+    "grillades": {
+      "id": 28559497,
+      "author": "Jonathan Borba",
+      "alt": "Côtelettes d'agneau grillées"
+    },
+    "italienne": {
+      "id": 34636452,
+      "author": "Novkov Visuals",
+      "alt": "Pâtes à la tomate et mozzarella"
+    },
+    "indienne": {
+      "id": 28674660,
+      "author": "Kunal Lakhotia",
+      "alt": "Biryani au poulet et curry"
+    },
+    "pakistanaise": {
+      "id": 9609848,
+      "author": "Prabal Pratap Singh",
+      "alt": "Biryani et raïta"
+    },
+    "turque": {
+      "id": 34106235,
+      "author": "Peyman Hamsayeh",
+      "alt": "Dürüm et frites"
+    },
+    "chinoise": {
+      "id": 2347311,
+      "author": "Pexels",
+      "alt": "Nouilles sautées aux légumes"
+    },
+    "asiatique": {
+      "id": 2347311,
+      "author": "Pexels",
+      "alt": "Nouilles sautées aux légumes"
+    },
+    "africaine": {
+      "id": 13994299,
+      "author": "Pexels",
+      "alt": "Riz jollof et légumes"
+    },
+    "burger": {
+      "id": 1552641,
+      "author": "Engin Akyurt",
+      "alt": "Burger et frites"
+    },
+    "kebab": {
+      "id": 29306498,
+      "author": "Nano Erdozain",
+      "alt": "Kebab et frites"
+    },
+    "poulet": {
+      "id": 5652266,
+      "author": "Kai-Chieh Chan",
+      "alt": "Ailes de poulet frit"
+    },
+    "pizza": {
+      "id": 19102880,
+      "author": "Rene Strgar",
+      "alt": "Pizza margherita"
+    },
+    "tacos": {
+      "id": 5837193,
+      "author": "Roman Odintsov",
+      "alt": "Tacos garnis"
+    },
+    "sandwich": {
+      "id": 18330028,
+      "author": "Valeria Boltneva",
+      "alt": "Wrap garni"
+    },
+    "desserts": {
+      "id": 5620412,
+      "author": "Pexels",
+      "alt": "Baklavas à la pistache"
+    },
+    "pates": {
+      "id": 34636452,
+      "author": "Novkov Visuals",
+      "alt": "Pâtes à la tomate et mozzarella"
+    },
+    "sushi": {
+      "id": 3147493,
+      "author": "Atlantic Ambience",
+      "alt": "Assortiment de sushis"
+    },
+    "brunch": {
+      "id": 12815015,
+      "author": "Ioana Motoc",
+      "alt": "Pancakes, fruits et café"
+    },
+    "salades": {
+      "id": 4828213,
+      "author": "Polina Tankilevitch",
+      "alt": "Bowls de légumes frais"
+    },
+    "boucherie": {
+      "id": 37936224,
+      "alt": "Un boucher prépare des morceaux de viande fraîche",
+      "author": "Betül Üstün"
+    },
+    "boulangerie": {
+      "id": 2245295,
+      "alt": "Croissants et viennoiseries dans une boulangerie",
+      "author": "Dmitry Zvolskiy"
+    },
+    "traiteur": {
+      "id": 2291367,
+      "alt": "Plats cuisinés dans des chauffe-plats d'un buffet",
+      "author": "Pexels"
+    }
   }
 }

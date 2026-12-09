@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Contrôle des données saisies à la main avant publication (data/overrides.json, guides.json, plats.json).
+
+    python3 scripts/check_data.py
+
+Erreurs (la publication s'arrête) : statut inconnu, statut vérifié sans date de vérification ni justificatif,
+date mal écrite, offre sans dates ou sans intitulé, critère famille inconnu, prix non numérique.
+Avertissements : information déclarative sans source, certificat bientôt échu.
+"""
+import datetime as dt
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LEVELS = {"certification", "fournisseurs", "declare", "partiel", "non_verifie", "contradictoire"}
+BY = {"tayyib", "restaurateur", "communaute", "osm"}
+FAMILY = {"chaiseHaute", "menuEnfant", "poussette", "tableLanger", "jeux", "grandesTables", "parking", "groupes", "pmr", "calme"}
+PASSPORT = {"certBody", "certUntil", "supplier", "docs", "perimetre", "nonHalalMeat", "alcohol", "alcoolCuisine", "preparation"}
+OFFERS = {"iftar", "suhoor", "buffet", "promo", "menu", "evenement"}
+PRICES = {"lt15", "15-30", "gt30"}
+
+
+def is_date(s):
+    try:
+        dt.date.fromisoformat(str(s))
+        return True
+    except ValueError:
+        return False
+
+
+def check_field(where, x, errors):
+    if isinstance(x, dict):
+        if "v" not in x:
+            errors.append("%s : champ détaillé sans valeur « v »" % where)
+        if x.get("by") and x["by"] not in BY:
+            errors.append("%s : « by » doit être %s" % (where, ", ".join(sorted(BY))))
+        if x.get("date") and not is_date(x["date"]):
+            errors.append("%s : date « %s » invalide (AAAA-MM-JJ)" % (where, x["date"]))
+
+
+def check_item(name, it, errors, warnings, today):
+    lv = it.get("halal")
+    if lv is not None and lv not in LEVELS:
+        errors.append("%s : statut halal « %s » inconnu (%s)" % (name, lv, ", ".join(sorted(LEVELS))))
+    pp = it.get("passport") or {}
+    for k, v in pp.items():
+        if k not in PASSPORT:
+            errors.append("%s : champ de passeport « %s » inconnu" % (name, k))
+        check_field("%s / passport.%s" % (name, k), v, errors)
+    if lv in ("certification", "fournisseurs"):
+        if not is_date(it.get("verifie")):
+            errors.append("%s : un statut vérifié demande « verifie » (date du contrôle, AAAA-MM-JJ)" % name)
+        if lv == "certification" and not (it.get("certBody") or pp.get("certBody")):
+            errors.append("%s : « certification » demande l'organisme (certBody)" % name)
+        if lv == "fournisseurs" and not (pp.get("supplier") or pp.get("docs")):
+            errors.append("%s : « fournisseurs » demande le fournisseur ou les justificatifs vus (passport.supplier / docs)" % name)
+    until = pp.get("certUntil")
+    until = until.get("v") if isinstance(until, dict) else until
+    if until:
+        if not is_date(until):
+            errors.append("%s : certUntil « %s » invalide" % (name, until))
+        elif (dt.date.fromisoformat(until) - today).days < 30:
+            warnings.append("%s : certificat échu ou valable moins de 30 jours (%s)" % (name, until))
+    if lv in ("declare", "partiel") and not it.get("src") and lv is not None:
+        warnings.append("%s : statut « %s » sans source (src)" % (name, lv))
+    if it.get("verifie") and not is_date(it["verifie"]):
+        errors.append("%s : verifie « %s » invalide" % (name, it["verifie"]))
+    for k, v in (it.get("family") or {}).items():
+        if k not in FAMILY:
+            errors.append("%s : critère famille « %s » inconnu (%s)" % (name, k, ", ".join(sorted(FAMILY))))
+        check_field("%s / family.%s" % (name, k), v, errors)
+    for i, d in enumerate(it.get("dishes") or []):
+        if not d.get("name"):
+            errors.append("%s : plat n°%d sans nom" % (name, i + 1))
+        if "price" in d and not isinstance(d["price"], (int, float)):
+            errors.append("%s : prix du plat « %s » non numérique" % (name, d.get("name")))
+    if it.get("dishes") and not is_date(it.get("menuDate")):
+        errors.append("%s : carte sans date de relevé (menuDate)" % name)
+    pm = it.get("prixMoyen")
+    if pm is not None:
+        check_field("%s / prixMoyen" % name, pm, errors)
+        v = pm.get("v") if isinstance(pm, dict) else pm
+        if not isinstance(v, (int, float)):
+            errors.append("%s : prixMoyen doit être un nombre" % name)
+    if it.get("price") is not None and it["price"] not in PRICES:
+        errors.append("%s : price doit être %s" % (name, ", ".join(sorted(PRICES))))
+    for o in it.get("offers") or []:
+        t = o.get("title") or "?"
+        if o.get("type") not in OFFERS:
+            errors.append("%s : offre « %s » de type inconnu (%s)" % (name, t, ", ".join(sorted(OFFERS))))
+        if not o.get("title"):
+            errors.append("%s : offre sans intitulé" % name)
+        if not (is_date(o.get("from")) and is_date(o.get("to"))):
+            errors.append("%s : offre « %s » sans dates valides (from, to)" % (name, t))
+        elif o["from"] > o["to"]:
+            errors.append("%s : offre « %s » finit avant de commencer" % (name, t))
+        if "price" in o and not isinstance(o["price"], (int, float)):
+            errors.append("%s : prix de l'offre « %s » non numérique" % (name, t))
+        if not o.get("src") and o.get("by") != "tayyib":
+            warnings.append("%s : offre « %s » sans source" % (name, t))
+
+
+def main(root=ROOT, today=None):
+    today = today or dt.date.today()
+    errors, warnings = [], []
+    with open(os.path.join(root, "data", "overrides.json"), encoding="utf-8") as f:
+        ov = json.load(f)
+    for rid, patch in (ov.get("edit") or {}).items():
+        check_item(rid, patch, errors, warnings, today)
+    ids = set()
+    for it in ov.get("add") or []:
+        name = it.get("id") or it.get("name") or "?"
+        if not str(it.get("id", "")).startswith("x-"):
+            errors.append("%s : l'identifiant d'un ajout commence par « x- »" % name)
+        if it.get("id") in ids:
+            errors.append("%s : identifiant en double" % name)
+        ids.add(it.get("id"))
+        if not it.get("name"):
+            errors.append("%s : nom manquant" % name)
+        if not (it.get("addr") or it.get("lat") is not None):
+            errors.append("%s : adresse (addr) ou position (lat, lon) nécessaire" % name)
+        check_item(name, it, errors, warnings, today)
+    with open(os.path.join(root, "data", "guides.json"), encoding="utf-8") as f:
+        g = json.load(f)
+    for k, ev in (g.get("events") or {}).items():
+        if ev.get("active", "auto") not in ("auto", "on", "off", True, False):
+            errors.append("événement %s : active doit valoir auto, on ou off" % k)
+        for d in ("from", "to", "start", "end"):
+            if ev.get(d) and not is_date(ev[d]):
+                errors.append("événement %s : %s « %s » invalide" % (k, d, ev[d]))
+    with open(os.path.join(root, "data", "plats.json"), encoding="utf-8") as f:
+        pl = json.load(f)
+    for k, d in (pl.get("plats") or {}).items():
+        if not d.get("label"):
+            errors.append("plat %s : label manquant" % k)
+    for w in warnings:
+        print("::warning::%s" % w)
+    for x in errors:
+        print("::error::%s" % x)
+    print("Données contrôlées : %d erreur(s), %d avertissement(s)" % (len(errors), len(warnings)))
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

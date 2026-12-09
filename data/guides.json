@@ -1,0 +1,231 @@
+{
+  "_aide": "Guides publiés sur le site (adresse guides/<slug>/). Blocs possibles : p (paragraphe), h2 (intertitre), picks (fiches choisies, par identifiant), near (restaurants autour d'un lieu), offers (offres citées avec leur source), selection (une sélection automatique), cuisines (liens vers des pages de cuisine). Les textes doivent rester factuels et chaque information halal ou de prix doit venir d'une source citée.",
+  "events": {
+    "ramadan": {
+      "label": "Ramadan 2027",
+      "from": "2027-01-10",
+      "to": "2027-03-11",
+      "text": "Ramadan 2027 : où rompre le jeûne à Paris",
+      "guide": "ramadan-2027-iftar-paris",
+      "active": "auto",
+      "start": "2027-02-08",
+      "end": "2027-03-09",
+      "page": "ramadan/",
+      "dates": "Début prévu le lundi 8 février 2027 et Aïd el-Fitr le mardi 9 ou le mercredi 10 mars, selon le Conseil théologique musulman de France et les calculs astronomiques. Les dates définitives sont annoncées lors de la Nuit du doute par la Grande Mosquée de Paris et le CFCM.",
+      "datesSrc": "https://www.24matins.fr/ramadan-2027-une-premiere-date-circule-deja-pour-la-france-1424630"
+    }
+  },
+  "guides": [
+    {
+      "slug": "couscous-halal-paris",
+      "title": "Où manger un bon couscous halal à Paris",
+      "kicker": "Guide",
+      "photo": "couscous",
+      "updated": "2026-12-09",
+      "lead": "Des cantines familiales aux grandes salles, les adresses de couscous halal que nous avons pu recouper à Paris, avec la source de l'information halal pour chacune.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Le couscous est l'un des plats les plus recherchés à Paris. Pour cette sélection, nous n'avons retenu que des restaurants présentés comme halal par une source identifiable : le site du restaurant, un guide reconnu ou un annuaire halal. La source figure sur chaque fiche. Les horaires et les prix changent : appelez avant de vous déplacer."
+        },
+        {
+          "type": "h2",
+          "text": "Les grandes adresses"
+        },
+        {
+          "type": "picks",
+          "ids": [
+            "x-mosquee-paris",
+            "x-mechoui-prince",
+            "x-atelier-kouskous",
+            "x-lhomme-bleu",
+            "x-etoile-longchamp"
+          ]
+        },
+        {
+          "type": "h2",
+          "text": "Les cantines de quartier"
+        },
+        {
+          "type": "picks",
+          "ids": [
+            "x-little-morocco",
+            "x-gamila",
+            "x-sirocco",
+            "n2847602303",
+            "x-numidia",
+            "x-esafsaf"
+          ]
+        },
+        {
+          "type": "h2",
+          "text": "Toutes les adresses de couscous"
+        },
+        {
+          "type": "cuisines",
+          "keys": [
+            "couscous",
+            "marocaine",
+            "algerienne",
+            "tunisienne"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "name": "Mon Resto Halal, couscous à Paris",
+          "url": "https://mon-resto-halal.com/restaurants/top/75056-paris/couscous"
+        },
+        {
+          "name": "Paris Gourmand",
+          "url": "https://www.parisgourmand.com/restaurant-paris/nos-10-meilleurs-restaurants-du-ftour-et-de-l-iftar-a-paris.html"
+        },
+        {
+          "name": "Le Bonbon, restaurants halal à Paris",
+          "url": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/"
+        }
+      ]
+    },
+    {
+      "slug": "halal-tour-eiffel-champs-elysees",
+      "title": "Manger halal près de la tour Eiffel et des Champs-Élysées",
+      "kicker": "Guide",
+      "photo": "francaise",
+      "updated": "2026-12-09",
+      "lead": "Visite de la tour Eiffel, balade sur les Champs-Élysées : les restaurants halal les plus proches, des tables gastronomiques aux adresses rapides.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ce quartier compte peu de restaurants halal par rapport à l'est parisien, mais quelques belles tables s'y trouvent. La liste ci-dessous se met à jour chaque semaine à partir de notre carte : elle montre les restaurants à moins de 1,5 km, les tables d'abord."
+        },
+        {
+          "type": "h2",
+          "text": "Autour de la tour Eiffel et du Trocadéro"
+        },
+        {
+          "type": "near",
+          "lat": 48.8584,
+          "lon": 2.2945,
+          "km": 1.6,
+          "limit": 8
+        },
+        {
+          "type": "h2",
+          "text": "Autour des Champs-Élysées et de l'Arc de Triomphe"
+        },
+        {
+          "type": "near",
+          "lat": 48.8708,
+          "lon": 2.3025,
+          "km": 1.3,
+          "limit": 8
+        }
+      ],
+      "sources": []
+    },
+    {
+      "slug": "ramadan-2027-iftar-paris",
+      "title": "Ramadan 2027 : où rompre le jeûne à Paris",
+      "kicker": "Ramadan",
+      "photo": "marocaine",
+      "updated": "2026-12-09",
+      "lead": "Dates prévues, restaurants qui proposent un menu de rupture du jeûne (ftour ou iftar) et adresses ouvertes tard.",
+      "blocks": [
+        {
+          "type": "h2",
+          "text": "Les dates prévues"
+        },
+        {
+          "type": "p",
+          "text": "Selon les prévisions publiées à l'automne 2026, le premier jour de jeûne du ramadan 2027 tomberait le lundi 8 février 2027, et l'Aïd el-Fitr vers le 9 ou le 10 mars. Ces dates restent à confirmer lors de la Nuit du doute, début février : elles peuvent varier d'un jour selon les instances."
+        },
+        {
+          "type": "h2",
+          "text": "Menus de rupture du jeûne relevés en 2026"
+        },
+        {
+          "type": "p",
+          "text": "Ces offres datent du ramadan 2026. Elles donnent une idée des formules et des prix, mais elles peuvent changer en 2027 : vérifiez auprès du restaurant et réservez, les places partent vite au moment du ftour."
+        },
+        {
+          "type": "offers",
+          "items": [
+            {
+              "name": "Darkoum, cantine marocaine",
+              "where": "Rue Daguerre, Paris 14e",
+              "text": "Menu spécial iftar à 30 € en 2026.",
+              "src": "https://www.sortiraparis.com/hotel-restaurant/restaurant/articles/339963-darkoum-cantine-marocaine-le-bon-restaurant-marocain-avec-menu-ramadan-pour-l-iftar",
+              "srcName": "Sortiraparis"
+            },
+            {
+              "name": "Faurn",
+              "where": "212 rue Saint-Martin, Paris 3e",
+              "text": "Restaurant libanais passé en buffet à volonté pour le ftour, 32 € en 2026.",
+              "src": "https://stillmagazine.fr/2026/02/25/ramadan-2026-les-restaurants-et-cafes-ou-se-retrouver-pour-le-ftour/",
+              "srcName": "Still Magazine"
+            },
+            {
+              "name": "Andaaz",
+              "where": "6 place du Maréchal-Juin, Paris 17e",
+              "text": "Menu iftar à 32 € en 2026, servi jusqu'à 20 h 30.",
+              "src": "https://stillmagazine.fr/2026/02/25/ramadan-2026-les-restaurants-et-cafes-ou-se-retrouver-pour-le-ftour/",
+              "srcName": "Still Magazine"
+            },
+            {
+              "name": "Choukran",
+              "where": "Paris 9e",
+              "text": "Formule sandwich ou formule plat (couscous, marmite ou rfissa), avec harira, dattes et chebakia.",
+              "src": "https://www.parisgourmand.com/iftar-ftour-restaurant-ramadan-paris-halal/l-iftar-au-restaurant-choukran-a-paris.html",
+              "srcName": "Paris Gourmand"
+            },
+            {
+              "name": "Djakarta Bali",
+              "where": "Paris 1er",
+              "text": "Restaurant indonésien proposant un menu iftar à 39,50 € en 2026.",
+              "src": "https://www.parisgourmand.com/restaurant-paris/nos-meilleurs-ftour-et-iftar-du-ramadan-a-paris.html",
+              "srcName": "Paris Gourmand"
+            }
+          ]
+        },
+        {
+          "type": "h2",
+          "text": "Cuisines marocaine, algérienne, tunisienne, libanaise, turque"
+        },
+        {
+          "type": "cuisines",
+          "keys": [
+            "marocaine",
+            "algerienne",
+            "tunisienne",
+            "couscous",
+            "libanaise",
+            "turque"
+          ]
+        },
+        {
+          "type": "h2",
+          "text": "Ouverts tard le soir"
+        },
+        {
+          "type": "selection",
+          "key": "ouverts-tard",
+          "limit": 9
+        }
+      ],
+      "sources": [
+        {
+          "name": "La Presse (Tunisie), annonce du CTMF",
+          "url": "https://www.lapresse.tn/2026/11/12/ramadan-2027-le-debut-du-mois-de-jeune-annonce-en-france/"
+        },
+        {
+          "name": "24 Matins",
+          "url": "https://www.24matins.fr/ramadan-2027-une-premiere-date-circule-deja-pour-la-france-1424630"
+        },
+        {
+          "name": "Sortiraparis, dates du ramadan 2027",
+          "url": "https://www.sortiraparis.com/en/news/in-paris/articles/218913-ramadan-2027-in-france-key-dates-for-the-upcoming-fasting-month"
+        }
+      ]
+    }
+  ]
+}

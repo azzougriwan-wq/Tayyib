@@ -63,9 +63,10 @@
     (items || []).forEach(function (it) {
       if (out.length < 8 && norm(it.name).indexOf(t) >= 0) out.push({ type: 'r', it: it, label: it.name });
     });
+    if (t.length >= 3) out.push({ type: 'p', label: q.value.trim() });
     if (!out.length) { sugg.hidden = true; sugg.innerHTML = ''; return; }
     sugg.innerHTML = out.map(function (o, i) {
-      var sub = o.type === 'c' ? 'Type de cuisine' : esc(o.it.loc || '');
+      var sub = o.type === 'c' ? 'Type de cuisine' : o.type === 'p' ? 'Chercher ce plat sur les cartes' : esc(o.it.loc || '');
       return '<li role="option"><button type="button" data-i="' + i + '"><strong>' + esc(o.label) + '</strong><small>' + sub + '</small></button></li>';
     }).join('');
     sugg._opts = out;
@@ -74,7 +75,10 @@
 
   function route() {
     var o = chosen;
+    var nq = norm(q.value);
+    if (!o && nq.indexOf('gastro') === 0 && D.sel && D.sel['tables-gastronomiques']) { go(D.sel['tables-gastronomiques']); return; }
     if (o && o.type === 'r' && o.it.page) { go(o.it.page); return; }
+    if (o && o.type === 'p') { go('plats/?q=' + encodeURIComponent(o.label)); return; }
     var c = o && o.type === 'c' ? o.c : cuisineFor(q.value);
     var w = where.value, lk = w.indexOf('l:') === 0 ? w.slice(2) : '', dk = w.indexOf('d:') === 0 ? w.slice(2) : '';
     if (c && lk) { go(D.cl[lk + '|' + c.k] || D.locs[lk]); return; }
@@ -94,7 +98,7 @@
       chosen = sugg._opts[+b.getAttribute('data-i')];
       q.value = chosen.label;
       sugg.hidden = true;
-      if (chosen.type === 'r') route();
+      if (chosen.type === 'r' || chosen.type === 'p') route();
       else where.focus();
     });
     document.addEventListener('click', function (e) { if (!form.contains(e.target)) sugg.hidden = true; });
@@ -148,7 +152,7 @@
       open.sort(function (a, b) { return a.d - b.d; });
     } else {
       // Fiches les plus complètes d'abord, puis un peu de variété à chaque visite
-      open.forEach(function (o) { o.r = (o.it.addr ? 2 : 0) + (o.it.phone || o.it.website ? 1 : 0) + Math.random() * 1.5; });
+      open.forEach(function (o) { o.r = (o.it.type === 'restaurant' ? 1.5 : 0) + (o.it.gastro ? 2 : 0) + (o.it.addr ? 2 : 0) + (o.it.phone || o.it.website ? 1 : 0) + Math.random() * 1.5; });
       open.sort(function (a, b) { return b.r - a.r; });
     }
     count.textContent = open.length + (open.length > 1 ? ' restaurants ouverts' : ' restaurant ouvert') +
@@ -177,4 +181,13 @@
       }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 120000 });
     });
   }
+})();
+
+/* Bandeau d'événement (ramadan…) : affiché seulement pendant sa période */
+(function () {
+  var today = new Date().toISOString().slice(0, 10);
+  Array.prototype.forEach.call(document.querySelectorAll('.event[data-from]'), function (el) {
+    var from = el.getAttribute('data-from'), to = el.getAttribute('data-to');
+    if ((!from || today >= from) && (!to || today <= to)) el.hidden = false;
+  });
 })();
