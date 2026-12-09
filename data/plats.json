@@ -1,53 +1,1052 @@
 {
-  "_aide": "Dictionnaire de la recherche par plat. label : nom affiché ; syn : autres façons de l'écrire (sans majuscules, accents permis) ; osm : valeurs de l'étiquette cuisine d'OpenStreetMap qui désignent CE plat (jamais une cuisine de pays : on ne déduit pas qu'un restaurant marocain sert du couscous). Un restaurant apparaît pour un plat si ce plat figure sur sa carte (champ dishes), dans ses spécialités sourcées (champ plats) ou dans l'étiquette cuisine d'OpenStreetMap.",
+  "_aide": "Dictionnaire de la recherche par plat. label : nom affiché. syn : vrais synonymes et orthographes du même plat. variants : déclinaisons du même plat (comptent comme ce plat). similar : plats proches mais différents, seulement proposés en suggestion, jamais comptés comme ce plat. osm : valeurs de l'étiquette cuisine d'OpenStreetMap qui désignent CE plat (jamais une cuisine de pays ni un type d'établissement). Un restaurant apparaît pour un plat seulement si ce plat figure sur sa carte (dishes), dans ses spécialités sourcées (plats) ou dans l'étiquette cuisine d'OpenStreetMap. cuisines : pages de cuisine (slug de halal/<slug>/) où ce plat est courant, proposées à part avec la mention « plat non confirmé ».",
   "plats": {
-    "ramen": {"label": "Ramen", "syn": ["ramens", "ramen japonais", "soupe ramen", "tonkotsu", "shoyu ramen"], "osm": ["ramen"]},
-    "entrecote": {"label": "Entrecôte", "syn": ["entrecote", "entrecôte frites", "steak frites", "faux-filet", "faux filet"], "osm": []},
-    "cote-de-boeuf": {"label": "Côte de bœuf", "syn": ["cote de boeuf", "côte de boeuf", "tomahawk"], "osm": []},
-    "raclette": {"label": "Raclette", "syn": ["raclettes"], "osm": ["raclette"]},
-    "tartiflette": {"label": "Tartiflette", "syn": ["tartiflettes", "reblochon"], "osm": []},
-    "fondue": {"label": "Fondue savoyarde", "syn": ["fondue", "fondue savoyarde", "fondue au fromage"], "osm": ["fondue"]},
-    "bourguignon": {"label": "Bœuf bourguignon", "syn": ["boeuf bourguignon", "bœuf bourguignon", "bourguignon"], "osm": []},
-    "bbq-coreen": {"label": "Barbecue coréen", "syn": ["barbecue coreen", "bbq coreen", "korean bbq", "korean barbecue", "samgyeopsal", "bulgogi"], "osm": ["korean_barbecue", "korean_bbq"]},
-    "bibimbap": {"label": "Bibimbap", "syn": ["bibimbaps"], "osm": []},
-    "poulet-coreen": {"label": "Poulet coréen", "syn": ["poulet coreen", "korean fried chicken", "kfc coreen", "yangnyeom"], "osm": ["korean_fried_chicken"]},
-    "sushi": {"label": "Sushi", "syn": ["sushis", "maki", "makis", "california roll", "sashimi", "chirashi"], "osm": ["sushi"]},
-    "couscous": {"label": "Couscous", "syn": ["couscous royal", "kousksou", "seksu"], "osm": ["couscous"]},
-    "tajine": {"label": "Tajine", "syn": ["tagine", "tajines"], "osm": ["tajine", "tagine"]},
-    "pastilla": {"label": "Pastilla", "syn": ["bastilla", "pastilla au poulet"], "osm": []},
-    "tacos": {"label": "Tacos", "syn": ["french tacos", "tacos francais", "tacos lyonnais", "o'tacos"], "osm": ["tacos", "french_tacos"]},
-    "brunch": {"label": "Brunch", "syn": ["brunchs", "petit dejeuner", "petit-déjeuner", "breakfast"], "osm": ["brunch", "breakfast"]},
-    "burger": {"label": "Burger", "syn": ["burgers", "hamburger", "cheeseburger", "smash burger", "smashburger"], "osm": ["burger", "hamburger", "smash_burger"]},
-    "pizza": {"label": "Pizza", "syn": ["pizzas", "pizzeria", "pizza napolitaine"], "osm": ["pizza"]},
-    "kebab": {"label": "Kebab", "syn": ["kebabs", "doner", "döner", "sandwich grec", "grec", "durum", "dürüm"], "osm": ["kebab", "doner", "döner"]},
-    "shawarma": {"label": "Shawarma", "syn": ["chawarma", "shawarmas", "chawarma poulet"], "osm": ["shawarma"]},
-    "poulet-frit": {"label": "Poulet frit", "syn": ["fried chicken", "tenders", "wings", "chicken wings", "crispy chicken", "nuggets"], "osm": ["chicken", "fried_chicken", "wings"]},
-    "poulet-roti": {"label": "Poulet rôti", "syn": ["poulet roti", "poulet braise", "poulet braisé", "rotisserie"], "osm": ["rotisserie", "rotisserie_chicken"]},
-    "biryani": {"label": "Biryani", "syn": ["biriyani", "briyani", "byriani"], "osm": ["biryani"]},
-    "butter-chicken": {"label": "Butter chicken", "syn": ["poulet au beurre", "murgh makhani"], "osm": []},
-    "naan": {"label": "Cheese naan", "syn": ["naan", "nan", "cheese nan", "naan fromage"], "osm": []},
-    "mafe": {"label": "Mafé", "syn": ["mafe", "maafe", "sauce arachide"], "osm": []},
-    "yassa": {"label": "Poulet yassa", "syn": ["yassa", "poulet yassa"], "osm": []},
-    "thieboudienne": {"label": "Thiéboudienne", "syn": ["thieboudienne", "thiep", "tiep", "ceebu jen"], "osm": []},
-    "attieke": {"label": "Attiéké", "syn": ["attieke", "attiéké poisson", "alloco"], "osm": []},
-    "falafel": {"label": "Falafel", "syn": ["falafels", "felafel"], "osm": ["falafel"]},
-    "mezze": {"label": "Mezze", "syn": ["mezzes", "mezzé", "meze", "houmous", "hummus", "taboule"], "osm": []},
-    "pide": {"label": "Pide et lahmacun", "syn": ["pide", "lahmacun", "lahmajoun"], "osm": ["pide", "lahmacun"]},
-    "pho": {"label": "Phở", "syn": ["pho", "soupe pho"], "osm": ["pho"]},
-    "bo-bun": {"label": "Bo bun", "syn": ["bobun", "bo-bun"], "osm": []},
-    "pad-thai": {"label": "Pad thaï", "syn": ["pad thai", "padthai"], "osm": []},
-    "dim-sum": {"label": "Dim sum", "syn": ["dimsum", "raviolis vapeur", "gyoza", "gyozas"], "osm": ["dim_sum", "dumpling"]},
-    "nouilles": {"label": "Nouilles sautées", "syn": ["nouilles", "noodles", "lamian", "nouilles etirees", "nouilles étirées"], "osm": ["noodle", "noodles"]},
-    "pates": {"label": "Pâtes", "syn": ["pates", "pasta", "lasagnes", "lasagne", "tagliatelles", "spaghetti"], "osm": ["pasta"]},
-    "grillades": {"label": "Grillades et brochettes", "syn": ["grillade", "brochettes", "brochette", "kefta", "mechoui", "méchoui", "mixed grill"], "osm": ["grill", "barbecue", "bbq"]},
-    "fish-and-chips": {"label": "Fish and chips", "syn": ["fish & chips", "fish n chips"], "osm": ["fish_and_chips"]},
-    "crepes": {"label": "Crêpes et galettes", "syn": ["crepe", "crepes", "crêpe", "galette", "galettes"], "osm": ["crepe", "crepes", "galette"]},
-    "pancakes": {"label": "Pancakes et gaufres", "syn": ["pancake", "gaufre", "gaufres", "waffle", "waffles"], "osm": ["pancake", "waffle", "waffles"]},
-    "sandwich": {"label": "Sandwich", "syn": ["sandwichs", "panini", "bagel", "wrap", "banh mi", "bánh mì"], "osm": ["sandwich", "panini", "bagel", "wrap"]},
-    "salade": {"label": "Salade et poke bowl", "syn": ["salade", "salades", "poke", "poké", "poke bowl", "bowl"], "osm": ["salad", "poke", "poke_bowl"]},
-    "glace": {"label": "Glace", "syn": ["glaces", "ice cream", "sorbet", "frozen yogurt"], "osm": ["ice_cream", "frozen_yogurt"]},
-    "patisserie-orientale": {"label": "Pâtisseries orientales", "syn": ["baklava", "baklawa", "cornes de gazelle", "makrout", "zlabia", "kunafa", "knafeh", "kunefe"], "osm": ["oriental_pastry"]},
-    "chorba": {"label": "Chorba et harira", "syn": ["chorba", "harira", "soupe chorba", "chorba frik"], "osm": []}
+    "ramen": {
+      "label": "Ramen",
+      "syn": [
+        "ramens"
+      ],
+      "variants": [
+        "tonkotsu",
+        "shoyu ramen",
+        "miso ramen"
+      ],
+      "similar": [
+        "nouilles",
+        "pho"
+      ],
+      "osm": [
+        "ramen"
+      ],
+      "cuisines": [
+        "japonais"
+      ]
+    },
+    "entrecote": {
+      "label": "Entrecôte",
+      "syn": [
+        "entrecote"
+      ],
+      "variants": [
+        "entrecôte frites"
+      ],
+      "similar": [
+        "cote-de-boeuf",
+        "grillades"
+      ],
+      "osm": [],
+      "cuisines": [
+        "francais",
+        "grillades-steakhouse"
+      ]
+    },
+    "cote-de-boeuf": {
+      "label": "Côte de bœuf",
+      "syn": [
+        "cote de boeuf",
+        "côte de boeuf"
+      ],
+      "variants": [
+        "tomahawk"
+      ],
+      "similar": [
+        "entrecote"
+      ],
+      "osm": [],
+      "cuisines": [
+        "grillades-steakhouse"
+      ]
+    },
+    "raclette": {
+      "label": "Raclette",
+      "syn": [
+        "raclettes"
+      ],
+      "variants": [],
+      "similar": [
+        "fondue",
+        "tartiflette"
+      ],
+      "osm": [
+        "raclette"
+      ],
+      "cuisines": [
+        "francais"
+      ]
+    },
+    "tartiflette": {
+      "label": "Tartiflette",
+      "syn": [
+        "tartiflettes"
+      ],
+      "variants": [],
+      "similar": [
+        "raclette",
+        "fondue"
+      ],
+      "osm": [],
+      "cuisines": [
+        "francais"
+      ]
+    },
+    "fondue": {
+      "label": "Fondue savoyarde",
+      "syn": [
+        "fondue savoyarde",
+        "fondue au fromage"
+      ],
+      "variants": [],
+      "similar": [
+        "raclette",
+        "tartiflette"
+      ],
+      "osm": [
+        "fondue"
+      ],
+      "cuisines": [
+        "francais"
+      ]
+    },
+    "bourguignon": {
+      "label": "Bœuf bourguignon",
+      "syn": [
+        "boeuf bourguignon",
+        "bourguignon"
+      ],
+      "variants": [],
+      "similar": [],
+      "osm": [],
+      "cuisines": [
+        "francais"
+      ]
+    },
+    "bbq-coreen": {
+      "label": "Barbecue coréen",
+      "syn": [
+        "barbecue coreen",
+        "bbq coreen",
+        "korean bbq",
+        "korean barbecue"
+      ],
+      "variants": [
+        "bulgogi"
+      ],
+      "similar": [
+        "bibimbap",
+        "poulet-coreen"
+      ],
+      "osm": [
+        "korean_barbecue"
+      ],
+      "cuisines": [
+        "coreen"
+      ]
+    },
+    "bibimbap": {
+      "label": "Bibimbap",
+      "syn": [
+        "bibimbaps"
+      ],
+      "variants": [
+        "dolsot bibimbap"
+      ],
+      "similar": [
+        "bbq-coreen"
+      ],
+      "osm": [],
+      "cuisines": [
+        "coreen"
+      ]
+    },
+    "poulet-coreen": {
+      "label": "Poulet frit coréen",
+      "syn": [
+        "poulet coreen",
+        "korean fried chicken"
+      ],
+      "variants": [
+        "yangnyeom"
+      ],
+      "similar": [
+        "poulet-frit"
+      ],
+      "osm": [
+        "korean_fried_chicken"
+      ],
+      "cuisines": [
+        "coreen"
+      ]
+    },
+    "sushi": {
+      "label": "Sushi",
+      "syn": [
+        "sushis"
+      ],
+      "variants": [
+        "maki",
+        "makis",
+        "california roll",
+        "sashimi",
+        "chirashi"
+      ],
+      "similar": [
+        "salade"
+      ],
+      "osm": [
+        "sushi"
+      ],
+      "cuisines": [
+        "japonais"
+      ]
+    },
+    "couscous": {
+      "label": "Couscous",
+      "syn": [
+        "kousksou",
+        "seksu"
+      ],
+      "variants": [
+        "couscous royal",
+        "couscous poulet",
+        "couscous merguez"
+      ],
+      "similar": [
+        "tajine"
+      ],
+      "osm": [
+        "couscous"
+      ],
+      "cuisines": [
+        "marocain",
+        "algerien",
+        "tunisien"
+      ]
+    },
+    "tajine": {
+      "label": "Tajine",
+      "syn": [
+        "tagine",
+        "tajines"
+      ],
+      "variants": [],
+      "similar": [
+        "couscous",
+        "pastilla"
+      ],
+      "osm": [
+        "tajine",
+        "tagine"
+      ],
+      "cuisines": [
+        "marocain"
+      ]
+    },
+    "pastilla": {
+      "label": "Pastilla",
+      "syn": [
+        "bastilla"
+      ],
+      "variants": [
+        "pastilla au poulet",
+        "pastilla aux fruits de mer"
+      ],
+      "similar": [
+        "tajine"
+      ],
+      "osm": [],
+      "cuisines": [
+        "marocain"
+      ]
+    },
+    "tacos": {
+      "label": "Tacos",
+      "syn": [
+        "taco",
+        "french tacos",
+        "tacos francais",
+        "tacos lyonnais"
+      ],
+      "variants": [],
+      "similar": [
+        "kebab",
+        "sandwich"
+      ],
+      "osm": [
+        "tacos",
+        "french_tacos"
+      ]
+    },
+    "brunch": {
+      "label": "Brunch",
+      "syn": [
+        "brunchs"
+      ],
+      "variants": [],
+      "similar": [
+        "pancakes"
+      ],
+      "osm": [
+        "brunch"
+      ]
+    },
+    "burger": {
+      "label": "Burger",
+      "syn": [
+        "burgers",
+        "hamburger"
+      ],
+      "variants": [
+        "cheeseburger",
+        "smash burger",
+        "smashburger"
+      ],
+      "similar": [
+        "sandwich"
+      ],
+      "osm": [
+        "burger",
+        "hamburger"
+      ]
+    },
+    "pizza": {
+      "label": "Pizza",
+      "syn": [
+        "pizzas"
+      ],
+      "variants": [
+        "pizza napolitaine"
+      ],
+      "similar": [
+        "pide"
+      ],
+      "osm": [
+        "pizza"
+      ]
+    },
+    "kebab": {
+      "label": "Kebab",
+      "syn": [
+        "kebabs",
+        "doner",
+        "döner",
+        "sandwich grec",
+        "grec"
+      ],
+      "variants": [
+        "durum",
+        "dürüm"
+      ],
+      "similar": [
+        "shawarma",
+        "tacos"
+      ],
+      "osm": [
+        "kebab",
+        "doner"
+      ]
+    },
+    "shawarma": {
+      "label": "Shawarma",
+      "syn": [
+        "chawarma",
+        "shawarmas"
+      ],
+      "variants": [
+        "chawarma poulet"
+      ],
+      "similar": [
+        "kebab",
+        "falafel"
+      ],
+      "osm": [
+        "shawarma"
+      ],
+      "cuisines": [
+        "libanais"
+      ]
+    },
+    "poulet-frit": {
+      "label": "Poulet frit",
+      "syn": [
+        "fried chicken",
+        "poulet pane",
+        "poulet pané"
+      ],
+      "variants": [
+        "tenders",
+        "wings",
+        "chicken wings",
+        "crispy chicken"
+      ],
+      "similar": [
+        "poulet-coreen",
+        "burger"
+      ],
+      "osm": [
+        "fried_chicken"
+      ]
+    },
+    "poulet-roti": {
+      "label": "Poulet rôti",
+      "syn": [
+        "poulet roti"
+      ],
+      "variants": [
+        "poulet braise",
+        "poulet braisé"
+      ],
+      "similar": [
+        "grillades"
+      ],
+      "osm": [
+        "rotisserie_chicken"
+      ]
+    },
+    "biryani": {
+      "label": "Biryani",
+      "syn": [
+        "biriyani",
+        "briyani",
+        "byriani"
+      ],
+      "variants": [],
+      "similar": [
+        "butter-chicken"
+      ],
+      "osm": [
+        "biryani"
+      ],
+      "cuisines": [
+        "indien",
+        "pakistanais"
+      ]
+    },
+    "butter-chicken": {
+      "label": "Butter chicken",
+      "syn": [
+        "poulet au beurre",
+        "murgh makhani"
+      ],
+      "variants": [],
+      "similar": [
+        "biryani",
+        "naan"
+      ],
+      "osm": [],
+      "cuisines": [
+        "indien"
+      ]
+    },
+    "naan": {
+      "label": "Cheese naan",
+      "syn": [
+        "cheese nan",
+        "naan fromage"
+      ],
+      "variants": [],
+      "similar": [
+        "butter-chicken"
+      ],
+      "osm": [],
+      "cuisines": [
+        "indien",
+        "pakistanais"
+      ]
+    },
+    "mafe": {
+      "label": "Mafé",
+      "syn": [
+        "mafe",
+        "maafe"
+      ],
+      "variants": [],
+      "similar": [
+        "yassa"
+      ],
+      "osm": [],
+      "cuisines": [
+        "africain",
+        "senegalais"
+      ]
+    },
+    "yassa": {
+      "label": "Poulet yassa",
+      "syn": [
+        "yassa"
+      ],
+      "variants": [],
+      "similar": [
+        "mafe",
+        "thieboudienne"
+      ],
+      "osm": [],
+      "cuisines": [
+        "africain",
+        "senegalais"
+      ]
+    },
+    "thieboudienne": {
+      "label": "Thiéboudienne",
+      "syn": [
+        "thieboudienne",
+        "thiep",
+        "tiep",
+        "ceebu jen"
+      ],
+      "variants": [],
+      "similar": [
+        "yassa"
+      ],
+      "osm": [],
+      "cuisines": [
+        "senegalais",
+        "africain"
+      ]
+    },
+    "attieke": {
+      "label": "Attiéké",
+      "syn": [
+        "attieke"
+      ],
+      "variants": [
+        "attiéké poisson"
+      ],
+      "similar": [
+        "thieboudienne"
+      ],
+      "osm": [],
+      "cuisines": [
+        "ivoirien",
+        "africain"
+      ]
+    },
+    "falafel": {
+      "label": "Falafel",
+      "syn": [
+        "falafels",
+        "felafel"
+      ],
+      "variants": [],
+      "similar": [
+        "mezze",
+        "shawarma"
+      ],
+      "osm": [
+        "falafel"
+      ],
+      "cuisines": [
+        "libanais"
+      ]
+    },
+    "mezze": {
+      "label": "Mezze",
+      "syn": [
+        "mezzes",
+        "mezzé",
+        "meze"
+      ],
+      "variants": [],
+      "similar": [
+        "falafel"
+      ],
+      "osm": [
+        "mezze"
+      ],
+      "cuisines": [
+        "libanais"
+      ]
+    },
+    "pide": {
+      "label": "Pide",
+      "syn": [
+        "pidé"
+      ],
+      "variants": [],
+      "similar": [
+        "lahmacun",
+        "pizza"
+      ],
+      "osm": [
+        "pide"
+      ],
+      "cuisines": [
+        "turc"
+      ]
+    },
+    "lahmacun": {
+      "label": "Lahmacun",
+      "syn": [
+        "lahmajoun",
+        "lahmadjoun"
+      ],
+      "variants": [],
+      "similar": [
+        "pide"
+      ],
+      "osm": [
+        "lahmacun"
+      ],
+      "cuisines": [
+        "turc"
+      ]
+    },
+    "pho": {
+      "label": "Phở",
+      "syn": [
+        "pho",
+        "soupe pho"
+      ],
+      "variants": [],
+      "similar": [
+        "ramen",
+        "bo-bun"
+      ],
+      "osm": [
+        "pho"
+      ],
+      "cuisines": [
+        "vietnamien"
+      ]
+    },
+    "bo-bun": {
+      "label": "Bo bun",
+      "syn": [
+        "bobun",
+        "bo-bun"
+      ],
+      "variants": [],
+      "similar": [
+        "pho"
+      ],
+      "osm": [],
+      "cuisines": [
+        "vietnamien"
+      ]
+    },
+    "pad-thai": {
+      "label": "Pad thaï",
+      "syn": [
+        "pad thai",
+        "padthai"
+      ],
+      "variants": [],
+      "similar": [
+        "nouilles"
+      ],
+      "osm": [],
+      "cuisines": [
+        "thailandais"
+      ]
+    },
+    "dim-sum": {
+      "label": "Dim sum",
+      "syn": [
+        "dimsum"
+      ],
+      "variants": [
+        "har gow",
+        "siu mai"
+      ],
+      "similar": [
+        "gyoza"
+      ],
+      "osm": [
+        "dim_sum"
+      ],
+      "cuisines": [
+        "chinois"
+      ]
+    },
+    "gyoza": {
+      "label": "Gyoza",
+      "syn": [
+        "gyozas"
+      ],
+      "variants": [],
+      "similar": [
+        "dim-sum"
+      ],
+      "osm": [
+        "gyoza"
+      ],
+      "cuisines": [
+        "japonais"
+      ]
+    },
+    "nouilles": {
+      "label": "Nouilles sautées",
+      "syn": [
+        "nouilles sautees"
+      ],
+      "variants": [
+        "lamian",
+        "nouilles etirees",
+        "nouilles étirées"
+      ],
+      "similar": [
+        "pad-thai",
+        "ramen"
+      ],
+      "osm": [],
+      "cuisines": [
+        "chinois"
+      ]
+    },
+    "pates": {
+      "label": "Pâtes",
+      "syn": [
+        "pates",
+        "pasta"
+      ],
+      "variants": [
+        "tagliatelles",
+        "spaghetti",
+        "penne"
+      ],
+      "similar": [
+        "lasagnes"
+      ],
+      "osm": [
+        "pasta"
+      ],
+      "cuisines": [
+        "italien"
+      ]
+    },
+    "lasagnes": {
+      "label": "Lasagnes",
+      "syn": [
+        "lasagne"
+      ],
+      "variants": [],
+      "similar": [
+        "pates"
+      ],
+      "osm": [],
+      "cuisines": [
+        "italien"
+      ]
+    },
+    "grillades": {
+      "label": "Brochettes et grillades",
+      "syn": [
+        "brochettes",
+        "brochette"
+      ],
+      "variants": [
+        "kefta",
+        "mechoui",
+        "méchoui",
+        "mixed grill"
+      ],
+      "similar": [
+        "entrecote",
+        "poulet-roti"
+      ],
+      "osm": []
+    },
+    "fish-and-chips": {
+      "label": "Fish and chips",
+      "syn": [
+        "fish & chips",
+        "fish n chips"
+      ],
+      "variants": [],
+      "similar": [],
+      "osm": [
+        "fish_and_chips"
+      ]
+    },
+    "crepes": {
+      "label": "Crêpes et galettes",
+      "syn": [
+        "crepe",
+        "crepes",
+        "crêpe",
+        "galette",
+        "galettes"
+      ],
+      "variants": [],
+      "similar": [
+        "pancakes"
+      ],
+      "osm": [
+        "crepe"
+      ]
+    },
+    "pancakes": {
+      "label": "Pancakes",
+      "syn": [
+        "pancake"
+      ],
+      "variants": [],
+      "similar": [
+        "gaufres",
+        "crepes",
+        "brunch"
+      ],
+      "osm": [
+        "pancake"
+      ]
+    },
+    "gaufres": {
+      "label": "Gaufres",
+      "syn": [
+        "gaufre",
+        "waffle",
+        "waffles"
+      ],
+      "variants": [],
+      "similar": [
+        "pancakes",
+        "crepes"
+      ],
+      "osm": [
+        "waffle"
+      ]
+    },
+    "sandwich": {
+      "label": "Sandwich",
+      "syn": [
+        "sandwichs",
+        "sandwiches"
+      ],
+      "variants": [
+        "panini"
+      ],
+      "similar": [
+        "bagel",
+        "wrap",
+        "banh-mi",
+        "kebab"
+      ],
+      "osm": [
+        "sandwich"
+      ]
+    },
+    "bagel": {
+      "label": "Bagel",
+      "syn": [
+        "bagels"
+      ],
+      "variants": [],
+      "similar": [
+        "sandwich"
+      ],
+      "osm": [
+        "bagel"
+      ]
+    },
+    "wrap": {
+      "label": "Wrap",
+      "syn": [
+        "wraps"
+      ],
+      "variants": [],
+      "similar": [
+        "sandwich"
+      ],
+      "osm": [
+        "wrap"
+      ]
+    },
+    "banh-mi": {
+      "label": "Bánh mì",
+      "syn": [
+        "banh mi",
+        "bánh mì"
+      ],
+      "variants": [],
+      "similar": [
+        "sandwich"
+      ],
+      "osm": [
+        "banh_mi"
+      ],
+      "cuisines": [
+        "vietnamien"
+      ]
+    },
+    "salade": {
+      "label": "Salade",
+      "syn": [
+        "salades"
+      ],
+      "variants": [],
+      "similar": [
+        "poke"
+      ],
+      "osm": [
+        "salad"
+      ]
+    },
+    "poke": {
+      "label": "Poke bowl",
+      "syn": [
+        "poke",
+        "poké",
+        "poke bowl"
+      ],
+      "variants": [],
+      "similar": [
+        "salade",
+        "sushi"
+      ],
+      "osm": [
+        "poke"
+      ]
+    },
+    "glace": {
+      "label": "Glace",
+      "syn": [
+        "glaces",
+        "ice cream"
+      ],
+      "variants": [
+        "sorbet"
+      ],
+      "similar": [
+        "frozen-yogurt"
+      ],
+      "osm": [
+        "ice_cream"
+      ]
+    },
+    "frozen-yogurt": {
+      "label": "Frozen yogurt",
+      "syn": [
+        "frozen yoghurt",
+        "yaourt glacé"
+      ],
+      "variants": [],
+      "similar": [
+        "glace"
+      ],
+      "osm": [
+        "frozen_yogurt"
+      ]
+    },
+    "patisserie-orientale": {
+      "label": "Pâtisseries orientales",
+      "syn": [
+        "patisseries orientales"
+      ],
+      "variants": [
+        "baklava",
+        "baklawa",
+        "cornes de gazelle",
+        "makrout",
+        "zlabia"
+      ],
+      "similar": [
+        "kunafa"
+      ],
+      "osm": [
+        "oriental_pastry"
+      ]
+    },
+    "kunafa": {
+      "label": "Kunafa",
+      "syn": [
+        "knafeh",
+        "kunefe",
+        "künefe",
+        "konafa"
+      ],
+      "variants": [],
+      "similar": [
+        "patisserie-orientale"
+      ],
+      "osm": [
+        "kunefe"
+      ],
+      "cuisines": [
+        "turc",
+        "libanais"
+      ]
+    },
+    "chorba": {
+      "label": "Chorba",
+      "syn": [
+        "chorba frik",
+        "jari"
+      ],
+      "variants": [],
+      "similar": [
+        "harira"
+      ],
+      "osm": [],
+      "cuisines": [
+        "algerien"
+      ]
+    },
+    "harira": {
+      "label": "Harira",
+      "syn": [],
+      "variants": [],
+      "similar": [
+        "chorba"
+      ],
+      "osm": [],
+      "cuisines": [
+        "marocain"
+      ]
+    }
   },
-  "stop": ["je", "j", "veux", "voudrais", "aimerais", "envie", "manger", "mange", "un", "une", "des", "du", "de", "d", "le", "la", "les", "l", "au", "aux", "a", "où", "ou", "trouver", "bon", "bonne", "bons", "meilleur", "meilleure", "meilleurs", "halal", "paris", "pas", "cher", "chere", "resto", "restaurant", "restaurants", "ce", "soir", "midi", "pour", "avec", "en", "et", "mon", "ma", "quartier", "pres", "près", "moi", "the", "best", "near"]
+  "stop": [
+    "je",
+    "j",
+    "veux",
+    "voudrais",
+    "aimerais",
+    "envie",
+    "manger",
+    "mange",
+    "un",
+    "une",
+    "des",
+    "du",
+    "de",
+    "d",
+    "le",
+    "la",
+    "les",
+    "l",
+    "au",
+    "aux",
+    "a",
+    "où",
+    "ou",
+    "trouver",
+    "bon",
+    "bonne",
+    "bons",
+    "meilleur",
+    "meilleure",
+    "meilleurs",
+    "halal",
+    "paris",
+    "pas",
+    "cher",
+    "chere",
+    "resto",
+    "restaurant",
+    "restaurants",
+    "ce",
+    "soir",
+    "midi",
+    "pour",
+    "avec",
+    "en",
+    "et",
+    "mon",
+    "ma",
+    "quartier",
+    "pres",
+    "près",
+    "moi",
+    "the",
+    "best",
+    "near"
+  ]
 }

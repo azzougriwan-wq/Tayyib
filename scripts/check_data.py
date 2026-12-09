@@ -13,10 +13,14 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LEVELS = {"certification", "fournisseurs", "declare", "partiel", "non_verifie", "contradictoire"}
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import halal_rules  # noqa: E402
+
+LEVELS = set(halal_rules.LEVELS)
 BY = {"tayyib", "restaurateur", "communaute", "osm"}
 FAMILY = {"chaiseHaute", "menuEnfant", "poussette", "tableLanger", "jeux", "grandesTables", "parking", "groupes", "pmr", "calme"}
-PASSPORT = {"certBody", "certUntil", "supplier", "docs", "perimetre", "nonHalalMeat", "alcohol", "alcoolCuisine", "preparation"}
+PASSPORT = {"certBody", "certRef", "certUntil", "supplier", "docs", "perimetre", "nonHalalMeat", "alcohol", "alcoolCuisine", "preparation"}
+PERIMETRES = {"integral", "partiel"}
 OFFERS = {"iftar", "suhoor", "buffet", "promo", "menu", "evenement"}
 PRICES = {"lt15", "15-30", "gt30"}
 
@@ -48,13 +52,14 @@ def check_item(name, it, errors, warnings, today):
         if k not in PASSPORT:
             errors.append("%s : champ de passeport « %s » inconnu" % (name, k))
         check_field("%s / passport.%s" % (name, k), v, errors)
-    if lv in ("certification", "fournisseurs"):
-        if not is_date(it.get("verifie")):
-            errors.append("%s : un statut vérifié demande « verifie » (date du contrôle, AAAA-MM-JJ)" % name)
-        if lv == "certification" and not (it.get("certBody") or pp.get("certBody")):
-            errors.append("%s : « certification » demande l'organisme (certBody)" % name)
-        if lv == "fournisseurs" and not (pp.get("supplier") or pp.get("docs")):
-            errors.append("%s : « fournisseurs » demande le fournisseur ou les justificatifs vus (passport.supplier / docs)" % name)
+    if lv in halal_rules.VERIFIED:
+        need = halal_rules.RULES["requirements"][lv]
+        r = halal_rules.effective(it, today.isoformat())
+        for k in r["missing"]:
+            errors.append("%s : le statut « %s » exige %s (%s) — sans cette pièce, il s'affiche « non vérifié »" % (name, lv, need[k], k))
+    per = halal_rules.val(pp.get("perimetre"))
+    if per is not None and per not in PERIMETRES:
+        errors.append("%s : passport.perimetre doit valoir integral ou partiel" % name)
     until = pp.get("certUntil")
     until = until.get("v") if isinstance(until, dict) else until
     if until:

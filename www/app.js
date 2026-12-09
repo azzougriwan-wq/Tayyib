@@ -30,9 +30,10 @@
     set: function (k, v) { try { localStorage.setItem('tayyib.' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
   };
 
+  var HAL = window.TayyibHalal;
   function defaultFilters() {
-    return { q: '', cuisines: new Set(), prices: new Set(), deps: new Set(), levels: new Set(), kinds: new Set(),
-      openNow: false, terrace: false, takeaway: false, delivery: false, reservation: false, wheelchair: false, family: false,
+    return { q: '', cuisines: new Set(), prices: new Set(), deps: new Set(), levels: new Set(), kinds: new Set(), fam: new Set(),
+      openNow: false, terrace: false, takeaway: false, delivery: false, reservation: false, wheelchair: false,
       alcohol: 'any', favOnly: false };
   }
 
@@ -128,6 +129,7 @@
     items.forEach(function (it) {
       it._week = H.parse(it.oh);
       it.kind = KINDS.indexOf(it.kind) >= 0 ? it.kind : 'restaurant';
+      it.halal = HAL.current(it, HAL.todayParis());
       if (LEVELS.indexOf(it.halal) < 0) it.halal = 'non_verifie';
       it.cuisines = it.kind !== 'restaurant' ? [] : (it.cuisines && it.cuisines.length ? it.cuisines : ['autre']);
       it._s = norm([it.name, it.city, it.cp, it.addr, it.cuisineRaw, I18N.fr['kind.' + it.kind], (I18N.en || {})['kind.' + it.kind]].concat(it.cuisines.map(function (c) {
@@ -199,16 +201,17 @@
 
   /* ---------- Filtres ---------- */
   function activeFilterCount() {
-    var f = state.filters, n = f.cuisines.size + f.prices.size + f.deps.size + f.levels.size + f.kinds.size;
-    ['openNow', 'terrace', 'takeaway', 'delivery', 'reservation', 'wheelchair', 'family', 'favOnly'].forEach(function (k) { if (f[k]) n++; });
+    var f = state.filters, n = f.cuisines.size + f.prices.size + f.deps.size + f.levels.size + f.kinds.size + f.fam.size;
+    ['openNow', 'terrace', 'takeaway', 'delivery', 'reservation', 'wheelchair', 'favOnly'].forEach(function (k) { if (f[k]) n++; });
     if (f.alcohol !== 'any') n++;
     return n;
   }
-  function familyOk(it) {
-    var fam = it.family || {};
-    return ['chaiseHaute', 'menuEnfant', 'jeux', 'tableLanger', 'poussette'].some(function (k) {
-      var v = fam[k]; return (v && typeof v === 'object' ? v.v : v) === true;
-    });
+  /* Familles : chaque équipement se filtre séparément ; un seul ne rend pas un lieu « adapté aux familles » */
+  var FAMILY = ['chaiseHaute', 'menuEnfant', 'tableLanger', 'poussette', 'jeux', 'grandesTables', 'parking', 'calme', 'groupes', 'pmr'];
+  function famOk(it, k) {
+    var x = (it.family || {})[k], v = x && typeof x === 'object' ? x.v : x;
+    if (k === 'pmr' && v == null) return it.wheelchair === 'yes';
+    return k === 'calme' ? v === 'calme' : v === true;
   }
   function matches(it, f, q, now) {
     if (q && it._s.indexOf(q) < 0) return false;
@@ -222,9 +225,8 @@
     if (f.delivery && it.delivery !== true) return false;
     if (f.reservation && it.reservation !== true) return false;
     if (f.wheelchair && it.wheelchair !== 'yes') return false;
-    if (f.family && !familyOk(it)) return false;
-    if (f.alcohol === 'no' && it.alcohol !== false) return false;
-    if (f.alcohol === 'yes' && it.alcohol !== true) return false;
+    if (f.fam.size && !Array.from(f.fam).every(function (k) { return famOk(it, k); })) return false;
+    if (f.alcohol !== 'any') { var al = HAL.alcohol(it).value; if (f.alcohol === 'no' ? al !== false : al !== true) return false; }
     if (f.favOnly && !state.favs.has(it.id)) return false;
     if (f.openNow) { var s = H.status(it._week, now); if (!s || !s.open) return false; }
     return true;
@@ -288,11 +290,13 @@
   }
   function tagsOf(it) {
     var out = [];
-    if (it.halalOnly) out.push(t('halalOnly'));
+    var ah = HAL.allHalal(it, HAL.todayParis(), null);
+    if (ah === 'verifie' || ah === 'declare') out.push(t('allHalal.' + ah));
     if (it.terrace) out.push(t('chip.terrace'));
     if (it.takeaway) out.push(t('chip.takeaway'));
     if (it.delivery) out.push(t('chip.delivery'));
-    if (it.alcohol === false) out.push(t('chip.noalcohol'));
+    var al = HAL.alcohol(it);
+    if (al.value === false && (al.nature === 'verifie' || al.nature === 'declare')) out.push(t('chip.noalcohol') + ' · ' + t('nature.' + al.nature));
     return out;
   }
   function rowHtml(it, now) {
@@ -522,8 +526,8 @@
         '<div class="d-actions">' + actions + '</div>' +
         (configured(CFG.googlePlacesKey) ? '<div class="google" id="gRating">' + esc(t('detail.googleLoading')) + '</div>' : '') +
         '<div class="sec"><h3>' + esc(t('detail.halal')) + '</h3><div class="halal-box"><span class="lvl lvl-' + it.halal + '">' + esc(t('level.' + it.halal)) + '</span>' +
-          (it.halalOnly ? '<strong>' + esc(t('halalOnly')) + '</strong>' : '') + '<p>' + esc(levelHelp) + '</p>' +
-          (it.src ? '<p>' + esc(t('detail.src')) + ' ' + extLink(it.src, it.srcName || it.src, null, 'src-link') + '</p>' : '') +
+          (function () { var ah = HAL.allHalal(it, HAL.todayParis(), null); return ah ? '<strong>' + esc(t('allHalal.' + ah)) + '</strong>' : ''; })() + '<p>' + esc(levelHelp) + '</p>' +
+          (it.src ? '<p>' + esc(t('detail.src')) + ' ' + (/^https?:\/\//.test(it.src) ? extLink(it.src, it.srcName || it.src, null, 'src-link') : esc(it.src)) + '</p>' : '') +
           (it.page ? '<p>' + (IS_NATIVE ? (configured(CFG.siteUrl) ? extLink(CFG.siteUrl + it.page + '#passeport', t('detail.passport'), null, 'src-link') : '')
             : '<a class="src-link" href="' + esc(ROOT + it.page) + '#passeport">' + esc(t('detail.passport')) + '</a>') + '</p>' : '') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('detail.info')) + '</h3><dl class="attrs">' +
@@ -626,7 +630,9 @@
           PRICES.map(function (p) { return optBtn('prices', p, t('price.' + p), priceCounts[p] || 0); }).join('') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('filters.services')) + '</h3><div class="switches">' +
           switchRow('terrace', t('attr.terrace')) + switchRow('takeaway', t('attr.takeaway')) + switchRow('delivery', t('attr.delivery')) +
-          switchRow('reservation', t('attr.reservation')) + switchRow('wheelchair', t('attr.wheelchair')) + switchRow('family', t('attr.family')) + '</div></div>' +
+          switchRow('reservation', t('attr.reservation')) + switchRow('wheelchair', t('attr.wheelchair')) + '</div></div>' +
+        '<div class="sec"><h3>' + esc(t('filters.family')) + '</h3><p class="hint">' + esc(t('filters.familyHint')) + '</p><div class="opts">' +
+          FAMILY.map(function (k) { return optBtn('fam', k, t('fam.' + k), state.items.filter(function (it) { return famOk(it, k); }).length); }).join('') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('filters.alcohol')) + '</h3><div class="radios" role="radiogroup">' +
           ['any', 'no', 'yes'].map(function (v) {
             return '<label><input type="radio" name="alcohol" id="alc-' + v + '" value="' + v + '"><span>' + esc(t('alcohol.' + v)) + '</span></label>';

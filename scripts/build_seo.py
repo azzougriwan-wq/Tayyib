@@ -23,6 +23,9 @@ import sys
 import time
 import unicodedata
 import urllib.parse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import halal_rules  # noqa: E402
 import urllib.request
 from collections import Counter, defaultdict
 
@@ -96,26 +99,15 @@ CUISINES = {
     "autre": (None, "Autre", None, None),
 }
 # Transparence halal (voir data/overrides.json et la page /transparence/)
-LEVELS = ["certification", "fournisseurs", "declare", "partiel", "non_verifie", "contradictoire"]
-VERIFIED = ("certification", "fournisseurs")
-LEVEL = {"certification": "Certification vérifiée", "fournisseurs": "Fournisseurs vérifiés",
-         "declare": "Déclaré par le restaurateur", "partiel": "Halal partiel", "non_verifie": "Non vérifié",
-         "contradictoire": "En cours de vérification"}
-LEVEL_LONG = {"certification": "Certification vérifiée", "fournisseurs": "Justificatifs fournisseurs vérifiés",
-              "declare": "Halal déclaré par le restaurateur", "partiel": "Halal partiel (certains produits uniquement)",
-              "non_verifie": "Informations non vérifiées",
-              "contradictoire": "Informations contradictoires, vérification en cours"}
-LEVEL_HELP = {
-    "certification": "Tayyib a vu le certificat halal en cours de validité, délivré par un organisme de certification{body}.",
-    "fournisseurs": "Tayyib a vu les justificatifs des fournisseurs (factures, attestations des viandes). L’établissement n’est pas certifié par un organisme.",
-    "declare": "Le restaurateur affirme que sa cuisine est halal. Aucun justificatif n’a été vérifié par Tayyib.",
-    "partiel": "Seuls certains produits sont halal : demandez lesquels sur place.",
-    "non_verifie": "Signalé halal par des contributeurs ou un guide, sans vérification par Tayyib. Demandez sur place si c’est important pour vous.",
-    "contradictoire": "Des informations contradictoires ont été signalées. Tayyib vérifie : en attendant, considérez l’information halal comme non confirmée.",
-}
-# Qui a fourni une information (passeport halal, fiche famille, carte)
-BY = {"tayyib": "vérifié par Tayyib", "restaurateur": "déclaré par le restaurateur", "communaute": "signalé par la communauté",
-      "osm": "OpenStreetMap"}
+# Statuts halal : une seule source, data/halal-rules.json (lue aussi par www/halal.js)
+LEVELS = halal_rules.LEVELS
+VERIFIED = halal_rules.VERIFIED
+LEVEL = halal_rules.SHORT
+LEVEL_LONG = halal_rules.LONG
+LEVEL_HELP = halal_rules.HELP
+# Nature de chaque information : vérifiée par Tayyib, déclarée par le restaurateur, communautaire
+BY = halal_rules.BY
+ALL_HALAL = {"verifie": "Tout halal · vérifié", "declare": "Tout halal · déclaré"}
 FAMILY = [("chaiseHaute", "Chaises hautes"), ("menuEnfant", "Menu enfant"), ("poussette", "Accès poussette"),
           ("tableLanger", "Table à langer"), ("jeux", "Espace de jeux"), ("grandesTables", "Grandes tables"),
           ("parking", "Parking à proximité"), ("groupes", "Réservation de groupe"), ("pmr", "Accessibilité PMR"),
@@ -191,16 +183,22 @@ def _late(it):
     return bool(w) and any(b > 1440 or (a == 0 and b >= 1440) for day in w for a, b in day)
 
 
+SEL_INTRO = {
+    "100-halal": "« Tout halal » n’est jamais une garantie : chaque adresse est classée selon la nature de l’information. "
+                 "Seule la première catégorie a été vérifiée sur pièces par Tayyib.",
+    "en-famille": "Au moins un équipement pour les familles est renseigné. Un seul équipement ne rend pas un lieu adapté à toutes les familles : "
+                  "vérifiez ceux dont vous avez besoin, listés sur chaque adresse.",
+}
 SELECTIONS = [
     ("tables-gastronomiques", "Tables gastronomiques", "Tables halal gastronomiques", "star", lambda it: bool(it.get("gastro"))),
     ("a-table", "Restaurants à table", "Restaurants halal où l’on mange à table", "map", lambda it: it.get("type") == "restaurant"),
     ("ouverts-tard", "Ouverts après minuit", "Restaurants halal ouverts après minuit", "clock", _late),
-    ("100-halal", "100 % halal", "Restaurants 100 % halal", "star", lambda it: bool(it.get("halalOnly"))),
+    ("100-halal", "Tout halal", "Restaurants annoncés entièrement halal", "star", lambda it: halal_rules.all_halal(it) is not None),
     ("dimanche", "Ouverts le dimanche", "Restaurants halal ouverts le dimanche", "clock",
      lambda it: bool(it.get("_week")) and bool(it["_week"][6])),
     ("terrasse", "Avec terrasse", "Restaurants halal avec terrasse", "sun", lambda it: it.get("terrace") is True),
     ("livraison", "Livraison", "Restaurants halal qui livrent", "route", lambda it: it.get("delivery") is True),
-    ("en-famille", "En famille", "Restaurants halal adaptés aux familles", "family", family_ok),
+    ("en-famille", "Équipements familles", "Restaurants halal avec des équipements pour les familles", "family", family_ok),
 ]
 MIN_SELECTION = 3
 
@@ -520,8 +518,8 @@ def icon(name):
 def tools_script(site, tool=""):
     """Outils du site (favoris, comparateur, alertes…). hours.js seulement là où les horaires servent."""
     hours = '<script src="%shours.js"></script>\n' % e(site.base) if tool in ("eat", "budget", "plats", "comparer", "alertes") else ""
-    return ('<script id="tool-cfg" type="application/json">%s</script>\n%s<script src="%stools.js" defer></script>\n' % (
-        json.dumps({"base": site.base, "tool": tool}), hours, e(site.base)))
+    return ('<script id="tool-cfg" type="application/json">%s</script>\n%s<script src="%shalal.js" defer></script>\n<script src="%stools.js" defer></script>\n' % (
+        json.dumps({"base": site.base, "tool": tool}), hours, e(site.base), e(site.base)))
 
 
 def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wide=False, scripts="", foot_extra="", tool=""):
@@ -639,32 +637,55 @@ def address_line(it):
     return ", ".join(x for x in [it.get("addr"), " ".join(x for x in [it.get("cp"), it.get("city")] if x)] if x)
 
 
+def level_badge(it, long=False):
+    """Badge de statut. data-halal-expires : le navigateur le repasse en « non vérifié » à l'échéance,
+    sans attendre la génération suivante (voir www/tools.js)."""
+    lv = it["halal"] if it.get("halal") in LEVELS else "non_verifie"
+    exp = (' data-halal-expires="%s" data-expired-label="%s"' % (e(it["halalExpires"]), e((LEVEL_LONG if long else LEVEL)["non_verifie"]))) if it.get("halalExpires") else ""
+    return '<span class="lvl lvl-%s"%s>%s</span>' % (e(lv), exp, e((LEVEL_LONG if long else LEVEL)[lv]))
+
+
 def badges(it):
     lv = it["halal"] if it.get("halal") in LEVELS else "non_verifie"
-    b = ['<span class="lvl lvl-%s">%s</span>' % (e(lv), e(LEVEL[lv]))]
-    if it.get("halalOnly"):
-        b.append('<span class="tag tag-strong">100 % halal</span>')
+    b = [level_badge(it)]
+    ah = halal_rules.all_halal(it)
+    if ah in ALL_HALAL:
+        b.append('<span class="tag tag-strong">%s</span>' % ALL_HALAL[ah])
     for key, label in (("terrace", "Terrasse"), ("takeaway", "À emporter"), ("delivery", "Livraison")):
         if it.get(key) is True:
             b.append('<span class="tag">%s</span>' % label)
-    if it.get("alcohol") is False:
-        b.append('<span class="tag">Sans alcool</span>')
+    alc = halal_rules.alcohol(it)
+    if alc["value"] is False and alc["nature"] in ("verifie", "declare"):
+        b.append('<span class="tag">Sans alcool · %s</span>' % ("vérifié" if alc["nature"] == "verifie" else "déclaré"))
     return '<div class="tags">%s</div>' % "".join(b)
 
 
-def card(site, it):
+def card(site, it, extra=None):
     meta = " · ".join(x for x in [", ".join(cuisine_labels(it)), PRICE.get(it.get("price"), "")] if x)
     where = address_line(it) or (it["_loc"][1] if it["_loc"] else DEP_NAME[it["dep"]])
     hrs = hours_summary(it.get("_week")) if it.get("_week") else ""
     return ('<li class="card"><a class="card-name" href="%s">%s</a><p class="card-meta">%s</p>%s'
             '<p class="card-line">%s<span>%s</span></p>%s%s</li>') % (
         e(site.href(it["_page"])), e(it["name"]), e(meta),
-        ('<p class="card-note">%s</p>' % e(it["note"])) if it.get("note") else "", icon("pin"), e(where),
+        (('<p class="card-note">%s</p>' % e(it["note"])) if it.get("note") else "") + (('<p class="card-note">%s</p>' % e(extra(it))) if extra and extra(it) else ""), icon("pin"), e(where),
         ('<p class="card-line">%s<span>%s</span></p>' % (icon("clock"), e(hrs))) if hrs else "", badges(it))
 
 
-def cards(site, items):
-    return '<ul class="cards">%s</ul>' % "".join(card(site, it) for it in sorted(items, key=lambda x: x["name"].lower()))
+def cards(site, items, extra=None):
+    return '<ul class="cards">%s</ul>' % "".join(card(site, it, extra) for it in sorted(items, key=lambda x: x["name"].lower()))
+
+
+def family_line(it):
+    """« Chaises hautes (communautaire), menu enfant (déclaré) » : uniquement les équipements renseignés présents."""
+    fam = family_of(it)
+    nat = {"tayyib": "vérifié", "restaurateur": "déclaré", "communaute": "communautaire", "osm": "communautaire"}
+    out = []
+    for k, label in FAMILY:
+        x = fam.get(k)
+        if fval(x) is True:
+            b = fmeta(x)[0]
+            out.append("%s%s" % (label.lower(), (" (%s)" % nat[b]) if b in nat else ""))
+    return ("Équipements renseignés : " + ", ".join(out)) if out else ""
 
 
 def link_grid(links):
@@ -705,82 +726,90 @@ def report_href(site, it, kind):
 
 
 def passport_html(site, it, level):
-    """Passeport halal : chaque information avec sa source ; ce qui est inconnu reste « non renseigné »."""
+    """Passeport halal : synthèse (périmètre, alcool, vérification), puis le détail des 11 informations.
+    Chaque ligne dit sa nature (vérifiée, déclarée, communautaire) et sa source ; l'inconnu reste « Non renseigné »."""
     pp = it.get("passport") or {}
     item_src, item_name = it.get("src"), it.get("srcName")
+    item_by = "restaurateur" if it.get("halal") == "declare" else ("communaute" if item_src else "osm")
     verified = level in VERIFIED
-    rows = []
+    rows = {}
 
-    def row(label, value, by=None, src=None, date=None, cls="", src_name=None):
+    def row(key, label, value, by=None, src=None, date=None, cls="", src_name=None):
         if value in (None, ""):
-            rows.append((label, "v-unknown", "Non renseigné", ""))
+            rows[key] = (label, "v-unknown", "Non renseigné", "")
         else:
-            rows.append((label, cls, value, src_html(by, src, date, src_name)))
+            rows[key] = (label, cls, value, src_html(by, src, date, src_name))
 
-    def yn(v, yes="Oui", no="Non"):
-        return None if v is None else (yes if v is True else (no if v is False else str(v)))
+    def yn(v):
+        return None if v is None else ("Oui" if v is True else ("Non" if v is False else str(v)))
 
-    body = pp.get("certBody") or (it.get("certBody") and {"v": it["certBody"], "by": "tayyib" if verified else None})
+    body = pp.get("certBody") or (it.get("certBody") and {"v": it["certBody"], "by": "tayyib" if verified else "restaurateur"})
     if body:
-        by, src, date = fmeta(body, "tayyib" if level == "certification" else "restaurateur", None, it.get("verifie") if verified else None)
-        row("Organisme de certification", fval(body), by, src, date)
+        row("body", "Organisme certificateur", fval(body), *fmeta(body, "tayyib" if verified else "restaurateur", None, it.get("verifie") if verified else None))
     elif it.get("cert"):
-        row("Organisme de certification", "%s (indiqué par des contributeurs, non vérifié)" % it["cert"], "osm")
+        row("body", "Organisme certificateur", "%s (indiqué par des contributeurs, non vérifié)" % it["cert"], "osm")
     else:
-        row("Organisme de certification", None)
+        row("body", "Organisme certificateur", None)
+    ref = pp.get("certRef")
+    row("ref", "Certificat", fval(ref), *fmeta(ref, "tayyib"))
     until = pp.get("certUntil")
     if until and fval(until):
-        by, src, date = fmeta(until, "tayyib")
-        txt = ("Valable jusqu’au %s" % short_date(fval(until))) if not it.get("halalExpired") else "Arrivé à échéance : à renouveler"
-        row("Certificat et date de validité", txt, by, src, date, "v-no" if it.get("halalExpired") else "")
+        expired = bool(it.get("halalExpired"))
+        row("until", "Validité", "Arrivé à échéance : à renouveler" if expired else "Jusqu’au %s" % short_date(fval(until)),
+            *fmeta(until, "tayyib"), cls="v-no" if expired else "")
     else:
-        row("Certificat et date de validité", None)
+        row("until", "Validité", None)
     sup = pp.get("supplier")
-    row("Fournisseur de viande", fval(sup), *fmeta(sup, "restaurateur"))
+    row("supplier", "Fournisseur de viande", fval(sup), *fmeta(sup, "restaurateur"))
     docs = pp.get("docs")
     if docs and fval(docs):
         v = fval(docs)
-        row("Justificatifs", ", ".join(v) if isinstance(v, list) else v, *fmeta(docs, "tayyib", None, it.get("verifie")))
+        row("docs", "Justificatifs", ", ".join(v) if isinstance(v, list) else v, *fmeta(docs, "tayyib", None, it.get("verifie")))
     else:
-        rows.append(("Justificatifs", "v-unknown", "Aucun justificatif vu par Tayyib", ""))
+        rows["docs"] = ("Justificatifs", "v-unknown", "Aucun justificatif consulté par Tayyib", "")
     per = pp.get("perimetre")
     if per and fval(per):
-        txt = {"integral": "Intégral : toute la carte est halal", "partiel": "Partiel : certains produits seulement"}.get(fval(per), fval(per))
+        txt = {"integral": "Toute la carte", "partiel": "Certains produits seulement"}.get(fval(per), fval(per))
         if fval(per) == "partiel" and it.get("partielNote"):
             txt += " (%s)" % it["partielNote"]
-        row("Périmètre halal", txt, *fmeta(per, "restaurateur"))
+        row("per", "Périmètre halal", txt, *fmeta(per, "restaurateur"))
     elif level == "partiel":
-        row("Périmètre halal", "Partiel : certains produits seulement" + ((" (%s)" % it["partielNote"]) if it.get("partielNote") else ""),
-            "osm" if not item_src else None, item_src, None, "v-limited", item_name)
+        row("per", "Périmètre halal", "Certains produits seulement" + ((" (%s)" % it["partielNote"]) if it.get("partielNote") else ""),
+            item_by, item_src, None, "v-limited", item_name)
     elif it.get("halalOnly"):
-        row("Périmètre halal", "Intégral (100 % halal)", "osm" if not item_src else None, item_src, None, "v-yes", item_name)
+        row("per", "Périmètre halal", "Toute la carte, selon OpenStreetMap (non vérifié)", "osm")
     else:
-        row("Périmètre halal", None)
+        row("per", "Périmètre halal", None)
     nh = pp.get("nonHalalMeat")
-    if nh is not None and fval(nh) is not None:
-        row("Viande non halal sur place", yn(fval(nh)), *fmeta(nh, "restaurateur"), cls="v-no" if fval(nh) else "v-yes")
-    elif it.get("halalOnly"):
-        row("Viande non halal sur place", "Non (100 % halal indiqué)", "osm" if not item_src else None, item_src, None, "v-yes", item_name)
+    row("nonhalal", "Viandes non halal sur place", yn(fval(nh)) if nh is not None else None, *fmeta(nh, "restaurateur"),
+        cls=("v-no" if fval(nh) else "v-yes") if nh is not None and fval(nh) is not None else "")
+    alc = halal_rules.alcohol(it)
+    if alc["value"] is not None:
+        a_by = {"verifie": "tayyib", "declare": "restaurateur"}.get(alc["nature"]) or (item_by if it.get("manual") else "osm")
+        a_meta = fmeta(pp.get("alcohol"), a_by) if pp.get("alcohol") is not None else (a_by, item_src if it.get("manual") else None, None)
+        row("alc", "Alcool servi", yn(alc["value"]), *a_meta, src_name=item_name if it.get("manual") else None)
     else:
-        row("Viande non halal sur place", None)
-    alc = pp.get("alcohol")
-    if alc is not None and fval(alc) is not None:
-        row("Alcool servi", yn(fval(alc)), *fmeta(alc, "restaurateur"))
-    elif it.get("alcohol") is not None:
-        row("Alcool servi", yn(it["alcohol"]), "osm" if not it.get("manual") else None, item_src if it.get("manual") else None, None, "", item_name)
-    else:
-        row("Alcool servi", None)
+        row("alc", "Alcool servi", None)
     ac = pp.get("alcoolCuisine")
-    row("Alcool utilisé en cuisine", yn(fval(ac)) if ac is not None else None, *fmeta(ac, "restaurateur"))
+    row("alccuis", "Alcool utilisé en cuisine", yn(fval(ac)) if ac is not None else None, *fmeta(ac, "restaurateur"))
     prep = pp.get("preparation")
-    row("Préparation et contamination croisée", fval(prep), *fmeta(prep, "restaurateur"))
+    row("prep", "Risque de contamination croisée", fval(prep), *fmeta(prep, "restaurateur"))
     if it.get("verifie") and (verified or it.get("halalExpired")):
-        row("Dernière vérification", short_date(it["verifie"]), "tayyib")
+        row("check", "Dernière vérification", short_date(it["verifie"]) + (" (expirée)" if it.get("halalExpired") else ""), "tayyib",
+            cls="v-no" if it.get("halalExpired") else "")
     else:
-        rows.append(("Dernière vérification", "v-unknown", "Jamais vérifié par Tayyib", ""))
-    return '<dl class="passport">%s</dl>' % "".join(
-        '<div><dt>%s</dt><dd class="%s">%s%s</dd></div>' % (e(a), e(c), e(v), ('<small>%s</small>' % sh) if sh else "")
-        for a, c, v, sh in rows)
+        rows["check"] = ("Dernière vérification", "v-unknown", "Jamais vérifié par Tayyib", "")
+
+    def dl(keys, cls):
+        return '<dl class="passport %s">%s</dl>' % (cls, "".join(
+            '<div><dt>%s</dt><dd class="%s">%s%s</dd></div>' % (e(rows[k][0]), e(rows[k][1]), e(rows[k][2]),
+                                                                ('<small>%s</small>' % rows[k][3]) if rows[k][3] else "")
+            for k in keys))
+    order = ["body", "ref", "until", "supplier", "docs", "per", "nonhalal", "alc", "alccuis", "prep", "check"]
+    known = sum(1 for k in order if rows[k][1] != "v-unknown")
+    return dl(["per", "alc", "check"], "pp-sum") + (
+        '<details class="pp-more"><summary>Tout le passeport : %d information%s renseignée%s sur 11, avec leur source</summary>%s</details>' % (
+            known, "s" if known > 1 else "", "s" if known > 1 else "", dl(order, "")))
 
 
 def family_html(site, it):
@@ -867,7 +896,7 @@ def restaurant_page(site, it, nearby, ctx):
     if level == "partiel" and it.get("partielNote"):
         help_txt += " " + it["partielNote"]
     if it.get("halalExpired"):
-        help_txt += " La dernière vérification date de plus d’un an : elle doit être renouvelée."
+        help_txt += " La vérification a expiré (plus de 12 mois, ou certificat arrivé à échéance) : elle doit être renouvelée."
     if it.get("cert") and level != "certification":
         help_txt += " Certification indiquée par des contributeurs : %s (non vérifiée par Tayyib)." % it["cert"]
 
@@ -925,7 +954,7 @@ def restaurant_page(site, it, nearby, ctx):
   {badges}
 </header>
 <div class="d-actions">{actions}</div>
-<section class="p-sec" id="passeport"><h2>Passeport halal</h2><div class="halal-box"><span class="lvl lvl-{level}">{level_txt}</span>{only}<p>{help}</p>{hsrc}</div>
+<section class="p-sec" id="passeport"><h2>Passeport halal</h2><div class="halal-box">{level_badge}{only}<p>{help}</p>{hsrc}</div>
 {passport}
 <p class="pp-foot"><a href="{report_halal}">Signaler une information incorrecte ou obsolète</a><span>Un statut ne s’achète pas : <a href="{transp}">comment Tayyib vérifie</a>.</span></p></section>
 {offers}{dishes}{plats}<section class="p-sec"><h2>Infos pratiques</h2><dl class="attrs">{attrs}</dl></section>
@@ -941,10 +970,10 @@ def restaurant_page(site, it, nearby, ctx):
         cuis=e(" · " + ", ".join(kinds)) if kinds and kinds != ["Autre"] else "",
         pin=icon("pin"), addr=e(addr or "Adresse non renseignée (%s) : voir la position sur la carte" % where_name),
         badges=badges(it), actions="".join(actions), level=e(level), level_txt=e(LEVEL_LONG.get(level, level)),
-        only='<strong>100 % halal</strong>' if it.get("halalOnly") else "", help=e(help_txt),
+        only=('<strong>%s</strong>' % ALL_HALAL[halal_rules.all_halal(it)]) if halal_rules.all_halal(it) in ALL_HALAL else "", help=e(help_txt),
+        level_badge=level_badge(it, long=True),
         note=('<p class="p-note">%s</p>' % e(it["note"])) if it.get("note") else "",
-        hsrc=('<p>Information halal relevée par : <a href="%s" target="_blank" rel="noopener nofollow">%s</a></p>' % (
-            e(it["src"]), e(it.get("srcName") or "source"))) if it.get("src") else "",
+        hsrc=('<p>Source de l’information halal : %s</p>' % src_html(None, it["src"], None, it.get("srcName"))) if it.get("src") else "",
         passport=passport_html(site, it, level), report_halal=e(report_href(site, it, "erreur")),
         transp=e(site.href("transparence/")), offers=offers_html(it), dishes=dishes_html(it),
         family=family_html(site, it) if it.get("kind") not in KINDS else "",
@@ -1506,6 +1535,7 @@ def write_meta(dist, cuisine_pages, events):
     meta = {
         "cuisines": {c: v[1] for c, v in CUISINES.items()},
         "cuisineFamily": {c: CUISINES[c][3] for c in cuisine_pages if CUISINES[c][3]},
+        "cuisinePages": {cuisine_pages[c].split("/")[1]: CUISINES[c][1] for c in cuisine_pages},
         "levels": LEVEL, "levelsLong": LEVEL_LONG,
         "kinds": {k: v[2].capitalize() for k, v in KINDS.items()},
         "offerTypes": OFFER_TYPES, "changeTypes": CHANGE_TYPES,
@@ -1543,29 +1573,37 @@ def cuisine_options(cuisine_pages, by_cuisine):
 def eat_page(site, cuisine_pages, by_cuisine):
     budgets = "".join('<option value="%s">%s</option>' % (v, e(l)) for v, l in BUDGETS)
     checks = "".join('<label class="chip"><input type="checkbox" name="%s"><span>%s</span></label>' % (n, e(l)) for n, l in (
-        ("noalc", "Sans alcool servi"), ("full", "100 % halal"), ("veg", "Options végétariennes"), ("open", "Ouvert maintenant")))
-    body = tool_head("Décider", "On mange quoi ?", "Où vous êtes, votre budget, vos envies : Tayyib vous propose une adresse. Pas convaincu ? Demandez une autre idée.") + """
-<form class="tool-form loading" id="eat">
+        ("noalc", "Sans alcool confirmé"), ("full", "Tout halal vérifié ou déclaré"), ("veg", "Options végétariennes"), ("open", "Ouvert maintenant")))
+    fam = "".join('<label class="chip"><input type="checkbox" name="fam" value="%s"><span>%s</span></label>' % (k, e("Ambiance calme" if k == "calme" else l))
+                  for k, l in FAMILY)
+    body = tool_head("Décider", "On mange quoi ?", "Cinq questions, une adresse. Chaque critère est respecté : Tayyib ne l’assouplit jamais sans vous.") + """
+<form class="tool-form loading" id="eat" novalidate>
   <div class="tf-grid">
     <label>Où ?<select name="where"><option value="near">Autour de moi</option><option value="" selected>Paris et petite couronne</option></select></label>
-    <label id="eatRadius">Rayon<select name="radius"><option value="0.5">500 m</option><option value="1">1 km</option><option value="2" selected>2 km</option><option value="5">5 km</option></select></label>
     <label>Budget par personne<select name="budget"><option value="">Peu importe</option>{budgets}</select></label>
-    <label>Nombre de personnes<input name="people" type="number" min="1" max="40" value="2" inputmode="numeric"></label>
-    <label>Type de cuisine<select name="cuisine"><option value="">Peu importe</option>{cuisines}</select></label>
-    <label>Ambiance<select name="ambiance"><option value="">Peu importe</option><option value="table">À table, prendre le temps</option><option value="rapide">Sur le pouce</option><option value="terrasse">En terrasse</option><option value="famille">En famille</option><option value="gastro">Gastronomique</option></select></label>
+    <label>Envie<select name="envie"><option value="">Peu importe</option>{cuisines}</select></label>
+    <label>Nombre de personnes<input name="people" type="number" min="1" max="60" step="1" value="2" inputmode="numeric" required></label>
     <label>Exigence halal<select name="halal"><option value="all">Toutes les adresses</option><option value="declared">Déclaré par le restaurateur ou vérifié</option><option value="verified">Vérifié par Tayyib uniquement</option></select></label>
   </div>
-  <fieldset class="tf-checks"><legend>Préférences</legend>{checks}</fieldset>
+  <details class="tf-adv"><summary>Plus de critères</summary>
+    <div class="tf-grid">
+      <label id="eatRadius">Rayon autour de moi<select name="radius"><option value="0.5">500 m</option><option value="1">1 km</option><option value="2" selected>2 km</option><option value="5">5 km</option></select></label>
+      <label>Ambiance<select name="ambiance"><option value="">Peu importe</option><option value="table">À table, prendre le temps</option><option value="rapide">Sur le pouce</option><option value="terrasse">En terrasse</option><option value="gastro">Gastronomique</option></select></label>
+    </div>
+    <fieldset class="tf-checks"><legend>Préférences</legend>{checks}</fieldset>
+    <fieldset class="tf-checks"><legend>Besoins des familles (chaque équipement coché est exigé)</legend>{fam}</fieldset>
+  </details>
+  <p class="hint" id="eatPrefsNote" hidden>Vos préférences enregistrées sont préremplies. Vous pouvez les changer pour cette recherche.</p>
   <div class="tf-acts"><button class="btn btn-primary" type="submit">{search}<span>Trouver une adresse</span></button>
     <button class="btn btn-saffron" type="button" id="eatSurprise">{dice}<span>Surprends-moi</span></button></div>
 </form>
 <div id="eatResult" class="tool-out" aria-live="polite"></div>
 <section class="p-sec"><h2>Comment Tayyib choisit</h2>
-<p>Parmi les adresses qui respectent tous vos critères, Tayyib en tire une au hasard, en privilégiant celles qui sont ouvertes maintenant. « Surprends-moi » choisit parmi les adresses ouvertes, près de vous si vous avez partagé votre position. Aucun restaurant ne paie pour sortir plus souvent.</p>
-<p>Le budget s’appuie sur les prix vérifiés quand ils existent, sinon sur une fourchette estimée, signalée comme telle. Votre position reste sur votre appareil.</p></section>""".format(
-        budgets=budgets, cuisines=cuisine_options(cuisine_pages, by_cuisine), checks=checks, search=icon("search"), dice=icon("dice"))
+<p>Parmi les adresses qui respectent tous vos critères, Tayyib en tire une au hasard et explique pourquoi elle correspond. « Autre idée » ne repropose pas une adresse déjà vue tant qu’il en reste d’autres. « Surprends-moi » garde vos contraintes (lieu, budget, statut halal, préférences, groupe) et ne laisse au hasard que l’envie et l’ambiance. Aucun restaurant ne paie pour être proposé.</p>
+<p>Le budget compte les prix moyens vérifiés, les menus en cours et les fourchettes estimées (signalées comme telles) ; le prix d’un seul plat ne suffit pas à garantir un repas dans votre budget. Votre position reste sur votre appareil.</p></section>""".format(
+        budgets=budgets, cuisines=cuisine_options(cuisine_pages, by_cuisine), checks=checks, fam=fam, search=icon("search"), dice=icon("dice"))
     return page(site, "on-mange-quoi/", "On mange quoi ? Une idée de restaurant halal à Paris | Tayyib",
-                "Vous ne savez pas où manger ? Indiquez votre quartier, votre budget et vos envies : Tayyib vous propose un restaurant halal à Paris ou en petite couronne.",
+                "Vous ne savez pas où manger ? Indiquez votre quartier, votre budget et vos envies : Tayyib vous propose un restaurant halal à Paris ou en petite couronne, et explique pourquoi.",
                 body, [("Tayyib", ""), ("On mange quoi ?", "on-mange-quoi/")], tool="eat")
 
 
@@ -1573,11 +1611,12 @@ def budget_page(site):
     chips = "".join('<label class="chip"><input type="radio" name="tranche" value="%s"%s><span>%s</span></label>' % (
         v, " checked" if v == "10-15" else "", e(l)) for v, l in BUDGETS)
     body = tool_head("Petits et grands budgets", "Manger selon son budget", "Choisissez une tranche, ou indiquez un budget total pour votre groupe. Les prix vérifiés sont séparés des prix estimés.") + """
-<form class="tool-form" id="budget">
+<form class="tool-form" id="budget" novalidate>
   <fieldset class="tf-checks"><legend>Budget par personne</legend>{chips}<label class="chip"><input type="radio" name="tranche" value="perso"><span>Personnalisé</span></label></fieldset>
   <div class="tf-grid">
-    <label>Minimum (€)<input name="min" inputmode="decimal" placeholder="0"></label>
-    <label>Maximum (€)<input name="max" inputmode="decimal" placeholder="Sans limite"></label>
+    <label>Minimum (€)<input name="min" inputmode="decimal" placeholder="0" aria-describedby="budgetErr"></label>
+    <label>Maximum (€)<input name="max" inputmode="decimal" placeholder="Sans limite" aria-describedby="budgetErr"></label>
+    <p class="field-err" id="budgetErr" role="alert"></p>
     <label>Où ?<select name="where"><option value="">Paris et petite couronne</option></select></label>
     <label>Type de cuisine<select name="cuisine"><option value="">Toutes</option></select></label>
   </div>
@@ -1590,7 +1629,7 @@ def budget_page(site):
 </form>
 <div id="budgetResult" class="tool-out" aria-live="polite"><p class="hint">Chargement…</p></div>
 <section class="p-sec"><h2>D’où viennent les prix ?</h2>
-<p><strong>Prix vérifiés</strong> : relevés sur la carte du restaurant (transmise par le restaurateur ou relevée par Tayyib), avec leur date. <strong>Prix estimés</strong> : une fourchette déduite du type d’établissement, à confirmer sur place. Restaurateur ? <a href="{menu}">Envoyez votre carte et vos prix</a>.</p></section>""".format(
+<p><strong>Prix moyen vérifié</strong> : par personne, relevé avec sa date et sa source. <strong>Menus et formules</strong> : offres datées des restaurateurs. <strong>Fourchette estimée</strong> : déduite du type d’établissement, à confirmer sur place. <strong>Prix d’un plat</strong> : affiché à part, car un plat à 8 € ne garantit pas un repas à moins de 10 €. Restaurateur ? <a href="{menu}">Envoyez votre carte et vos prix</a>.</p></section>""".format(
         chips=chips, menu=e(site.href("proposer/") + "?type=menu"))
     return page(site, "budget/", "Restaurants halal selon votre budget à Paris : moins de 10 €, 15 €, 30 € | Tayyib",
                 "Trouvez un restaurant halal à Paris selon votre budget par personne ou pour un groupe. Prix vérifiés et prix estimés clairement distingués.",
@@ -2132,16 +2171,24 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
             continue
         path, its = sel_pages[key], sel_items[key]
         sections = []
-        for dep in DEPS:
-            sub_its = [it for it in its if it["dep"] == dep]
-            if sub_its:
-                sections.append('<section class="p-sec"><h2>%s <small>%d</small></h2>%s</section>' % (
-                    e(DEP_NAME[dep]), len(sub_its), cards(site, sub_its)))
+        if key == "100-halal":
+            # Regroupé par nature de l'information : jamais présenté comme une garantie
+            for nat, title in (("verifie", "Vérifié par Tayyib"), ("declare", "Déclaré par le restaurateur"),
+                               ("communautaire", "Selon OpenStreetMap (communautaire, non vérifié)")):
+                sub_its = [it for it in its if halal_rules.all_halal(it) == nat]
+                if sub_its:
+                    sections.append('<section class="p-sec"><h2>%s <small>%d</small></h2>%s</section>' % (e(title), len(sub_its), cards(site, sub_its)))
+        else:
+            for dep in DEPS:
+                sub_its = [it for it in its if it["dep"] == dep]
+                if sub_its:
+                    sections.append('<section class="p-sec"><h2>%s <small>%d</small></h2>%s</section>' % (
+                        e(DEP_NAME[dep]), len(sub_its), cards(site, sub_its, extra=family_line if key == "en-famille" else None)))
         others = [(s[1], site.href(sel_pages[s[0]]), len(sel_items[s[0]])) for s in SELECTIONS if s[0] in sel_pages and s[0] != key]
-        body = ('<header class="p-head"><h1>%s à Paris et en petite couronne</h1><p class="p-lead">%s, d’après les informations '
-                'OpenStreetMap mises à jour chaque semaine. Pensez à vérifier avant de vous déplacer.</p></header>%s'
+        body = ('<header class="p-head"><h1>%s à Paris et en petite couronne</h1><p class="p-lead">%s. %s</p></header>%s'
                 '<nav class="p-sec" aria-label="Autres sélections"><h2>Autres sélections</h2>%s</nav>') % (
-            e(label), e(count_txt(len(its))), "".join(sections), link_grid(others))
+            e(label), e(count_txt(len(its))), e(SEL_INTRO.get(key, "D’après les informations OpenStreetMap mises à jour chaque semaine. Pensez à vérifier avant de vous déplacer.")),
+            "".join(sections), link_grid(others))
         files[path] = page(site, path, "%s à Paris et en petite couronne (%d) | Tayyib" % (label, len(its)),
                            "%s à Paris et en petite couronne : %s avec adresse, horaires et information halal." % (label, count_txt(len(its))),
                            body, [("Tayyib", ""), ("Sélections", "halal/"), (short, path)], [list_ld(site, its)])

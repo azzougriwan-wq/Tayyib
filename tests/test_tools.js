@@ -19,10 +19,23 @@ assert.deepStrictEqual(T.findDishes('halal paris', M), []);
 const est = { price: 'lt15' }; est._price = T.priceOf(est);
 const ver = { prixMoyen: { v: 25, date: '2026-12-01' } }; ver._price = T.priceOf(ver);
 const menu = { dishes: [{ name: 'Couscous royal', price: 18 }, { name: 'Thé', price: 3 }], menuDate: '2026-12-01' }; menu._price = T.priceOf(menu);
-assert.strictEqual(T.budgetFit(est, 0, 10), 'est');
+assert.strictEqual(T.budgetFit(est, 0, 10), 'estime');
 assert.strictEqual(T.budgetFit(est, 20, 30), null);
-assert.strictEqual(T.budgetFit(ver, 20, 30), 'ver');
+assert.strictEqual(T.budgetFit(ver, 20, 30), 'moyen');
 assert.strictEqual(T.budgetFit(ver, 0, 10), null);
-assert.strictEqual(T.budgetFit(menu, 15, 20), 'ver');
-assert.strictEqual(T.budgetFit({ _price: null }, 0, 10), null);
+// Un plat dans la tranche ne fait pas un repas dans la tranche
+assert.strictEqual(T.budgetFit(menu, 0, 10), 'plat');
+assert.strictEqual(T.budgetFit(menu, 15, 20), 'plat');
+const formule = { offers: [{ type: 'menu', title: 'Formule midi', price: 14, from: '2000-01-01', to: '2999-12-31' }], price: 'gt30' };
+assert.strictEqual(T.budgetFit(formule, 10, 15), 'menu');
+assert.strictEqual(T.budgetFit({}, 0, 10), null);
+// Saisie du budget
+assert.deepStrictEqual(T.parseBudget('', '12,50'), { lo: 0, hi: 12.5 });
+assert.ok(T.parseBudget('-3', '10').error);
+assert.ok(T.parseBudget('20', '10').error);
+assert.ok(T.parseBudget('abc', '').error);
+assert.ok(T.parseBudget('', '').error);
+assert.strictEqual(T.parseGuests('4'), 4);
+assert.strictEqual(T.parseGuests('0'), null);
+assert.strictEqual(T.parseGuests('2.5'), null);
 console.log('tools.js : recherche par plat et budget OK');

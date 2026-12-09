@@ -1,0 +1,25 @@
+{
+  "_aide": "Règles halal communes au générateur (scripts/halal_rules.py) et aux outils du site (www/halal.js). Une seule source : modifier ici, puis lancer npm test (les deux implémentations sont vérifiées sur les mêmes cas, tests/halal_cases.json).",
+  "validityDays": 365,
+  "levels": [
+    {"key": "certification", "verified": true, "short": "Certification vérifiée", "long": "Certification vérifiée",
+     "help": "Tayyib a vu le certificat halal en cours de validité, délivré par un organisme de certification."},
+    {"key": "fournisseurs", "verified": true, "short": "Fournisseurs vérifiés", "long": "Justificatifs fournisseurs vérifiés",
+     "help": "Tayyib a consulté les justificatifs des fournisseurs (factures, attestations des viandes). L’établissement n’est pas certifié par un organisme."},
+    {"key": "declare", "verified": false, "short": "Déclaré par le restaurateur", "long": "Halal déclaré par le restaurateur",
+     "help": "Le restaurateur affirme que sa cuisine est halal. Aucun justificatif n’a été vérifié par Tayyib."},
+    {"key": "partiel", "verified": false, "short": "Halal partiel", "long": "Halal partiel (certains produits uniquement)",
+     "help": "Seuls certains produits sont halal : demandez lesquels sur place."},
+    {"key": "non_verifie", "verified": false, "short": "Non vérifié", "long": "Informations non vérifiées",
+     "help": "Signalé halal par des contributeurs ou un guide, sans vérification par Tayyib. Demandez sur place si c’est important pour vous."},
+    {"key": "contradictoire", "verified": false, "short": "Vérification en cours", "long": "Informations contradictoires — vérification en cours",
+     "help": "Des informations contradictoires ont été signalées. Tayyib vérifie : en attendant, considérez l’information halal comme non confirmée."}
+  ],
+  "requirements": {
+    "certification": {"certBody": "organisme certificateur", "certRef": "référence ou preuve documentaire", "verifie": "date de vérification",
+                      "perimetre": "périmètre couvert", "src": "source identifiable"},
+    "fournisseurs": {"docs": "justificatifs consultés", "verifie": "date de vérification", "src": "source identifiable"}
+  },
+  "by": {"tayyib": "Vérifié par Tayyib", "restaurateur": "Déclaré par le restaurateur", "communaute": "Communautaire", "osm": "Communautaire (OpenStreetMap)"},
+  "nature": {"tayyib": "verifie", "restaurateur": "declare", "communaute": "communautaire", "osm": "communautaire"}
+}

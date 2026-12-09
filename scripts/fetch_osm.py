@@ -127,38 +127,32 @@ for _m in (CUISINE_MAP, DISH_MAP):
 KIND_OF_SHOP = {"butcher": "boucherie", "bakery": "boulangerie", "pastry": "boulangerie", "confectionery": "boulangerie",
                 "deli": "traiteur", "caterer": "traiteur"}
 
-# Transparence halal. Niveaux vérifiés par Tayyib (dans data/overrides.json, avec la date « verifie ») :
-#   certification (certificat d'un organisme vu par Tayyib), fournisseurs (justificatifs des fournisseurs vus),
-# niveaux déclaratifs : declare (le restaurateur l'affirme), partiel (certains produits seulement),
-# non_verifie (signalé par des contributeurs ou un guide, sans vérification)
-# et contradictoire (informations contradictoires signalées, vérification en cours).
-# Une vérification de plus de 12 mois, ou un certificat arrivé à échéance, n'est plus affichée comme vérifiée.
-# Aucun statut ne s'achète : seul un justificatif vu par Tayyib fait passer un lieu en « vérifié ».
-LEVELS = ["certification", "fournisseurs", "declare", "partiel", "non_verifie", "contradictoire"]
-VERIFIED = ("certification", "fournisseurs")
-VERIFY_DAYS = 365
+# Transparence halal : statuts, pièces exigées et durée de validité sont dans data/halal-rules.json,
+# appliqués par scripts/halal_rules.py (même logique que www/halal.js dans le navigateur).
+# Aucun statut ne s'achète : seul un justificatif réellement consulté par Tayyib fait passer un lieu en « vérifié ».
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import halal_rules  # noqa: E402
+
+LEVELS = halal_rules.LEVELS
+VERIFIED = halal_rules.VERIFIED
 
 
 def effective_level(it, today=None):
-    today = today or dt.date.today()
-    level = it.get("halal")
-    if level not in LEVELS:
-        level = "non_verifie"
-    if level in VERIFIED:
-        try:
-            when = dt.date.fromisoformat(str(it.get("verifie")))
-        except ValueError:
-            when = None
-        until = None
-        if level == "certification":
-            try:
-                until = dt.date.fromisoformat(str(field_value((it.get("passport") or {}).get("certUntil"))))
-            except ValueError:
-                until = None
-        if when is None or (today - when).days > VERIFY_DAYS or (until is not None and until < today):
-            it = dict(it, halalExpired=it.get("verifie") or True)
-            level = "non_verifie"
-    return dict(it, halal=level)
+    """Statut affiché aujourd'hui. Garde le statut saisi (halalDeclared) et la date d'échéance (halalExpires),
+    pour que le navigateur masque une vérification échue sans attendre la mise à jour suivante."""
+    today = (today or dt.date.today()).isoformat()
+    r = halal_rules.effective(it, today)
+    it = {k: v for k, v in it.items() if k not in ("halalExpired", "halalDeclared", "halalExpires", "halalMissing")}
+    it["halal"] = r["level"]
+    if r["declared"] != r["level"]:
+        it["halalDeclared"] = r["declared"]
+    if r["expired"]:
+        it["halalExpired"] = it.get("verifie") or True
+    elif r["expiresOn"]:
+        it["halalExpires"] = r["expiresOn"]
+    if r["missing"]:
+        it["halalMissing"] = r["missing"]
+    return it
 
 
 def field_value(x):
@@ -224,10 +218,11 @@ def cuisines_of(tags, amenity):
 
 
 def alcohol_of(tags):
+    """Seulement une information explicite d'OpenStreetMap : un comptoir (bar=yes) ne dit rien de l'alcool."""
     explicit = yes_no(first(tags, "alcohol", "drink:alcohol"))
     if explicit is not None:
         return explicit
-    for k in ("drink:beer", "drink:wine", "drink:spirits", "bar"):
+    for k in ("drink:beer", "drink:wine", "drink:spirits"):
         if yes_no(tags.get(k)) is True:
             return True
     return None
@@ -372,7 +367,7 @@ def geocode_address(query, cache):
     return None
 
 
-def apply_overrides(items, overrides, geo_cache=None):
+def apply_overrides(items, overrides, geo_cache=None, online=True):
     geo_cache = {} if geo_cache is None else geo_cache
     by_id = {it["id"]: it for it in items}
     for rid in overrides.get("remove", []):
@@ -387,7 +382,8 @@ def apply_overrides(items, overrides, geo_cache=None):
             by_id[rid] = {k: v for k, v in by_id[rid].items() if v is not None}
     for extra in overrides.get("add", []):
         extra = {k: v for k, v in extra.items() if not k.startswith("_")}
-        if extra.get("lat") is None and extra.get("addr"):
+        if extra.get("lat") is None and extra.get("addr") and (online or (geo_cache or {}).get(
+                " ".join(x for x in [extra.get("addr"), extra.get("cp"), extra.get("city")] if x))):
             g = geocode_address(" ".join(x for x in [extra.get("addr"), extra.get("cp"), extra.get("city")] if x), geo_cache)
             if g:
                 extra["lat"], extra["lon"] = g["lat"], g["lon"]
@@ -460,7 +456,7 @@ def main():
 
     geo_path = os.path.join(os.path.dirname(os.path.abspath(args.overrides)), "geo_add_cache.json")
     geo_cache = load_json(geo_path, {})
-    items = apply_overrides(items, load_json(args.overrides, {}), geo_cache)
+    items = apply_overrides(items, load_json(args.overrides, {}), geo_cache, online=fixture is None)
     items = [prune_offers(effective_level(it)) for it in items]
     if fixture is None:
         with open(geo_path, "w", encoding="utf-8") as f:
