@@ -34,12 +34,12 @@ DEP_IN = {"75": "à Paris", "92": "dans les Hauts-de-Seine", "93": "en Seine-Sai
 DEP_OF = {"75": "de Paris", "92": "des Hauts-de-Seine", "93": "de Seine-Saint-Denis", "94": "du Val-de-Marne"}
 
 # clé de l'appli -> (adresse de la page, libellé court, titre au pluriel, famille). Pas de page pour « autre ».
-# Familles : « monde » (cuisines par pays, à l'honneur) et « street » (street food).
+# Familles : « monde » (cuisines par pays) et « classique » (type de plat : pizza, kebab, burger, poulet frit…).
+# Un restaurant peut être dans les deux (un italien qui sert des pizzas).
 CUISINES = {
     "marocaine": ("marocain", "Marocaine", "Restaurants marocains halal", "monde"),
     "algerienne": ("algerien", "Algérienne", "Restaurants algériens halal", "monde"),
     "tunisienne": ("tunisien", "Tunisienne", "Restaurants tunisiens halal", "monde"),
-    "couscous": ("couscous-tajine", "Couscous & tajine", "Couscous et tajines halal", "monde"),
     "egyptienne": ("egyptien", "Égyptienne", "Restaurants égyptiens halal", "monde"),
     "libanaise": ("libanais", "Libanaise", "Restaurants libanais halal", "monde"),
     "syrienne": ("syrien", "Syrienne", "Restaurants syriens halal", "monde"),
@@ -72,15 +72,26 @@ CUISINES = {
     "francaise": ("francais", "Française", "Restaurants français halal", "monde"),
     "italienne": ("italien", "Italienne", "Restaurants italiens halal", "monde"),
     "caucasienne": ("caucase-asie-centrale", "Caucase & Asie centrale", "Cuisines du Caucase et d'Asie centrale halal", "monde"),
-    "grillades": ("grillades-steakhouse", "Grillades & steakhouse", "Grillades et steakhouses halal", "monde"),
-    "kebab": ("kebab", "Kebab", "Kebabs halal", "street"),
-    "burger": ("burger", "Burgers", "Burgers halal", "street"),
-    "poulet": ("poulet", "Poulet", "Poulet halal", "street"),
-    "pizza": ("pizza", "Pizza", "Pizzerias halal", "street"),
-    "tacos": ("tacos", "Tacos", "Tacos halal", "street"),
-    "sandwich": ("sandwich", "Sandwichs", "Sandwichs halal", "street"),
-    "americaine": ("americain", "Américaine", "Restaurants américains halal", "street"),
-    "dessert": ("dessert", "Desserts & salon de thé", "Desserts et salons de thé halal", "street"),
+    "americaine": ("americain", "Américaine", "Restaurants américains halal", "monde"),
+    "mexicaine": ("mexicain", "Mexicaine", "Restaurants mexicains halal", "monde"),
+    # Les classiques, par type de plat
+    "pizza": ("pizza", "Pizza", "Pizzerias halal", "classique"),
+    "kebab": ("kebab", "Kebab", "Kebabs halal", "classique"),
+    "burger": ("burger", "Burgers", "Burgers halal", "classique"),
+    "poulet": ("poulet-frit", "Poulet frit", "Poulet frit halal", "classique"),
+    "tacos": ("tacos", "Tacos", "Tacos halal", "classique"),
+    "sandwich": ("sandwich", "Sandwichs & wraps", "Sandwichs et wraps halal", "classique"),
+    "pates": ("pates", "Pâtes", "Pâtes halal", "classique"),
+    "sushi": ("sushi", "Sushis", "Sushis halal", "classique"),
+    "grillades": ("grillades-steakhouse", "Grillades & steakhouse", "Grillades et steakhouses halal", "classique"),
+    "couscous": ("couscous-tajine", "Couscous & tajine", "Couscous et tajines halal", "classique"),
+    "brunch": ("brunch", "Brunch & petit-déj", "Brunchs halal", "classique"),
+    "crepes": ("crepes", "Crêpes & galettes", "Crêperies halal", "classique"),
+    "salades": ("salades-bowls", "Salades & bowls", "Salades et bowls halal", "classique"),
+    "poisson": ("poisson", "Poisson & fruits de mer", "Poisson et fruits de mer halal", "classique"),
+    "desserts": ("desserts", "Desserts & pâtisseries", "Desserts et pâtisseries halal", "classique"),
+    "glaces": ("glaces", "Glaces", "Glaciers halal", "classique"),
+    "salon_the": ("salon-de-the", "Salon de thé & café", "Salons de thé et cafés halal", "classique"),
     "autre": (None, "Autre", None, None),
 }
 LEVEL = {"certifie": "Halal certifié", "declare": "Halal signalé", "non_verifie": "Halal à confirmer"}
@@ -693,11 +704,21 @@ SYNONYMS = {
     "grillades": ["grillades", "grill", "steakhouse", "viande", "brochettes", "barbecue", "côte de bœuf"],
     "kebab": ["kebab", "doner", "döner", "grec", "shawarma", "chawarma", "dürüm"],
     "burger": ["burger", "smash", "hamburger"],
-    "poulet": ["poulet", "chicken", "wings", "tenders", "crispy", "nuggets"],
+    "poulet": ["poulet frit", "poulet", "chicken", "wings", "tenders", "crispy", "nuggets"],
     "pizza": ["pizza", "pizzeria"],
     "tacos": ["tacos", "mexicain", "burrito"],
     "sandwich": ["sandwich", "panini", "wrap"],
-    "dessert": ["dessert", "pâtisserie", "glace", "crêpe", "gaufre", "salon de thé", "baklava", "brunch"],
+    "desserts": ["dessert", "pâtisserie", "gâteau", "gaufre", "baklava", "donut"],
+    "glaces": ["glace", "glacier", "sorbet"],
+    "salon_the": ["salon de thé", "thé", "café", "bubble tea"],
+    "brunch": ["brunch", "petit-déjeuner", "petit déj", "pancakes"],
+    "crepes": ["crêpe", "crêperie", "galette"],
+    "pates": ["pâtes", "pasta", "lasagnes"],
+    "sushi": ["sushi", "maki", "california"],
+    "salades": ["salade", "bowl", "poke", "healthy"],
+    "poisson": ["poisson", "fruits de mer", "crevettes", "fish"],
+    "mexicaine": ["mexicain", "burrito", "quesadilla"],
+    "americaine": ["américain", "diner"],
 }
 
 
@@ -769,7 +790,7 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
         opts += ['<option value="l:%s">%s</option>' % (e(k), e(loc_name[k])) for k in ks]
         opts.append("</optgroup>")
 
-    order = sorted(cuisine_pages, key=lambda c: (CUISINES[c][3] != "monde", -len(by_cuisine[c])))
+    order = sorted(cuisine_pages, key=lambda c: (CUISINES[c][3] != "classique", -len(by_cuisine[c])))
     hd = {
         "base": site.base,
         "cuisines": [{"k": c, "label": CUISINES[c][1], "page": cuisine_pages[c], "syn": SYNONYMS.get(c, [])} for c in order],
@@ -790,12 +811,15 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
 
     # Cuisines du monde / street food
     monde = [c for c in order if CUISINES[c][3] == "monde"]
-    street = [c for c in order if CUISINES[c][3] == "street"]
+    classiques_ordre = ["pizza", "kebab", "burger", "poulet", "tacos", "sandwich", "pates", "sushi", "grillades", "couscous",
+                        "brunch", "crepes", "salades", "poisson", "desserts", "glaces", "salon_the"]
+    street = [c for c in classiques_ordre if c in cuisine_pages]
     vedettes = ["francaise", "marocaine", "libanaise", "indienne", "turque", "algerienne", "italienne", "pakistanaise",
-                "couscous", "africaine", "grillades", "chinoise"]
+                "japonaise", "africaine", "chinoise", "tunisienne"]
     monde_tiles = [c for c in vedettes if c in cuisine_pages and c in photos][:8]
     monde_rest = [(CUISINES[c][1], site.href(cuisine_pages[c]), len(by_cuisine[c])) for c in monde if c not in monde_tiles]
-    street_tiles = [c for c in street if c in photos]
+    street_tiles = [c for c in street if c in photos][:8]
+    street_rest = [(CUISINES[c][1], site.href(cuisine_pages[c]), len(by_cuisine[c])) for c in street if c not in street_tiles]
 
     examples = [c for c in ("marocaine", "libanaise", "indienne", "francaise", "turque", "couscous") if c in cuisine_pages][:5]
     ex_html = " · ".join('<a href="%s">%s</a>' % (e(site.href(cuisine_pages[c])), e(CUISINES[c][1])) for c in examples)
@@ -829,7 +853,7 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
   <div class="hero-text">
     <p class="eyebrow">Paris &amp; petite couronne</p>
     <h1>Les bonnes tables <em>halal</em> de Paris</h1>
-    <p class="hero-lead">Tables gastronomiques, cuisines du monde et street food : {n} adresses, avec horaires et une information halal claire. Mises à jour chaque semaine.</p>
+    <p class="hero-lead">Tables gastronomiques, cuisines du monde et grands classiques : {n} adresses, avec horaires et une information halal claire. Mises à jour chaque semaine.</p>
     <form class="hsearch" id="hsearch" action="{base}carte/" role="search" autocomplete="off">
       <label class="hs-field hs-what"><span>Quoi ?</span><input id="hq" name="q" type="search" placeholder="Une cuisine, un plat, un restaurant…" aria-autocomplete="list" aria-controls="hsugg"></label>
       <label class="hs-field hs-where"><span>Où ?</span><select id="ho" aria-label="Où ?">{opts}</select></label>
@@ -863,8 +887,9 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
 </section>
 
 <section class="h-sec" aria-labelledby="h-street">
-  <div class="h-head"><div><p class="kicker">Sur le pouce</p><h2 id="h-street">Street food</h2></div></div>
+  <div class="h-head"><div><p class="kicker">Les incontournables</p><h2 id="h-street">Les classiques</h2></div></div>
   {street_tiles}
+  {street_rest}
 </section>
 
 <section class="h-sec h-two" aria-labelledby="h-where">
@@ -898,6 +923,7 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
         monde_rest=('<div class="h-also"><span>Et aussi</span>%s</div>' % text_links(monde_rest)) if monde_rest else "",
         locate_icon=icon("locate"),
         street_tiles=photo_tiles(site, street_tiles, by_cuisine, cuisine_pages, photos, 260, 180, "t-street"),
+        street_rest=('<div class="h-also"><span>Et aussi</span>%s</div>' % text_links(street_rest)) if street_rest else "",
         paris=text_links(paris_links), villes=text_links(ville_links), sels=sel_cards,
         apk=('<a class="btn btn-primary" href="%s">%s<span>Appli Android</span></a>' % (e(apk), icon("download"))) if apk else "",
         map_icon=icon("map"), hd=json.dumps(hd, ensure_ascii=False).replace("</", "<\\/"))
@@ -911,7 +937,7 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
            "description": "Restaurants halal à Paris et en petite couronne", "inLanguage": "fr-FR"}]
     return page(site, "", "Tayyib — Les bonnes tables halal de Paris et de la petite couronne",
                 "Restaurants halal à Paris et en petite couronne : tables gastronomiques, cuisines du monde (marocaine, libanaise, "
-                "indienne…) et street food. %d adresses avec horaires et information halal claire." % n,
+                "indienne…) et classiques (pizza, kebab, burger, poulet frit). %d adresses avec horaires et information halal claire." % n,
                 body, None, ld, wide=True, scripts=scripts, foot_extra=foot)
 
 

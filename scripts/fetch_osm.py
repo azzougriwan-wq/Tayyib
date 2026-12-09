@@ -45,22 +45,15 @@ out center tags;
 # Paris est à la fois commune et département : on ajoute la commune par sécurité.
 EXTRA_AREA = {"75": 'area["boundary"="administrative"]["ref:INSEE"="75056"];'}
 
-# Valeurs OSM « cuisine » -> catégories de l'appli. Les cuisines du monde sont classées par pays ;
-# une valeur trop vague pour désigner un pays (« oriental », « arab ») reste dans « autre ».
+# Valeurs OSM « cuisine » -> catégories de l'appli. Deux familles, cumulables pour un même restaurant :
+#  - les cuisines par pays (une valeur trop vague pour désigner un pays, comme « oriental », reste dans « autre ») ;
+#  - les catégories classiques, par type de plat (pizza, burger, pâtes, sushis…).
+# Un italien qui sert des pizzas sera ainsi à la fois « italienne » et « pizza ».
 CUISINE_MAP = {
-    # Street food
-    "kebab": ["kebab", "doner", "döner", "gyros", "shawarma"],
-    "burger": ["burger", "hamburger", "smash_burger"],
-    "poulet": ["chicken", "fried_chicken", "wings", "rotisserie", "rotisserie_chicken", "crousty"],
-    "pizza": ["pizza"],
-    "tacos": ["tacos", "french_tacos", "mexican", "tex-mex", "burrito"],
-    "sandwich": ["sandwich", "bagel", "panini", "sub", "wrap", "bánh_mì", "baguette"],
-    "americaine": ["american", "diner"],
     # Afrique du Nord
     "marocaine": ["moroccan", "berber"],
     "algerienne": ["algerian", "algérienne", "algerienne"],
     "tunisienne": ["tunisian", "tunesian"],
-    "couscous": ["couscous", "north_african", "maghreb", "maghrebi"],
     "egyptienne": ["egyptian"],
     # Proche et Moyen-Orient
     "libanaise": ["lebanese"],
@@ -94,16 +87,37 @@ CUISINE_MAP = {
     "africaine": ["african", "west_african", "cameroonian", "congolese", "somali", "guinean", "equatorian"],
     "mauricienne": ["mauritian"],
     "antillaise": ["caribbean", "guadeloupean", "martinican", "creole"],
-    # Europe
+    # Europe et Amériques
     "francaise": ["french", "regional", "brasserie", "bistro", "crepe", "crepes", "galette"],
     "italienne": ["italian", "pasta"],
     "caucasienne": ["caucasian", "georgian", "uzbek", "central_asian"],
-    # Autres
-    "grillades": ["grill", "barbecue", "bbq", "steak_house", "meat", "brazilian"],
-    "dessert": ["dessert", "ice_cream", "cake", "pastry", "waffle", "waffles", "coffee_shop", "tea", "juice",
-                "bubble_tea", "cookies", "donut", "chocolate", "oriental_pastry", "pancake", "brunch"],
+    "americaine": ["american", "diner"],
+    "mexicaine": ["mexican", "tex-mex"],
 }
-CUISINE_LOOKUP = {v: k for k, vals in CUISINE_MAP.items() for v in vals}
+DISH_MAP = {
+    "pizza": ["pizza"],
+    "burger": ["burger", "hamburger", "smash_burger"],
+    "poulet": ["chicken", "fried_chicken", "wings", "rotisserie", "rotisserie_chicken", "crousty"],
+    "kebab": ["kebab", "doner", "döner", "gyros", "shawarma"],
+    "tacos": ["tacos", "french_tacos", "burrito"],
+    "sandwich": ["sandwich", "bagel", "panini", "sub", "wrap", "bánh_mì", "baguette"],
+    "pates": ["pasta"],
+    "sushi": ["sushi"],
+    "grillades": ["grill", "barbecue", "bbq", "steak_house", "meat", "brazilian"],
+    "couscous": ["couscous", "north_african", "maghreb", "maghrebi"],
+    "brunch": ["brunch", "breakfast"],
+    "crepes": ["crepe", "crepes", "galette", "pancake"],
+    "salades": ["salad", "healthy", "poke", "poke_bowl", "bowl"],
+    "poisson": ["seafood", "fish", "fish_and_chips", "friture"],
+    "desserts": ["dessert", "cake", "pastry", "waffle", "waffles", "cookies", "donut", "chocolate", "oriental_pastry"],
+    "glaces": ["ice_cream", "frozen_yogurt"],
+    "salon_the": ["tea", "coffee_shop", "bubble_tea", "juice"],
+}
+CUISINE_LOOKUP = {}
+for _m in (CUISINE_MAP, DISH_MAP):
+    for _k, _vals in _m.items():
+        for _v in _vals:
+            CUISINE_LOOKUP.setdefault(_v, []).append(_k)
 
 CERT_KEYS = ["diet:halal:certification", "halal:certification", "certification:halal", "halal:certified_by"]
 
@@ -131,14 +145,14 @@ def cuisines_of(tags, amenity):
     raw = (tags.get("cuisine") or "").lower().replace(" ", "_")
     cats = []
     for part in [p for p in raw.split(";") if p]:
-        cat = CUISINE_LOOKUP.get(part)
-        if cat and cat not in cats:
-            cats.append(cat)
+        for cat in CUISINE_LOOKUP.get(part, []):
+            if cat not in cats:
+                cats.append(cat)
     if not cats:
         if amenity == "ice_cream":
-            cats = ["dessert"]
+            cats = ["glaces"]
         elif amenity == "cafe":
-            cats = ["dessert"]
+            cats = ["salon_the"]
         else:
             cats = ["autre"]
     return cats
@@ -260,9 +274,8 @@ def load_json(path, default):
 
 def recategorize(it):
     """Recalcule les catégories de cuisine d'une entrée conservée (la table de correspondance a pu changer)."""
-    if it.get("cuisineRaw") is not None:
-        it = dict(it)
-        it["cuisines"] = cuisines_of({"cuisine": it["cuisineRaw"]}, it.get("type", "restaurant"))
+    it = dict(it)
+    it["cuisines"] = cuisines_of({"cuisine": it.get("cuisineRaw") or ""}, it.get("type", "restaurant"))
     return it
 
 

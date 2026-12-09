@@ -14,6 +14,9 @@
   var DEPS = ['75', '92', '93', '94'];
   var PRICES = ['lt15', '15-30', 'gt30'];
   var LEVELS = ['certifie', 'declare', 'non_verifie'];
+  // Catégories « classiques » (type de plat) ; les autres sont des cuisines par pays
+  var DISH_KEYS = ['pizza', 'burger', 'poulet', 'kebab', 'tacos', 'sandwich', 'pates', 'sushi', 'grillades', 'couscous',
+    'brunch', 'crepes', 'salades', 'poisson', 'desserts', 'glaces', 'salon_the'];
   var PAGE = 40;
 
   function configured(v) { return typeof v === 'string' && v.length > 0 && v.indexOf('__') < 0; }
@@ -578,6 +581,8 @@
     var counts = {};
     state.items.forEach(function (it) { it.cuisines.forEach(function (c) { counts[c] = (counts[c] || 0) + 1; }); });
     var cuisines = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+    var dishes = cuisines.filter(function (c) { return DISH_KEYS.indexOf(c) >= 0; });
+    var worlds = cuisines.filter(function (c) { return DISH_KEYS.indexOf(c) < 0; });
     var depCounts = {}, levelCounts = {}, priceCounts = {};
     state.items.forEach(function (it) {
       depCounts[it.dep] = (depCounts[it.dep] || 0) + 1;
@@ -590,8 +595,10 @@
         '<button type="button" class="icon-btn" data-close aria-label="' + esc(t('aria.close')) + '">' + icon('close') + '</button></div>' +
       '<div class="sheet-body">' +
         '<div class="sec"><div class="switches">' + switchRow('openNow', t('filters.openNow')) + switchRow('favOnly', t('filters.favs')) + '</div></div>' +
+        '<div class="sec"><h3>' + esc(t('filters.dish')) + '</h3><div class="opts">' +
+          dishes.map(function (c) { return optBtn('cuisines', c, t('cuisine.' + c), counts[c]); }).join('') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('filters.cuisine')) + '</h3><div class="opts">' +
-          cuisines.map(function (c) { return optBtn('cuisines', c, t('cuisine.' + c), counts[c]); }).join('') + '</div></div>' +
+          worlds.map(function (c) { return optBtn('cuisines', c, t('cuisine.' + c), counts[c]); }).join('') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('filters.price')) + '</h3><div class="opts">' +
           PRICES.map(function (p) { return optBtn('prices', p, t('price.' + p), priceCounts[p] || 0); }).join('') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('filters.services')) + '</h3><div class="switches">' +
