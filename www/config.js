@@ -10,11 +10,11 @@ window.TAYYIB_CONFIG = {
 
   // DONS — colle ici ton lien PayPal.Me (ex. 'https://paypal.me/tonpseudo')
   // ou le lien d'un bouton « Faire un don » PayPal. Vide = bouton masqué.
-  paypalDonateUrl: '',
+  paypalDonateUrl: 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=Jimmy.doobies%40gmail.com&currency_code=EUR&item_name=Soutien%20%C3%A0%20Tayyib',
 
   // CONTACT — adresse affichée dans les mentions légales et pour signaler une erreur.
   // Conseil : crée une adresse dédiée plutôt que ton adresse personnelle.
-  contactEmail: '',
+  contactEmail: 'contact@tayyib-paris.fr',
 
   // FORMULAIRE « Proposer un restaurant / signaler une erreur » (ex. un Google Form).
   // Vide = l'appli affiche l'adresse de contact à la place.
