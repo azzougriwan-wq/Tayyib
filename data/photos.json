@@ -1,0 +1,19 @@
+{
+  "note": "Photos libres de droits (licence Pexels : usage gratuit, y compris commercial, sans attribution obligatoire). Clé = type de cuisine de l'appli ; « hero » = page d'accueil. Pour changer une photo : remplacer l'identifiant par celui d'une autre photo Pexels (le nombre à la fin de l'adresse de la page).",
+  "photos": {
+    "hero": { "id": 5944, "author": "Karolina Grabowska", "alt": "Assortiment de mezzés, houmous et falafels" },
+    "burger": { "id": 1552641, "author": "Engin Akyurt", "alt": "Burger et frites" },
+    "kebab": { "id": 29306498, "author": "Nano Erdozain", "alt": "Kebab et frites" },
+    "poulet": { "id": 5652266, "author": "Kai-Chieh Chan", "alt": "Ailes de poulet frit" },
+    "pizza": { "id": 19102880, "author": "Rene Strgar", "alt": "Pizza margherita" },
+    "indo_pak": { "id": 28674660, "author": "Kunal Lakhotia", "alt": "Biryani au poulet et curry" },
+    "asiatique": { "id": 2347311, "author": "Pexels", "alt": "Bol de nouilles sautées aux légumes" },
+    "libanaise": { "id": 5944, "author": "Karolina Grabowska", "alt": "Mezzés libanais" },
+    "moyen_orient": { "id": 5944, "author": "Karolina Grabowska", "alt": "Mezzés du Moyen-Orient" },
+    "maghreb": { "id": 39656055, "author": "Abdellatif Jellab", "alt": "Tajine marocain" },
+    "turque": { "id": 34106235, "author": "Peyman Hamsayeh", "alt": "Dürüm et frites" },
+    "sandwich": { "id": 18330028, "author": "Valeria Boltneva", "alt": "Wrap garni" },
+    "tacos": { "id": 5837193, "author": "Roman Odintsov", "alt": "Tacos garnis" },
+    "dessert": { "id": 5620412, "author": "Pexels", "alt": "Baklavas à la pistache" }
+  }
+}

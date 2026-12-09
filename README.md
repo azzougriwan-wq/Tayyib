@@ -86,6 +86,9 @@ L’appli est une seule page en JavaScript : Google n’y voit presque rien. À 
 | Une par type de cuisine | `halal/kebab/`, `halal/burger/` |
 | Cuisine dans une ville (3 restaurants ou plus) | `halal/paris-18e/poulet/` |
 | Département et sommaire | `halal/seine-saint-denis/`, `halal/` |
+| Sélections (ouverts après minuit, 100 % halal, dimanche, terrasse, livraison) | `selection/ouverts-tard/` |
+
+Sur le site, la page d’accueil est une vitrine (recherche « Quoi ? Où ? », restaurants ouverts maintenant, cuisines en photos, sélections, quartiers) et la carte passe à l’adresse `carte/`. L’APK garde la carte en page d’accueil. Les photos d’illustration viennent de Pexels (licence libre) et se changent dans `data/photos.json`.
 
 S’y ajoutent `sitemap.xml` (la liste des pages pour Google), `robots.txt`, une page `404.html` et les données structurées schema.org (Restaurant, horaires, fil d’Ariane). Les fiches sans adresse, horaires, téléphone ni site web restent consultables mais sont marquées « noindex », pour ne pas présenter à Google des pages presque vides.
 
