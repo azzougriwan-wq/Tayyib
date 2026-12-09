@@ -7,6 +7,8 @@
   var H = window.TayyibHours;
   var IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   var IS_ANDROID = /Android/i.test(navigator.userAgent);
+  // Sur le site, la carte est servie depuis /carte/ : les fichiers communs sont un dossier plus haut
+  var ROOT = window.TAYYIB_ROOT || '';
   // Les pages villes et cuisines n'existent que sur le site web, pas dans l'APK
   if (IS_NATIVE) { var seoLink = document.getElementById('seoLink'); if (seoLink) seoLink.remove(); }
   var DEPS = ['75', '92', '93', '94'];
@@ -137,7 +139,7 @@
   function newer(a, b) { return a && a.updated && (!b || !b.updated || a.updated > b.updated); }
 
   function loadData() {
-    return fetch('data/restaurants.json', { cache: 'no-cache' })
+    return fetch(ROOT + 'data/restaurants.json', { cache: 'no-cache' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; })
       .then(function (local) {
@@ -776,6 +778,23 @@
     if (m && state.byId.has(m[1])) openDetail(m[1]);
   }
 
+  /* Liens venus de la page d'accueil : ?q=burger, ?ouvert=1, ?pres=1, ?vue=liste */
+  function applyUrlParams() {
+    var p;
+    try { p = new URLSearchParams(location.search); } catch (e) { return; }
+    var q = p.get('q');
+    if (q) {
+      var input = $('#q');
+      input.value = q;
+      $('#qClear').hidden = false;
+      state.filters.q = q;
+      applyFilters();
+    }
+    if (p.get('ouvert') && !state.filters.openNow) toggleChip('openNow');
+    if (p.get('vue') === 'liste' || q) setView('list');
+    if (p.get('pres')) locate();
+  }
+
   /* ---------- Démarrage ---------- */
   function start() {
     applyTheme();
@@ -786,9 +805,10 @@
     loadData().then(function () {
       initMap();
       openFromHash();
+      applyUrlParams();
     });
     if ('serviceWorker' in navigator && !IS_NATIVE && location.protocol === 'https:') {
-      navigator.serviceWorker.register('sw.js').catch(function () { /* hors ligne indisponible */ });
+      navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () { /* hors ligne indisponible */ });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

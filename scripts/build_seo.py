@@ -67,6 +67,35 @@ SCHEMA_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday
 MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
           "novembre", "décembre"]
 
+# Sélections : (adresse, titre court, titre de page, icône, filtre)
+def _late(it):
+    w = it.get("_week")
+    return bool(w) and any(b > 1440 or (a == 0 and b >= 1440) for day in w for a, b in day)
+
+
+SELECTIONS = [
+    ("ouverts-tard", "Ouverts après minuit", "Restaurants halal ouverts après minuit", "clock", _late),
+    ("100-halal", "100 % halal", "Restaurants 100 % halal", "star", lambda it: bool(it.get("halalOnly"))),
+    ("dimanche", "Ouverts le dimanche", "Restaurants halal ouverts le dimanche", "clock",
+     lambda it: bool(it.get("_week")) and bool(it["_week"][6])),
+    ("terrasse", "Avec terrasse", "Restaurants halal avec terrasse", "sun", lambda it: it.get("terrace") is True),
+    ("livraison", "Livraison", "Restaurants halal qui livrent", "route", lambda it: it.get("delivery") is True),
+]
+MIN_SELECTION = 5
+
+
+def photo(ph, w, h):
+    """URL d'une photo Pexels recadrée, et sa version écran haute densité."""
+    base = "https://images.pexels.com/photos/%d/pexels-photo-%d.jpeg?auto=compress&cs=tinysrgb&fit=crop" % (ph["id"], ph["id"])
+    return "%s&w=%d&h=%d" % (base, w, h), "%s&w=%d&h=%d" % (base, w * 2, h * 2)
+
+
+def img_tag(ph, w, h, cls="", eager=False):
+    src, src2 = photo(ph, w, h)
+    return '<img class="%s" src="%s" srcset="%s 2x" width="%d" height="%d" alt="%s" %s decoding="async">' % (
+        cls, e(src), e(src2), w, h, e(ph.get("alt", "")), 'fetchpriority="high"' if eager else 'loading="lazy"')
+
+
 MIN_LOCALITY = 2          # une page par ville à partir de 2 restaurants
 MIN_CUISINE_LOCALITY = 3  # « Burgers halal à Paris 11e » à partir de 3
 NEARBY_KM = 1.5
@@ -319,6 +348,12 @@ ICONS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true
 <symbol id="i-route" viewBox="0 0 24 24"><path d="M3.5 11 20.5 3.5 13 20.5l-2-7.5z"/></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5S9.6 5.9 12 3.5z"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+<symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/></symbol>
 </svg>"""
 
@@ -327,7 +362,7 @@ def icon(name):
     return '<svg aria-hidden="true"><use href="#i-%s"/></svg>' % name
 
 
-def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True):
+def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wide=False, scripts="", foot_extra=""):
     """path : adresse relative au site (« halal/montreuil/ ») ; crumbs : [(libellé, path ou None)]."""
     lds = list(jsonld or [])
     crumb_html = ""
@@ -377,9 +412,10 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True):
     <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
     <span class="brand-text"><span class="wordmark">Tayyib</span><span class="tagline">Restos halal · Paris &amp; petite couronne</span></span>
   </a>
-  <a class="btn btn-primary p-open" href="{base}">{map_icon}<span>Ouvrir la carte</span></a>
+  <nav class="p-nav" aria-label="Menu principal"><a href="{base}carte/">Carte</a><a href="{base}halal/">Villes et cuisines</a><a href="{base}halal/#selections">Sélections</a></nav>
+  <a class="btn btn-primary p-open" href="{base}carte/">{map_icon}<span>Ouvrir la carte</span></a>
 </header>
-<main class="p-main">
+<main class="p-main{wide}">
 {crumbs}
 {body}
 </main>
@@ -393,16 +429,17 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True):
   </nav>
   {donate}
   <p>Liste issue d’<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (licence ODbL), mise à jour chaque semaine{updated}. Le niveau halal indiqué n’est pas une certification : vérifiez sur place.</p>
-  <p><a href="{base}mentions-legales.html">Mentions légales</a> · <a href="{base}confidentialite.html">Confidentialité</a></p>
+  {foot_extra}<p><a href="{base}mentions-legales.html">Mentions légales</a> · <a href="{base}confidentialite.html">Confidentialité</a></p>
 </footer>
-</body>
+{scripts}</body>
 </html>
 """.format(
         title=e(title), desc=e(desc), canonical=e(site.abs(path)), og=e(site.abs("icons/og.png")),
         robots="" if index else '<meta name="robots" content="noindex, follow">\n',
         verif=('<meta name="google-site-verification" content="%s">\n' % e(site.verification)) if site.verification else "",
         base=e(site.base), ld=ld_html, icons=ICONS, map_icon=icon("map"), crumbs=crumb_html, body=body,
-        donate=donate, updated=(" (dernière modification le %s)" % e(site.updated)) if site.updated else "")
+        donate=donate, updated=(" (dernière modification le %s)" % e(site.updated)) if site.updated else "",
+        wide=" p-wide" if wide else "", scripts=scripts, foot_extra=foot_extra)
 
 
 # ---------------------------------------------------------------- contenu
@@ -477,7 +514,7 @@ def restaurant_page(site, it, nearby, ctx):
         actions.append('<a class="act" href="tel:%s">%s<span>Appeler</span></a>' % (e(re.sub(r"[^+\d]", "", it["phone"])), icon("phone")))
     if it.get("website"):
         actions.append('<a class="act" href="%s" target="_blank" rel="noopener nofollow">%s<span>Site web</span></a>' % (e(it["website"]), icon("globe")))
-    actions.append('<a class="act" href="%s#r-%s">%s<span>Voir sur la carte</span></a>' % (e(site.base), e(it["id"]), icon("map")))
+    actions.append('<a class="act" href="%scarte/#r-%s">%s<span>Voir sur la carte</span></a>' % (e(site.base), e(it["id"]), icon("map")))
 
     level = it["halal"]
     if level == "certifie":
@@ -587,6 +624,184 @@ def restaurant_page(site, it, nearby, ctx):
     return page(site, it["_page"], title, desc, body, crumbs, [ld], index=it["_index"])
 
 
+SYNONYMS = {
+    "kebab": ["kebab", "doner", "döner", "grec", "shawarma", "chawarma", "dürüm"],
+    "burger": ["burger", "smash", "hamburger"],
+    "poulet": ["poulet", "chicken", "wings", "tenders", "crispy", "nuggets"],
+    "pizza": ["pizza", "pizzeria"],
+    "tacos": ["tacos", "mexicain", "burrito"],
+    "indo_pak": ["indien", "pakistanais", "naan", "biryani", "curry", "cheese naan"],
+    "asiatique": ["asiatique", "chinois", "japonais", "sushi", "thaï", "thai", "coréen", "wok", "nouilles", "ramen"],
+    "turque": ["turc", "turque"],
+    "libanaise": ["libanais", "libanaise", "mezze", "falafel"],
+    "maghreb": ["couscous", "tajine", "marocain", "algérien", "tunisien", "maghrébin"],
+    "moyen_orient": ["syrien", "afghan", "irakien", "oriental", "iranien"],
+    "sandwich": ["sandwich", "panini", "wrap"],
+    "dessert": ["dessert", "pâtisserie", "glace", "crêpe", "gaufre", "salon de thé", "baklava"],
+    "africaine": ["africain", "sénégalais", "ivoirien", "mafé"],
+    "grillades": ["grillades", "grill", "brochettes", "barbecue"],
+    "francaise": ["français", "bistrot", "brasserie"],
+    "italienne": ["italien", "pâtes", "pasta"],
+}
+
+
+def carte_page(site, app_html):
+    """La même appli, servie depuis /carte/ : chemins relatifs remontés d'un dossier."""
+    s = re.sub(r'(href|src)="\./"', r'\1="../"', app_html)
+    s = re.sub(r'(href|src)="(?!https?:|#|/|data:|mailto:|tel:|\.\./)([^"]+)"', r'\1="../\2"', s)
+    s = s.replace('<script src="../config.js"></script>', '<script>window.TAYYIB_ROOT = \'../\';</script>\n<script src="../config.js"></script>', 1)
+    s = re.sub(r"<title>.*?</title>", "<title>Carte des restaurants halal à Paris et en petite couronne | Tayyib</title>", s, count=1)
+    s = re.sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s">' % e(site.abs("carte/")), s, count=1)
+    s = re.sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="%s">' % e(site.abs("carte/")), s, count=1)
+    return s
+
+
+def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, photos, dist):
+    loc_pages, cuisine_pages, cl_pages = ctx["loc_pages"], ctx["cuisine_pages"], ctx["cl_pages"]
+    n = len(items)
+
+    # « Où ? » : arrondissements, villes, départements
+    loc_count = {k: len(its) for (k, _n), its in by_loc.items()}
+    paris = sorted([k for k in loc_pages if k.startswith("paris-")], key=paris_sort)
+    opts = ['<option value="">Partout</option>', '<optgroup label="Paris">']
+    opts += ['<option value="l:%s">%s</option>' % (e(k), e(loc_name[k])) for k in paris]
+    opts.append("</optgroup>")
+    for dep in DEPS[1:]:
+        ks = sorted([k for k in loc_pages if not k.startswith("paris-") and by_loc_dep(by_loc, k) == dep], key=lambda k: slugify(loc_name[k]))
+        opts.append('<optgroup label="%s (%s)">' % (e(DEP_NAME[dep]), dep))
+        opts.append('<option value="d:%s">Tout le %s</option>' % (dep, dep))
+        opts += ['<option value="l:%s">%s</option>' % (e(k), e(loc_name[k])) for k in ks]
+        opts.append("</optgroup>")
+
+    hd = {
+        "base": site.base,
+        "cuisines": [{"k": c, "label": CUISINES[c][2].replace(" halal", ""), "page": cuisine_pages[c],
+                      "syn": SYNONYMS.get(c, [])} for c in sorted(cuisine_pages, key=lambda c: -len(by_cuisine[c]))],
+        "short": {c: v[1] for c, v in CUISINES.items()},
+        "locs": loc_pages, "deps": {d: "halal/%s/" % DEP_SLUG[d] for d in DEPS},
+        "cl": {"%s|%s" % k: p for k, p in cl_pages.items()},
+    }
+
+    # Mosaïque du haut
+    mosaic = "".join(img_tag(photos[k], w, h, "m%d" % i, eager=True) for i, (k, w, h) in
+                     enumerate([("kebab", 420, 520), ("burger", 360, 250), ("indo_pak", 360, 250)]) if k in photos)
+
+    chips = ['<a class="hchip" href="%scarte/?ouvert=1"><span class="dot"></span>Ouvert maintenant</a>' % e(site.base),
+             '<a class="hchip" href="%scarte/?pres=1">%sAutour de moi</a>' % (e(site.base), icon("locate"))]
+    for key in ("ouverts-tard", "100-halal"):
+        if key in sel_pages:
+            label = next(s[1] for s in SELECTIONS if s[0] == key)
+            chips.append('<a class="hchip" href="%s">%s</a>' % (e(site.href(sel_pages[key])), e(label)))
+
+    tiles = []
+    for c in sorted(cuisine_pages, key=lambda c: -len(by_cuisine[c])):
+        if c not in photos:
+            continue
+        tiles.append('<li><a class="tile" href="%s">%s<span class="tile-txt"><strong>%s</strong><small>%s</small></span></a></li>' % (
+            e(site.href(cuisine_pages[c])), img_tag(photos[c], 320, 220, "tile-img"),
+            e(CUISINES[c][2].replace(" halal", "")), e(count_txt(len(by_cuisine[c])))))
+    no_photo = [(CUISINES[c][2], site.href(cuisine_pages[c]), len(by_cuisine[c]))
+                for c in sorted(cuisine_pages, key=lambda c: -len(by_cuisine[c])) if c not in photos]
+
+    sel_cards = "".join(
+        '<li><a class="sel" href="%s">%s<span><strong>%s</strong><small>%s</small></span></a></li>' % (
+            e(site.href(sel_pages[k])), icon(ic), e(short), e(count_txt(len(sel_items[k]))))
+        for k, short, _l, ic, _f in SELECTIONS if k in sel_pages)
+
+    paris_links = [(loc_name[k], site.href(loc_pages[k]), loc_count.get(k, 0)) for k in paris]
+    top_villes = sorted([k for k in loc_pages if not k.startswith("paris-")], key=lambda k: -loc_count.get(k, 0))[:14]
+    ville_links = [(loc_name[k], site.href(loc_pages[k]), loc_count.get(k, 0)) for k in top_villes]
+
+    apk = ""
+    try:
+        with open(os.path.join(dist, "config.js"), encoding="utf-8") as f:
+            m = re.search(r"apkUrl:\s*'(https://[^']+)'", f.read())
+            apk = m.group(1) if m else ""
+    except OSError:
+        pass
+
+    body = """<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Paris · 92 · 93 · 94</p>
+    <h1>Trouvez un restaurant <span>halal</span> près de chez vous</h1>
+    <p class="hero-lead">{n} adresses à Paris et en petite couronne, avec horaires, terrasse, livraison et niveau halal. Liste mise à jour chaque semaine.</p>
+    <form class="hsearch" id="hsearch" action="{base}carte/" role="search" autocomplete="off">
+      <label class="hs-field hs-what"><span>Quoi ?</span><input id="hq" name="q" type="search" placeholder="Burger, kebab, nom du resto…" aria-autocomplete="list" aria-controls="hsugg"></label>
+      <label class="hs-field hs-where"><span>Où ?</span><select id="ho" aria-label="Où ?">{opts}</select></label>
+      <button class="btn btn-primary hs-go" type="submit">{search_icon}<span>Rechercher</span></button>
+      <ul class="hs-sugg" id="hsugg" role="listbox" hidden></ul>
+    </form>
+    <div class="hchips">{chips}</div>
+  </div>
+  <div class="hero-art" aria-hidden="true">{mosaic}</div>
+</section>
+
+<section class="h-sec" id="ouverts" aria-labelledby="h-open">
+  <div class="h-head"><h2 id="h-open"><span class="dot dot-big"></span>Ouverts maintenant</h2>
+    <button type="button" class="btn h-near" id="near">{locate_icon}<span>Autour de moi</span></button></div>
+  <p class="h-sub" id="openCount">Chargement des horaires…</p>
+  <ul class="cards" id="openList"></ul>
+  <p><a class="h-more" href="{base}carte/?ouvert=1">Voir tous les restaurants ouverts sur la carte →</a></p>
+</section>
+
+<section class="h-sec" aria-labelledby="h-cat">
+  <div class="h-head"><h2 id="h-cat">Par envie</h2><a class="h-more" href="{base}halal/">Toutes les cuisines →</a></div>
+  <ul class="tiles">{tiles}</ul>
+  {no_photo}
+</section>
+
+<section class="h-sec" aria-labelledby="h-sel">
+  <div class="h-head"><h2 id="h-sel">Sélections</h2></div>
+  <ul class="sels">{sels}</ul>
+</section>
+
+<section class="h-sec" aria-labelledby="h-where">
+  <div class="h-head"><h2 id="h-where">Par quartier</h2><a class="h-more" href="{base}halal/">Toutes les villes →</a></div>
+  <h3 class="h-h3">Paris</h3>{paris}
+  <h3 class="h-h3">Petite couronne</h3>{villes}
+</section>
+
+<section class="h-sec why" aria-labelledby="h-why">
+  <h2 id="h-why" class="sr-only">Pourquoi Tayyib</h2>
+  <ul class="why-list">
+    <li><strong>Mis à jour chaque semaine</strong><span>La liste vient d’OpenStreetMap, la carte collaborative, et se met à jour tous les lundis.</span></li>
+    <li><strong>Halal, en toute transparence</strong><span>Chaque fiche indique si le halal est certifié, déclaré ou à vérifier. Rien n’est caché.</span></li>
+    <li><strong>Gratuit, sans inscription</strong><span>Pas de compte, pas de pub envahissante. Sur ordinateur, sur mobile, et en appli Android.</span></li>
+  </ul>
+</section>
+
+<section class="h-sec cta">
+  <div><h2>Un restaurant manque ?</h2><p>Ajoutez-le sur OpenStreetMap ou signalez-le : il apparaîtra dans Tayyib au lundi suivant.</p></div>
+  <div class="cta-btns">{apk}<a class="btn" href="{base}carte/">{map_icon}<span>Ouvrir la carte</span></a></div>
+</section>
+<script id="home-data" type="application/json">{hd}</script>""".format(
+        n=n, base=e(site.base), opts="".join(opts), search_icon=icon("search"), chips="".join(chips), mosaic=mosaic,
+        locate_icon=icon("locate"), tiles="".join(tiles),
+        no_photo=('<div class="h-also"><span>Et aussi :</span>%s</div>' % link_grid(no_photo)) if no_photo else "",
+        sels=sel_cards, paris=link_grid(paris_links), villes=link_grid(ville_links),
+        apk=('<a class="btn btn-primary" href="%s">%s<span>Appli Android</span></a>' % (e(apk), icon("download"))) if apk else "",
+        map_icon=icon("map"), hd=json.dumps(hd, ensure_ascii=False).replace("</", "<\\/"))
+
+    credits = sorted({ph.get("author") for ph in photos.values() if ph.get("author") and ph.get("author") != "Pexels"})
+    foot = '<p>Photos d’illustration : <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>%s. Elles ne représentent pas les restaurants listés.</p>\n  ' % (
+        (" (" + ", ".join(e(c) for c in credits) + ")") if credits else "")
+    scripts = ('<script>if (/^#r-/.test(location.hash)) location.replace("%scarte/" + location.hash);</script>\n'
+               '<script src="%shours.js"></script>\n<script src="%shome.js"></script>\n') % (site.base, e(site.base), e(site.base))
+    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "Tayyib", "url": site.abs(""),
+           "description": "Restaurants halal à Paris et en petite couronne", "inLanguage": "fr-FR"}]
+    return page(site, "", "Tayyib — Restaurants halal à Paris et en petite couronne : carte et horaires",
+                "Trouvez un restaurant halal à Paris, dans le 92, le 93 et le 94 : %d adresses avec horaires, terrasse, livraison "
+                "et niveau halal. Ouverts maintenant, par quartier et par cuisine." % n,
+                body, None, ld, wide=True, scripts=scripts, foot_extra=foot)
+
+
+def by_loc_dep(by_loc, key):
+    for (k, _n), its in by_loc.items():
+        if k == key:
+            return its[0]["dep"]
+    return None
+
+
 def list_ld(site, items):
     return {"@context": "https://schema.org", "@type": "ItemList", "numberOfItems": len(items),
             "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": site.abs(it["_page"]), "name": it["name"]}
@@ -661,6 +876,13 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
     for k in clash:  # une commune qui porterait le nom d'une cuisine : on lui ajoute « -ville »
         loc_pages[k] = "halal/%s-ville/" % k
     ctx = {"loc_pages": loc_pages, "cuisine_pages": cuisine_pages, "cl_pages": cl_pages}
+    sel_items = {s[0]: [it for it in items if s[4](it)] for s in SELECTIONS}
+    sel_pages = {k: "selection/%s/" % k for k, its in sel_items.items() if len(its) >= MIN_SELECTION}
+    try:
+        with open(os.path.join(ROOT, "data", "photos.json"), encoding="utf-8") as f:
+            photos = json.load(f).get("photos", {})
+    except (OSError, ValueError):
+        photos = {}
 
     files = {}
     sitemap = [("", True)]
@@ -747,6 +969,27 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
                            [list_ld(site, its)])
         sitemap.append((path, True))
 
+    # Sélections (ouverts tard, 100 % halal, terrasse…)
+    for key, short, label, _icon, _f in SELECTIONS:
+        if key not in sel_pages:
+            continue
+        path, its = sel_pages[key], sel_items[key]
+        sections = []
+        for dep in DEPS:
+            sub_its = [it for it in its if it["dep"] == dep]
+            if sub_its:
+                sections.append('<section class="p-sec"><h2>%s <small>%d</small></h2>%s</section>' % (
+                    e(DEP_NAME[dep]), len(sub_its), cards(site, sub_its)))
+        others = [(s[1], site.href(sel_pages[s[0]]), len(sel_items[s[0]])) for s in SELECTIONS if s[0] in sel_pages and s[0] != key]
+        body = ('<header class="p-head"><h1>%s à Paris et en petite couronne</h1><p class="p-lead">%s, d’après les informations '
+                'OpenStreetMap mises à jour chaque semaine. Pensez à vérifier avant de vous déplacer.</p></header>%s'
+                '<nav class="p-sec" aria-label="Autres sélections"><h2>Autres sélections</h2>%s</nav>') % (
+            e(label), e(count_txt(len(its))), "".join(sections), link_grid(others))
+        files[path] = page(site, path, "%s à Paris et en petite couronne (%d) | Tayyib" % (label, len(its)),
+                           "%s à Paris et en petite couronne : %s avec adresse, horaires et niveau halal." % (label, count_txt(len(its))),
+                           body, [("Tayyib", ""), ("Sélections", "halal/"), (short, path)], [list_ld(site, its)])
+        sitemap.append((path, True))
+
     # Départements
     for dep in DEPS:
         its = by_dep.get(dep, [])
@@ -781,24 +1024,44 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
     cuis = [(CUISINES[c][2], site.href(p), len(by_cuisine[c])) for c, p in sorted(cuisine_pages.items(), key=lambda x: -len(by_cuisine[x[0]]))]
     body = ('<header class="p-head"><h1>Restaurants halal à Paris et en petite couronne</h1><p class="p-lead">%s signalés halal '
             'dans Paris, les Hauts-de-Seine, la Seine-Saint-Denis et le Val-de-Marne, par ville et par type de cuisine.</p></header>'
-            '<nav class="p-sec" aria-label="Par cuisine"><h2>Par type de cuisine</h2>%s</nav>%s') % (
-        e(count_txt(len(items))), link_grid(cuis), dep_secs)
+            '<nav class="p-sec" aria-label="Par cuisine"><h2>Par type de cuisine</h2>%s</nav>'
+            '<nav class="p-sec" id="selections" aria-label="Sélections"><h2>Sélections</h2>%s</nav>%s') % (
+        e(count_txt(len(items))), link_grid(cuis),
+        link_grid([(s[1], site.href(sel_pages[s[0]]), len(sel_items[s[0]])) for s in SELECTIONS if s[0] in sel_pages]), dep_secs)
     files["halal/"] = page(site, "halal/", "Restaurants halal à Paris et en petite couronne, par ville et par cuisine | Tayyib",
                            "%s halal à Paris (75), dans le 92, le 93 et le 94, classés par ville, arrondissement et type de cuisine."
                            % count_txt(len(items)).capitalize(), body, [("Tayyib", ""), ("Villes et cuisines", "halal/")])
     sitemap.append(("halal/", True))
 
+    # Carte : l'appli passe de l'accueil à /carte/ (l'APK, lui, garde l'appli en page d'accueil)
+    with open(os.path.join(dist, "index.html"), encoding="utf-8") as f:
+        app_html = f.read()
+    files["carte/"] = carte_page(site, app_html)
+    sitemap.append(("carte/", True))
+    try:
+        man_path = os.path.join(dist, "manifest.webmanifest")
+        with open(man_path, encoding="utf-8") as f:
+            man = json.load(f)
+        man["start_url"] = "carte/"
+        with open(man_path, "w", encoding="utf-8") as f:
+            json.dump(man, f, ensure_ascii=False, indent=2)
+    except (OSError, ValueError):
+        pass
+
+    # Page d'accueil
+    files[""] = home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, photos, dist)
+
     # Page introuvable (fiche retirée de la liste, adresse mal tapée)
     files["404.html"] = page(site, "404.html", "Page introuvable | Tayyib", "Cette page n’existe pas ou plus.",
                              '<header class="p-head"><h1>Page introuvable</h1><p class="p-lead">Ce restaurant n’est peut-être plus '
                              'dans la liste, ou l’adresse a changé.</p></header><div class="d-actions">'
-                             '<a class="act act-primary" href="%s">%s<span>Ouvrir la carte</span></a>'
+                             '<a class="act act-primary" href="%scarte/">%s<span>Ouvrir la carte</span></a>'
                              '<a class="act" href="%shalal/">Parcourir par ville</a></div>' % (e(site.base), icon("map"), e(site.base)),
                              index=False)
 
     # Écriture
     for rel, content in files.items():
-        out = os.path.join(dist, rel, "index.html") if rel.endswith("/") else os.path.join(dist, rel)
+        out = os.path.join(dist, rel, "index.html") if (rel == "" or rel.endswith("/")) else os.path.join(dist, rel)
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, "w", encoding="utf-8") as f:
             f.write(content)
@@ -827,9 +1090,11 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
     # L'appli partage l'adresse de la fiche plutôt que #r-…
     for it in items:
         page_path = it["_page"]
+        loc_label = it["_loc"][1] if it["_loc"] else DEP_NAME[it["dep"]]
         for k in [k for k in it if k.startswith("_")]:
             del it[k]
         it["page"] = page_path
+        it["loc"] = loc_label
     with open(data_path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 
