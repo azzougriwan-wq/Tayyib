@@ -56,6 +56,14 @@ for f in "$OUT/config.js" "$OUT/sw.js" "$OUT/index.html" "$OUT/mentions-legales.
   sed -i.bak -e "s#__SITE_URL__#$SITE#g" -e "s#__REPO__#$REPO_FULL#g" -e "s#__BUILD__#$BUILD#g" "$f"
   rm -f "$f.bak"
 done
+# Scripts du site allégés pour la mise en ligne (MINIFY=1) : esbuild, outil de développement sans dépendance
+if [ "${MINIFY:-0}" = "1" ] && command -v npx >/dev/null 2>&1; then
+  for f in app.js tools.js search.js home.js hours.js halal.js i18n.js; do
+    [ -f "$OUT/$f" ] || continue
+    npx --yes esbuild@0.24.0 "$OUT/$f" --minify --target=es2017 --log-level=warning --outfile="$OUT/$f.min" && mv "$OUT/$f.min" "$OUT/$f"
+  done
+  echo "Scripts minifiés"
+fi
 # Un domaine personnalisé ? Créez le fichier www/CNAME (ex. tayyib.fr) et définissez SITE_URL.
 touch "$OUT/.nojekyll"
 echo "Site prêt dans $OUT (adresse : $SITE)"

@@ -139,6 +139,8 @@ Les guides se trouvent dans `data/guides.json` (blocs de texte, fiches choisies,
 
 ## 6. Outils du site, alertes, espace Ramadan, administration
 
+**Navigation (V2)** : cinq entrées partout — Accueil, Carte, Découvrir, Favoris, Plus (barre du bas sur mobile). La recherche universelle (`/recherche/`, fichier `www/search.js`) comprend les lieux, plats, cuisines, budgets, moments et critères ; « près de… » utilise le géocodage public de l’IGN. Les règles halal communes sont dans `data/halal-rules.json` (appliquées par `www/halal.js` et `scripts/halal_rules.py`, vérifiées sur les mêmes cas). Mesures et audit : `docs/audit-v2/`.
+
 - **On mange quoi ?** (`/on-mange-quoi/`), **Selon mon budget** (`/budget/`), **Chercher un plat** (`/plats/`), **Comparer** (`/comparer/`), **Alertes** (`/alertes/`) : tout fonctionne dans le navigateur, à partir de la liste publiée. Favoris, comparaison et réglages d’alertes restent sur l’appareil de la personne (aucun compte, aucune donnée personnelle collectée).
 - **Recherche par plat** : un plat n’apparaît que s’il est sur la carte (`dishes`), dans les spécialités citées (`plats`) ou dans l’étiquette `cuisine` d’OpenStreetMap. Le dictionnaire des plats et synonymes est dans `data/plats.json`.
 - **Prix** : « vérifiés » = `dishes` ou `prixMoyen` (avec date) ; « estimés » = `price`. Les deux sont toujours séparés.

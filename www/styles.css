@@ -409,7 +409,7 @@ dialog.sheet:focus { outline: none; }
 @media (max-width: 400px) {
   .tagline { display: none; }
   .seg button { padding: 6px 9px; }
-  .btn-filter span:not(.n-badge) { display: none; }
+  .btn-filter span:not(.n-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

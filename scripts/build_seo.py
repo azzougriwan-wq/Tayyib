@@ -602,7 +602,7 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wi
 <a class="skip" href="#contenu">Aller au contenu</a>
 {icons}
 <header class="p-bar">
-  <a class="brand" href="{base}" aria-label="Tayyib, accueil">
+  <a class="brand" href="{base}">
     <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
     <span class="brand-text"><span class="wordmark">Tayyib</span><span class="tagline">Restos halal · Paris &amp; petite couronne</span></span>
   </a>
@@ -892,7 +892,7 @@ def restaurant_page(site, it, nearby, ctx):
     where_name = loc[1] if loc else DEP_NAME[it["dep"]]
     where_a = a_loc(where_name) if loc else DEP_IN[it["dep"]]
     kinds = cuisine_labels(it)
-    label = it["name"] + ((" (%s)" % it["addr"]) if it.get("_dup") and it.get("addr") else "")
+    label = it["name"] + ((" (%s)" % it["_suffix"]) if it.get("_suffix") else "")
     title = "%s — %s halal %s | Tayyib" % (label, kind_of(it), where_a)
     desc = "%s, %s halal%s %s. Adresse, horaires, services et information halal." % (
         it["name"], kind_of(it), (" (%s)" % ", ".join(kinds).lower()) if kinds and kinds != ["Autre"] else "", where_a)
@@ -902,19 +902,14 @@ def restaurant_page(site, it, nearby, ctx):
     if it.get("phone"):
         actions.append('<a class="act" href="tel:%s">%s<span>Appeler</span></a>' % (e(re.sub(r"[^+\d]", "", it["phone"])), icon("phone")))
     if it.get("website"):
-        actions.append('<a class="act" href="%s" target="_blank" rel="noopener nofollow">%s<span>Site web</span></a>' % (e(it["website"]), icon("globe")))
-    q = urllib.parse.quote("%s %s" % (it["name"], it.get("city") or where_name))
-    if it.get("reservation") and it.get("website"):
-        actions.append('<a class="act" href="%s" target="_blank" rel="noopener nofollow">%s<span>Réserver</span></a>' % (e(it["website"]), icon("clock")))
-    if it.get("delivery") or it.get("takeaway") or it.get("type") == "fast_food":
-        actions.append('<a class="act" href="https://www.ubereats.com/fr/search?q=%s" target="_blank" rel="noopener nofollow">%s<span>Commander</span></a>' % (e(q), icon("download")))
-    actions.append('<a class="act" href="https://www.google.com/maps/search/?api=1&amp;query=%s" target="_blank" rel="noopener nofollow">%s<span>Avis Google</span></a>' % (e(q), icon("star")))
+        actions.append('<a class="act" href="%s" target="_blank" rel="noopener nofollow">%s<span>Site officiel</span></a>' % (e(it["website"]), icon("globe")))
     if it.get("menu"):
-        actions.append('<a class="act" href="%s" target="_blank" rel="noopener nofollow">%s<span>La carte</span></a>' % (e(it["menu"]), icon("list")))
+        actions.append('<a class="act" href="%s" target="_blank" rel="noopener nofollow">%s<span>Menu</span></a>' % (e(it["menu"]), icon("list")))
     actions.append('<a class="act" href="%scarte/#r-%s">%s<span>Voir sur la carte</span></a>' % (e(site.base), e(it["id"]), icon("map")))
     actions.append('<button type="button" class="act" data-fav="%s" aria-pressed="false" hidden>%s<span>Favori</span></button>' % (e(it["id"]), icon("star")))
     if it.get("kind") not in KINDS:
-        actions.append('<button type="button" class="act" data-cmp="%s" aria-pressed="false" hidden>%s<span>Comparer</span></button>' % (e(it["id"]), icon("list")))
+        actions.append('<button type="button" class="act" data-cmp="%s" aria-pressed="false" hidden>%s<span>Comparer</span></button>' % (e(it["id"]), icon("scale")))
+    actions.append('<button type="button" class="act" data-share="%s" hidden>%s<span>Partager</span></button>' % (e(it["name"]), icon("share")))
 
     level = it["halal"] if it.get("halal") in LEVELS else "non_verifie"
     help_txt = LEVEL_HELP[level].replace("{body}", (" (%s)" % it["certBody"]) if it.get("certBody") else "")
@@ -937,7 +932,7 @@ def restaurant_page(site, it, nearby, ctx):
         return "v-unknown", "Non renseigné"
     ptxt, pver, pdate = price_info(it)
     price_txt = (ptxt + ((" · vérifié le %s" % short_date(pdate)) if pver and pdate else "")) if ptxt else "Non renseigné"
-    attrs = [("Prix", ("" if ptxt else "v-unknown", price_txt))] + [
+    attrs = [
         (label, yn(it.get(key))) for key, label in (
             ("terrace", "Terrasse"), ("takeaway", "Vente à emporter"), ("delivery", "Livraison"),
             ("reservation", "Réservation"), ("wheelchair", "Accès fauteuil roulant"))]
@@ -966,33 +961,41 @@ def restaurant_page(site, it, nearby, ctx):
 
     near_html = ""
     if nearby:
-        near_html = '<section class="p-sec"><h2>À proximité</h2><ul class="near">%s</ul></section>' % "".join(
+        near_html = '<section class="p-sec"><h2>Adresses proches</h2><ul class="near">%s</ul></section>' % "".join(
             '<li><a href="%s">%s</a><span>%s · %s</span></li>' % (
                 e(site.href(o["_page"])), e(o["name"]), e(", ".join(cuisine_labels(o))),
                 ("%d m" % round(d * 1000, -1)) if d < 1 else ("%.1f km" % d).replace(".", ","))
             for o, d in nearby)
 
+    # Ordre commun à toutes les fiches : identité, statut, adresse, horaires, budget, actions, spécialités,
+    # équipements, passeport, sources, adresses proches, signalement. Rien n'est affiché sans donnée.
     body = """<article class="resto">
 <header class="p-head">
   <h1>{name}</h1>
   <p class="p-lead">{kind} halal {where_a}{cuis}</p>
+  <div class="tags r-status">{level_badge_short}{only_tag}</div>
   {note}
-  <p class="addr">{pin}<span>{addr}</span></p>
-  {badges}
+  <p class="addr">{pin}<span>{addr}</span><span class="r-dist" data-dist="{lat},{lon}" hidden></span></p>
+  <p class="r-budget">{euro}<span>{budget}</span></p>
 </header>
+<section class="p-sec r-hours"><h2>Horaires</h2>{hours}</section>
 <div class="d-actions">{actions}</div>
+{offers}{plats}{dishes}
+<section class="p-sec"><h2>Équipements et services</h2><dl class="attrs">{attrs}</dl></section>
+{family}
 <section class="p-sec" id="passeport"><h2>Passeport halal</h2><div class="halal-box">{level_badge}{only}<p>{help}</p>{hsrc}</div>
 {passport}
 <p class="pp-foot"><a href="{report_halal}">Signaler une information incorrecte ou obsolète</a><span>Un statut ne s’achète pas : <a href="{transp}">comment Tayyib vérifie</a>.</span></p></section>
-{offers}{dishes}{plats}<section class="p-sec"><h2>Infos pratiques</h2><dl class="attrs">{attrs}</dl></section>
-{family}
 {ad}
-<section class="p-sec"><h2>Horaires</h2>{hours}</section>
+<section class="p-sec"><h2>Informations et sources</h2><p class="src"><span>Fiche {src}{upd}.</span><a href="https://www.openstreetmap.org/{osm}" target="_blank" rel="noopener">Corriger sur OpenStreetMap</a></p></section>
 {near}
-{don}
+<section class="p-sec r-report"><h2>Une information est fausse ?</h2><p><a class="btn" href="{report}">Signaler une erreur</a></p></section>
 <section class="p-sec"><h2>Voir aussi</h2><ul class="p-more">{more}</ul></section>
-<p class="src"><span>Fiche {src}</span><a href="{report}">Signaler une erreur</a><a href="https://www.openstreetmap.org/{osm}" target="_blank" rel="noopener">Corriger sur OpenStreetMap</a></p>
 </article>""".format(
+        level_badge_short=level_badge(it), lat=it["lat"], lon=it["lon"], euro=icon("euro"),
+        budget=e(price_txt if ptxt else "Budget non renseigné"),
+        only_tag=('<span class="tag tag-strong">%s</span>' % ALL_HALAL[halal_rules.all_halal(it)]) if halal_rules.all_halal(it) in ALL_HALAL else "",
+        upd=(", vérifiée par Tayyib le %s" % short_date(it["verifie"])) if it.get("verifie") and it.get("halal") in VERIFIED else "",
         name=e(it["name"]), kind=e(kind_of(it).capitalize()), where_a=e(where_a),
         cuis=e(" · " + ", ".join(kinds)) if kinds and kinds != ["Autre"] else "",
         pin=icon("pin"), addr=e(addr or "Adresse non renseignée (%s) : voir la position sur la carte" % where_name),
@@ -1702,7 +1705,7 @@ def alerts_form():
 def alerts_page(site):
     """Ancienne adresse des alertes : renvoie vers « Mes nouveautés » (les liens déjà partagés restent valables)."""
     target = site.href("nouveautes/") + "#pour-vous"
-    body = '<p class="notice">Les alertes font maintenant partie de <a href="%s">Mes nouveautés</a>.</p>' % e(target)
+    body = '<h1>Mes nouveautés</h1><p class="notice">Les alertes font maintenant partie de <a href="%s">Mes nouveautés</a>.</p>' % e(target)
     html_ = page(site, "alertes/", "Mes nouveautés | Tayyib", "Les alertes de Tayyib sont dans « Mes nouveautés ».", body, None, index=False)
     return html_.replace("<head>", '<head>\n<meta http-equiv="refresh" content="0; url=%s">' % e(target), 1)
 
@@ -1799,7 +1802,10 @@ def ramadan_page(site, ev, items, sel_items, sel_pages):
                     [("Tayyib", ""), ("Ramadan", "ramadan/")], index=False)
     parts = [head]
     if ev.get("dates"):
-        parts.append('<p class="notice">%s%s</p>' % (e(ev["dates"]), (' <a href="%s" target="_blank" rel="noopener nofollow">Source</a>' % e(ev["datesSrc"])) if ev.get("datesSrc") else ""))
+        official = ev.get("datesStatus") == "officielles"
+        parts.append('<p class="notice"><strong>%s.</strong> %s%s</p>' % (
+            "Dates officielles" if official else "Dates prévisionnelles, à confirmer", e(ev["dates"]),
+            (' <a href="%s" target="_blank" rel="noopener nofollow">Source</a>' % e(ev["datesSrc"])) if ev.get("datesSrc") else ""))
     # Offres datées publiées par les restaurateurs
     offers = []
     for it in items:
@@ -2012,6 +2018,57 @@ def usearch_form(site, value="", hero=False, fid="u"):
             '<button class="btn btn-primary" type="submit">%s<span>Rechercher</span></button>'
             '<ul class="sg" id="%s-sg" role="listbox" aria-label="Suggestions" hidden></ul></form>') % (
         " usearch-hero" if hero else "", e(site.href("recherche/")), fid, fid, e(value), icon("search"), fid)
+
+
+def norm_txt(x):
+    x = unicodedata.normalize("NFD", str(x or "").lower().replace("œ", "oe").replace("æ", "ae"))
+    return re.sub(r"[^a-z0-9]+", " ", "".join(c for c in x if unicodedata.category(c) != "Mn")).strip()
+
+
+def dish_hits(it, d):
+    """Même règle que la recherche du site : carte, spécialités citées, étiquette cuisine d'OpenStreetMap."""
+    forms = [norm_txt(f) for f in [d["label"]] + d.get("syn", []) + d.get("variants", [])]
+    hit = lambda name: any((" %s " % f) in (" %s " % norm_txt(name)) for f in forms)
+    out = [("carte", x["name"], x.get("price")) for x in it.get("dishes") or [] if hit(x.get("name"))]
+    out += [("specialite", p_, None) for p_ in it.get("plats") or [] if hit(p_)]
+    raw = [x.strip() for x in str(it.get("cuisineRaw") or "").lower().replace(",", ";").split(";")]
+    out += [("osm", "cuisine=" + o, None) for o in d.get("osm", []) if o in raw]
+    return out
+
+
+MIN_DISH = 3
+
+
+def dish_pages(site, items, cuisine_pages):
+    """Une page par plat identifié chez au moins 3 adresses, sauf s'il a déjà sa page de cuisine (pas de doublon)."""
+    plats = load_data_file("plats.json", {}).get("plats", {})
+    cuisine_slugs = {p_.split("/")[1] for p_ in cuisine_pages.values()}
+    cuisine_names = [norm_txt(CUISINES[c][1]) for c in cuisine_pages] + [norm_txt(CUISINES[c][2]) for c in cuisine_pages]
+    pages = {}
+    for key, d in plats.items():
+        lab = norm_txt(d["label"])
+        # Un plat qui a déjà sa page de cuisine (couscous, burger, pizza…) n'en reçoit pas une seconde
+        if key in cuisine_slugs or slugify(d["label"]) in cuisine_slugs or any(
+                n.startswith(lab) or lab.startswith(n.rstrip("s")) or (" " + lab) in (" " + n) for n in cuisine_names):
+            continue
+        hits = [(it, dish_hits(it, d)) for it in items]
+        hits = [(it, h) for it, h in hits if h]
+        if len(hits) < MIN_DISH:
+            continue
+        SRC = {"carte": "sur la carte", "specialite": "spécialité citée", "osm": "étiquette OpenStreetMap"}
+        extra = {it["id"]: "Plat identifié : " + ", ".join("%s (%s)" % (n, SRC[k]) for k, n, _p in h[:2]) for it, h in hits}
+        path = "plat/%s/" % key
+        body = ('<header class="p-head"><p class="kicker">Par plat</p><h1>%s halal à Paris et en petite couronne</h1>'
+                '<p class="p-lead">%s où ce plat est identifié dans une source : carte du restaurant, spécialité citée ou OpenStreetMap. '
+                'Tayyib ne déduit jamais un plat du type de cuisine.</p></header>%s'
+                '<p><a class="lnk" href="%s?q=%s">Affiner : lieu, budget, horaire</a></p>') % (
+            e(d["label"]), e(count_txt(len(hits)).capitalize()), cards(site, [it for it, _h in hits], extra=lambda it: extra[it["id"]]),
+            e(site.href("recherche/")), e(urllib.parse.quote(d["label"])))
+        pages[path] = (page(site, path, "%s halal à Paris et en petite couronne (%d adresses) | Tayyib" % (d["label"], len(hits)),
+                            "%s halal à Paris et en petite couronne : %s où le plat est identifié dans une source, avec adresse, horaires et information halal." % (
+                                d["label"], count_txt(len(hits))),
+                            body, [("Tayyib", ""), ("Découvrir", "decouvrir/"), (d["label"], path)], [list_ld(site, [it for it, _h in hits])]), len(hits))
+    return pages
 
 
 def recherche_page(site):
@@ -2233,6 +2290,19 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
     same = Counter((it["name"].lower(), it["_loc"][0] if it["_loc"] else it["dep"]) for it in items)
     for it in items:
         it["_dup"] = same[(it["name"].lower(), it["_loc"][0] if it["_loc"] else it["dep"])] > 1
+    # Titres uniques : l'adresse, sinon un numéro d'ordre, distingue les homonymes d'une même ville
+    groups = defaultdict(list)
+    for it in items:
+        if it["_dup"]:
+            groups[(it["name"].lower(), it["_loc"][0] if it["_loc"] else it["dep"])].append(it)
+    for its in groups.values():
+        n = 0
+        for it in sorted(its, key=lambda x: x["id"]):
+            if it.get("addr") and sum(1 for o in its if o.get("addr") == it["addr"]) == 1:
+                it["_suffix"] = it["addr"]
+            else:
+                n += 1
+                it["_suffix"] = "adresse %d" % n
 
     # Adresses des fiches : nom + lieu, stables d'une semaine à l'autre
     taken = set()
@@ -2506,6 +2576,9 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
     files["plus/"] = plus_page(site, kind_pages)
     files["decouvrir/"] = decouvrir_page(site, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, guides, events, kind_pages, photos)
     sitemap += [("decouvrir/", True), ("plus/", True)]
+    for path, (html_, _n) in dish_pages(site, items, cuisine_pages).items():
+        files[path] = html_
+        sitemap.append((path, True))
     sitemap += [("on-mange-quoi/", True), ("budget/", True), ("plats/", True)]
     if events.get("ramadan"):
         files["ramadan/"] = ramadan_page(site, events["ramadan"], items, sel_items, sel_pages)

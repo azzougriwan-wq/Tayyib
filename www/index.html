@@ -17,6 +17,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="vendor/leaflet.js" as="script">
 <link rel="stylesheet" href="styles.css">
 <script>
   try { var th = JSON.parse(localStorage.getItem('tayyib.theme') || '"auto"');
@@ -51,7 +52,7 @@
 <div class="app">
   <header class="bar">
     <div class="bar-row">
-      <a class="brand" href="./" aria-label="Tayyib">
+      <a class="brand" href="./">
         <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
         <span class="brand-text">
           <span class="wordmark">Tayyib</span>
@@ -70,7 +71,7 @@
         <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-i18n-ph="search.ph" placeholder="Nom, cuisine, ville…">
         <button type="button" id="qClear" class="q-clear" hidden data-i18n-aria="aria.clear" aria-label="Effacer"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
       </label>
-      <button type="button" class="btn-filter" id="filtersBtn" data-i18n-aria="btn.filters" aria-label="Filtres">
+      <button type="button" class="btn-filter" id="filtersBtn">
         <svg aria-hidden="true"><use href="#i-sliders"/></svg>
         <span data-i18n="btn.filters">Filtres</span>
         <span class="n-badge" id="fCount" hidden></span>

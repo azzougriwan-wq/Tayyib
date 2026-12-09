@@ -51,7 +51,7 @@ jobs:
       - name: Préparer le site
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-        run: bash scripts/build_web.sh dist
+        run: MINIFY=1 bash scripts/build_web.sh dist
 
       # Une page par restaurant, par ville et par cuisine, plus sitemap.xml, pour Google
       - name: Pages pour Google

@@ -369,7 +369,7 @@
       if (!last.text && !crit.filter(function (c) { return !c.hidden; }).length) {
         box.innerHTML = html + '<p class="empty">Tapez ce que vous cherchez : un plat, une cuisine, un lieu, un budget, un moment…</p>'; return;
       }
-      html += '<p class="h-sub" role="status">' + (res.length ? res.length + (res.length > 1 ? ' adresses' : ' adresse') : 'Aucune adresse') + ' pour votre recherche.</p>';
+      html += '<h2 class="h-sub" role="status">' + (res.length ? res.length + (res.length > 1 ? ' adresses' : ' adresse') : 'Aucune adresse') + ' pour votre recherche</h2>';
       if (q.when) {
         var unknown = res.length ? 0 : D.items.filter(function (it) { return !it._week; }).length;
         html += '<p class="hint">Horaires issus d’OpenStreetMap : ils peuvent être incomplets ou dépassés. ' + (unknown ? unknown + ' adresses n’ont pas d’horaires et ne peuvent pas apparaître ici.' : '') + '</p>';

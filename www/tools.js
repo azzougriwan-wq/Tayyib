@@ -419,7 +419,7 @@
       var whyHtml = '<div class="why"><p class="why-t">Pourquoi cette adresse ?</p><ul>' +
         (why.length ? why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') : '<li>Vous n’avez fixé aucun critère : choisie au hasard parmi toutes les adresses.</li>') +
         '<li>Tirée au hasard parmi ' + pool.length + (pool.length > 1 ? ' adresses qui correspondent' : ' adresse qui correspond') + '. Aucun restaurant ne paie pour être proposé.</li></ul></div>';
-      box.innerHTML = (lastMode === 'surprise' ? '<p class="h-sub">Surprise : vos contraintes sont gardées, seule l’envie est laissée au hasard.</p>' : '') +
+      box.innerHTML = '<h2 class="h-sub">' + (lastMode === 'surprise' ? 'Surprise : vos contraintes sont gardées, seule l’envie est laissée au hasard' : 'Notre proposition') + '</h2>' +
         (loop ? '<p class="hint">Vous avez vu toutes les adresses qui correspondent : on recommence.</p>' : '') +
         '<ul class="cards one">' + resultCard(pick, D.meta, { extra: total + whyHtml, more: pool.length > 1 ? '<button type="button" class="btn" data-again>Autre idée</button>' : '' }) + '</ul>' +
         (pool.length > 1 ? '<p><button type="button" class="btn" data-all>Voir les ' + pool.length + ' adresses correspondantes</button></p>' : '') + '<div id="eatAll"></div>';
@@ -1082,7 +1082,26 @@
   };
   if (HAS_DOM) window.Tayyib = API;
 
+  /* Fiche : bouton Partager, et distance seulement si la position est déjà autorisée (aucune demande) */
+  function initFiche() {
+    $all('[data-share]').forEach(function (b) {
+      b.hidden = false;
+      b.addEventListener('click', function () { share(location.href, b.getAttribute('data-share') + ' — Tayyib'); track('partage'); });
+    });
+    var d = $('[data-dist]');
+    if (d && navigator.permissions && navigator.geolocation) {
+      navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+        if (st.state !== 'granted') return;
+        locate().then(function (h) {
+          var c = d.getAttribute('data-dist').split(',').map(Number);
+          d.textContent = ' · à ' + distTxt(km(h, { lat: c[0], lon: c[1] })) + ' de vous'; d.hidden = false;
+        }, function () {});
+      }, function () {});
+    }
+  }
+
   if (HAS_DOM) {
+    if (TOOL === 'fiche') initFiche();
     hideExpired();
     syncButtons();
     alertsBadge();

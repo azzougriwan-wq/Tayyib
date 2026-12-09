@@ -417,18 +417,21 @@
   }
 
   /* ---------- Carte ---------- */
-  function hasLeaflet() { return typeof window.L !== 'undefined' && window.L.map; }
+  var leafletReady = false;
+  function hasLeaflet() { return leafletReady && typeof window.L !== 'undefined' && window.L.map; }
   /* Leaflet n'est chargé qu'une fois la liste affichée : la liste reste utilisable sans la carte */
   var leafletPromise = null;
   function loadLeaflet() {
     if (hasLeaflet()) return Promise.resolve();
+    if (typeof window.L !== 'undefined' && window.L.markerClusterGroup) { leafletReady = true; return Promise.resolve(); }
     if (leafletPromise) return leafletPromise;
     function css(href) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
     function js(src) {
       return new Promise(function (ok, ko) { var t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = ko; document.body.appendChild(t); });
     }
     css(ROOT + 'vendor/leaflet.css'); css(ROOT + 'vendor/MarkerCluster.css');
-    leafletPromise = js(ROOT + 'vendor/leaflet.js').then(function () { return js(ROOT + 'vendor/leaflet.markercluster.js').catch(function () { /* sans regroupement */ }); });
+    leafletPromise = js(ROOT + 'vendor/leaflet.js').then(function () { return js(ROOT + 'vendor/leaflet.markercluster.js').catch(function () { /* sans regroupement */ }); })
+      .then(function () { leafletReady = true; });
     return leafletPromise;
   }
   function mapFailed(msg) {
@@ -937,6 +940,9 @@
     bind();
     setView(window.matchMedia('(min-width: 960px)').matches ? 'list' : state.view, true);
     renderList();
+    // La carte se charge en parallèle des données si elle est visible ; sinon, au premier passage en vue carte
+    var wantsList = /[?&]vue=liste/.test(location.search) && !window.matchMedia('(min-width: 960px)').matches;
+    if (!wantsList) loadLeaflet().then(initMap, function () { /* repli géré par initMap */ });
     loadData().then(function () {
       initMap();
       openFromHash();

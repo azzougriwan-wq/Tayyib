@@ -1,0 +1,112 @@
+[
+ {
+  "page": "accueil",
+  "perf": 99,
+  "a11y": 100,
+  "bp": 96,
+  "seo": 100,
+  "lcp": 2.1,
+  "cls": 0.002,
+  "tbt": 0,
+  "kb": 398
+ },
+ {
+  "page": "fiche",
+  "perf": 98,
+  "a11y": 100,
+  "bp": 100,
+  "seo": 100,
+  "lcp": 2.1,
+  "cls": 0.022,
+  "tbt": 14,
+  "kb": 186
+ },
+ {
+  "page": "ville",
+  "perf": 99,
+  "a11y": 100,
+  "bp": 100,
+  "seo": 100,
+  "lcp": 2,
+  "cls": 0.031,
+  "tbt": 0,
+  "kb": 165
+ },
+ {
+  "page": "omq",
+  "perf": 94,
+  "a11y": 100,
+  "bp": 100,
+  "seo": 100,
+  "lcp": 2.9,
+  "cls": 0,
+  "tbt": 117,
+  "kb": 330
+ },
+ {
+  "page": "plats",
+  "perf": 95,
+  "a11y": 100,
+  "bp": 100,
+  "seo": 100,
+  "lcp": 2.8,
+  "cls": 0,
+  "tbt": 31,
+  "kb": 325
+ },
+ {
+  "page": "comparer",
+  "perf": 91,
+  "a11y": 100,
+  "bp": 100,
+  "seo": 63,
+  "lcp": 2.9,
+  "cls": 0.089,
+  "tbt": 150,
+  "kb": 324
+ },
+ {
+  "page": "transparence",
+  "perf": 99,
+  "a11y": 100,
+  "bp": 100,
+  "seo": 100,
+  "lcp": 2,
+  "cls": 0.024,
+  "tbt": 0,
+  "kb": 159
+ },
+ {
+  "page": "recherche",
+  "perf": 92,
+  "a11y": 98,
+  "bp": 100,
+  "seo": 63,
+  "lcp": 3,
+  "cls": 0,
+  "tbt": 150,
+  "kb": 346
+ },
+ {
+  "page": "decouvrir",
+  "perf": 93,
+  "a11y": 100,
+  "bp": 100,
+  "seo": 100,
+  "lcp": 3.1,
+  "cls": 0,
+  "tbt": 94,
+  "kb": 359
+ },
+ {
+  "page": "carte (tuiles locales)",
+  "perf": 81,
+  "a11y": 96,
+  "bp": 96,
+  "seo": 100,
+  "lcp": 4,
+  "cls": 0.005,
+  "tbt": 295,
+  "kb": 465
+ }
+]

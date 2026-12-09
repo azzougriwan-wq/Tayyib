@@ -436,3 +436,22 @@ label.btn { cursor: pointer; }
 a.chip { text-decoration: none; color: var(--ink); }
 .chip, button.chip, label.chip { min-height: 40px; }
 .tool-card { min-height: var(--tap); }
+
+/* ---------- V2 : fiche ---------- */
+.r-status { margin-top: 2px; }
+.r-budget { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ink); font-weight: 600; }
+.r-budget svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.7; flex: none; }
+.r-hours .week { max-width: 420px; }
+/* 320 px et zoom 400 % : rien ne déborde */
+.hero { grid-template-columns: minmax(0, 1fr); }
+.hero-text, .tf-grid > *, .r-ctl > * { min-width: 0; }
+.tool-form select, .r-ctl select, .cmp-ctl select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+.page .chips .chip, .page a.chip { white-space: normal; max-width: 100%; }
+.tool-form label:not(.chip):not(.sw), .propose label:not(.chip), .r-ctl label { grid-template-columns: minmax(0, 1fr); }
+.hero-text { grid-template-columns: minmax(0, 1fr); }
+.usearch input, #rsearch input { width: 0; }
+.tool-form, .propose { grid-template-columns: minmax(0, 1fr); }
+.tf-checks, .tf-checks legend { min-width: 0; max-width: 100%; } .tf-checks .chip span { white-space: normal; }
+.tf-checks .chip { white-space: normal; height: auto; flex: 0 1 auto; max-width: 100%; } fieldset { min-inline-size: 0; }
+.crit { min-height: 40px; }
+#rResults { min-height: 70vh; }

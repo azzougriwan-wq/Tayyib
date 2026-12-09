@@ -129,6 +129,8 @@ def main(root=ROOT, today=None):
     with open(os.path.join(root, "data", "guides.json"), encoding="utf-8") as f:
         g = json.load(f)
     for k, ev in (g.get("events") or {}).items():
+        if ev.get("datesStatus") and ev["datesStatus"] not in ("previsionnelles", "officielles"):
+            errors.append("événement %s : datesStatus doit valoir previsionnelles ou officielles" % k)
         if ev.get("active", "auto") not in ("auto", "on", "off", True, False):
             errors.append("événement %s : active doit valoir auto, on ou off" % k)
         for d in ("from", "to", "start", "end"):
