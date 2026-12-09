@@ -1,51 +1,71 @@
 /* Tayyib — mise en page : barre compacte en haut, carte plein écran ou liste sur mobile,
    liste à gauche + carte à droite sur grand écran. Feuilles du bas pour fiches, filtres et menu. */
+/* ---------- Système graphique commun (carte, appli et pages du site) ----------
+   Couleurs vérifiées pour le contraste WCAG 2.2 AA : textes ≥ 4,5:1 sur --bg, --surface et --surface-2. */
 :root {
-  --bg: #F3F6F5;
+  --bg: #FAF7F2;          /* ivoire */
   --surface: #FFFFFF;
-  --surface-2: #E9EFED;
-  --ink: #13201C;
-  --muted: #56665F;
-  --line: #D5DEDA;
-  --accent: #0B6B5A;
+  --surface-2: #F2EDE4;
+  --ink: #1D1C1A;
+  --muted: #5F5B54;       /* 6,3:1 sur --bg */
+  --line: #E6DFD3;
+  --line-strong: #8C857A; /* bordures de champs : 3:1 */
+  --accent: #0F5A46;      /* vert Tayyib, 7,6:1 */
   --accent-ink: #FFFFFF;
-  --accent-soft: #DAEEE8;
-  --saffron: #D9930D;
+  --accent-soft: #E7F0EB;
+  --gold: #7A5A22;        /* or lisible pour le texte : 5,9:1 */
+  --gold-soft: #F5EDDF;
+  --saffron: #D9930D;     /* décor uniquement, jamais pour du texte sur clair */
   --saffron-soft: #FBEFD3;
   --saffron-ink: #774B00;
   --open: #1B7A43;
   --closed: #AE3A31;
-  --unknown: #7B8883;
+  --unknown: #5E6B66;     /* 5,2:1 */
+  --danger: #9B2C24;
+  --danger-soft: #FBE3E1;
   --me: #2A66E8;
+  --focus: #0F5A46;
   --scrim: rgba(8, 22, 18, .42);
-  --shadow: 0 1px 2px rgba(10, 32, 26, .08), 0 10px 28px rgba(10, 32, 26, .12);
+  --shadow: 0 1px 2px rgba(29, 28, 26, .08), 0 10px 28px rgba(29, 28, 26, .12);
+  --shadow-soft: 0 1px 2px rgba(29, 28, 26, .04), 0 12px 32px rgba(29, 28, 26, .06);
   --tile-filter: none;
   --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
   --r-sheet: 22px;
   --r-ctl: 12px;
+  --r-card: 18px;
+  --tap: 44px;            /* zone tactile minimale */
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0C1412; --surface: #131E1B; --surface-2: #1B2925; --ink: #E3ECE9; --muted: #95A59F; --line: #26352F;
-    --accent: #3DB39A; --accent-ink: #04201A; --accent-soft: #123A31;
+    --bg: #12110F; --surface: #1A1917; --surface-2: #23211E; --ink: #EDE8DF; --muted: #B0A99D; --line: #2F2C27; --line-strong: #6F695F;
+    --accent: #5BB89A; --accent-ink: #0B1F18; --accent-soft: #17302A; --gold: #D2AE6D; --gold-soft: #2B2418;
     --saffron: #F0B23E; --saffron-soft: #3A2B0D; --saffron-ink: #F6CB73;
-    --open: #4EC583; --closed: #F27E73; --unknown: #8D9B96; --me: #6A9BFF;
+    --open: #4EC583; --closed: #F27E73; --unknown: #A3ABA7; --danger: #F27E73; --danger-soft: #3A1D1A; --me: #6A9BFF; --focus: #5BB89A;
     --scrim: rgba(0, 0, 0, .55);
     --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px rgba(0, 0, 0, .45);
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .35);
     --tile-filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0C1412; --surface: #131E1B; --surface-2: #1B2925; --ink: #E3ECE9; --muted: #95A59F; --line: #26352F;
-  --accent: #3DB39A; --accent-ink: #04201A; --accent-soft: #123A31;
+  --bg: #12110F; --surface: #1A1917; --surface-2: #23211E; --ink: #EDE8DF; --muted: #B0A99D; --line: #2F2C27; --line-strong: #6F695F;
+  --accent: #5BB89A; --accent-ink: #0B1F18; --accent-soft: #17302A; --gold: #D2AE6D; --gold-soft: #2B2418;
   --saffron: #F0B23E; --saffron-soft: #3A2B0D; --saffron-ink: #F6CB73;
-  --open: #4EC583; --closed: #F27E73; --unknown: #8D9B96; --me: #6A9BFF;
+  --open: #4EC583; --closed: #F27E73; --unknown: #A3ABA7; --danger: #F27E73; --danger-soft: #3A1D1A; --me: #6A9BFF; --focus: #5BB89A;
   --scrim: rgba(0, 0, 0, .55);
   --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px rgba(0, 0, 0, .45);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .35);
   --tile-filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6);
   color-scheme: dark;
+}
+/* Accessibilité commune */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -189,12 +209,19 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 .tags li { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
 
 .lvl { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
-.lvl-certification { background: var(--saffron-soft); color: var(--saffron-ink); }
+.lvl-certification { background: var(--gold-soft); color: var(--gold); }
 .lvl-fournisseurs { background: var(--accent); color: var(--accent-ink); }
-.lvl-partiel { background: #FCE8D5; color: #8A4B12; }
+.lvl-partiel { background: #FCE8D5; color: #7A3E0C; }
 .lvl-declare { background: var(--accent-soft); color: var(--accent); }
 .lvl-non_verifie { border: 1px dashed var(--unknown); color: var(--muted); }
-.lvl-contradictoire { background: #FBE3E1; color: #9B2C24; }
+.lvl-contradictoire { background: var(--danger-soft); color: var(--danger); }
+/* Statut lisible sans la couleur : un symbole précède le libellé */
+.lvl::before { font-weight: 800; }
+.lvl-certification::before, .lvl-fournisseurs::before { content: "✓" / ""; }
+.lvl-declare::before { content: "≈" / ""; }
+.lvl-partiel::before { content: "½" / ""; }
+.lvl-non_verifie::before { content: "?" / ""; }
+.lvl-contradictoire::before { content: "!" / ""; }
 
 .fav {
   width: 52px; border: 0; background: transparent; color: var(--muted); display: grid; place-items: start center; padding-top: 14px;
@@ -249,7 +276,7 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 }
 .leaflet-bottom.leaflet-right { margin-bottom: env(safe-area-inset-bottom, 0px); }
 .pin {
-  width: 22px !important; height: 22px !important; margin: -11px 0 0 -11px !important; border-radius: 50%;
+  width: 26px !important; height: 26px !important; margin: -13px 0 0 -13px !important; border-radius: 50%;
   background: var(--accent); border: 2.5px solid var(--surface); box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
 }
 .pin-verified { background: var(--saffron); }
@@ -390,3 +417,33 @@ dialog.sheet:focus { outline: none; }
 
 /* Lien vers les pages villes et cuisines, sous la liste (site web seulement) */
 .seo-link { display: block; text-align: center; padding: 6px 16px 26px; font-size: 14px; }
+
+/* ---------- V2 : carte ---------- */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.active-f { list-style: none; margin: 0; padding: 0 12px 8px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.active-f li { display: inline-flex; align-items: center; flex: none; gap: 2px; padding: 2px 2px 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; }
+.active-f button { min-width: 32px; min-height: 32px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 17px; cursor: pointer; }
+.active-f .af-reset { background: transparent; padding-left: 0; }
+.active-f .af-reset button { border-radius: 999px; padding: 0 10px; font-size: 13px; text-decoration: underline; }
+.zone-btn { position: absolute; z-index: 500; top: 12px; left: 50%; transform: translateX(-50%); min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: var(--shadow); cursor: pointer; }
+.map-fail { position: absolute; z-index: 500; left: 12px; right: 12px; bottom: 12px; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-size: 14px; }
+
+/* Navigation : 5 entrées. Ordinateur : en haut à droite. Mobile et tablette portrait : barre du bas. */
+.p-nav { display: flex; gap: 4px; margin-left: auto; }
+.p-nav a { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 14px; border-radius: 12px; color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 550; position: relative; }
+.p-nav a svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.p-nav a:hover { background: var(--surface-2); }
+.p-nav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+.p-nav a[data-count]::after { content: attr(data-count); position: absolute; top: 4px; left: 26px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+@media (max-width: 899px) {
+  .p-nav { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; margin: 0; gap: 0; justify-content: space-around;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 18px rgba(0, 0, 0, .06); }
+  .p-nav a { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 4px 2px; font-size: 12px; border-radius: 10px; }
+  .p-nav a[data-count]::after { left: calc(50% + 4px); top: 2px; }
+  body.page { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  /* Un en-tête flouté deviendrait le repère de la barre fixe : fond plein sur mobile */
+  .p-bar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
+  .has-bnav .app { height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px)); }
+}
+@media (min-width: 900px) { .bar .p-nav { margin: 0 8px 0 auto; } .bar .p-nav a { min-height: 40px; padding: 0 10px; font-size: 14px; } }
+@media (min-width: 900px) and (max-width: 1180px) { .bar .p-nav a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }

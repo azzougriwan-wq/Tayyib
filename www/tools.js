@@ -447,8 +447,13 @@
     var SHOW = 24;
     loadAll().then(function (d) {
       D = d; fillLocSelect(form.where, d.items); fillCuisines(form.cuisine, d);
-      var p = store.get('prefs', null);
-      if (p && p.budget && !form.querySelector('[name=tranche]:checked[data-user]')) { var r = form.querySelector('[name=tranche][value="' + p.budget + '"]'); if (r) r.checked = true; }
+      var p = store.get('prefs', null), t = new URLSearchParams(location.search).get('t');
+      var want = t || (p && p.budget);
+      if (want) {
+        var r = form.querySelector('[name=tranche][value="' + want.replace(/[^\d-]/g, '') + '"]');
+        if (r) r.checked = true;
+        else if (/^\d+-\d*$/.test(want)) { var x = want.split('-'); form.querySelector('[name=tranche][value=perso]').checked = true; form.min.value = x[0]; form.max.value = x[1]; }
+      }
       run();
     }).catch(function () { fail(box, LOAD_ERR); });
     form.addEventListener('change', function (ev) {
@@ -664,14 +669,18 @@
     }
   }
 
-  /* ================= F08 — Comparateur ================= */
-  var CD = null;
+  /* ================= F08 — Comparateur =================
+     Compare des données normalisées (valeurs), jamais du HTML ; aucune note inventée.
+     Lien partagé : comparer/?ids=a,b,c (affiché sans toucher à la comparaison enregistrée). */
+  var CD = null, CMP_SHARED = null;
   function initCompare() {
     var box = $('#cmpResult');
+    var p = new URLSearchParams(location.search).get('ids');
+    if (p) CMP_SHARED = p.split(',').filter(function (x) { return /^[\w-]{1,40}$/.test(x); }).slice(0, MAX_CMP);
     loadAll().then(function (d) {
       CD = d;
-      var dl = $('#cmpNames');
-      dl.innerHTML = d.items.filter(isRestaurant).map(function (it) { return '<option value="' + esc(it.name + ' — ' + (it.loc || '')) + '">'; }).join('');
+      $('#cmpNames').innerHTML = d.items.filter(isRestaurant).map(function (it) { return '<option value="' + esc(it.name + ' — ' + (it.loc || '')) + '">'; }).join('');
+      fillFavSelect();
       renderCompare();
     }).catch(function () { fail(box, LOAD_ERR); });
     $('#cmpAdd').addEventListener('submit', function (ev) {
@@ -680,56 +689,245 @@
       var v = this.q.value.trim(), it = CD.items.filter(function (x) { return isRestaurant(x) && (x.name + ' — ' + (x.loc || '')) === v; })[0];
       if (!it) { var n = norm(v); it = CD.items.filter(function (x) { return isRestaurant(x) && norm(x.name) === n; })[0]; }
       if (!it) { toast('Restaurant introuvable : choisissez-le dans la liste'); return; }
+      CMP_SHARED = null;
       if (cmpList().indexOf(it.id) === -1) toggleCmp(it.id);
       this.q.value = '';
     });
-    $('#cmpGeo').addEventListener('click', function () {
-      locate().then(renderCompare, function () { toast('Position indisponible'); });
+    $('#cmpFavAdd').addEventListener('click', function () {
+      var id = $('#cmpFav').value; if (!id) return;
+      CMP_SHARED = null;
+      if (cmpList().indexOf(id) === -1) toggleCmp(id);
+      fillFavSelect();
     });
+    $('#cmpGeo').addEventListener('click', function () { locate().then(renderCompare, function () { toast('Position indisponible'); }); });
+    $('#cmpDiff').addEventListener('change', renderCompare);
+    $('#cmpEmpty').addEventListener('change', renderCompare);
+    $('#cmpShare').addEventListener('click', function () {
+      var ids = CMP_SHARED || cmpList();
+      if (!ids.length) { toast('Ajoutez d’abord des restaurants'); return; }
+      share(location.origin + location.pathname + '?ids=' + ids.join(','), 'Comparaison Tayyib');
+    });
+  }
+  function fillFavSelect() {
+    var sel = $('#cmpFav'); if (!sel || !CD) return;
+    var f = favs().filter(function (id) { return CD.byId[id] && isRestaurant(CD.byId[id]) && cmpList().indexOf(id) === -1; });
+    sel.innerHTML = '<option value="">' + (f.length ? 'Choisir dans mes favoris…' : 'Aucun favori à ajouter') + '</option>' +
+      f.map(function (id) { return '<option value="' + esc(id) + '">' + esc(CD.byId[id].name) + '</option>'; }).join('');
+    sel.disabled = !f.length; $('#cmpFavAdd').disabled = !f.length;
+  }
+  /* Une ligne = { label, get(it) → { v: valeur comparable (null si inconnue), t: texte } } */
+  function compareRows(M) {
+    function yn(v) { return v === true || v === 'yes' ? 'Oui' : v === false || v === 'no' ? 'Non' : v === 'limited' || v === 'partiel' ? 'Partiel' : null; }
+    return [
+      ['Prix', function (it) { var p = it._price; return p ? { v: p.kind + ':' + p.lo + '-' + p.hi, t: p.txt + (p.ver && p.date ? ' (relevé le ' + frDate(p.date) + ')' : '') } : null; }],
+      ['Distance', function (it) { return here ? { v: Math.round(km(here, it) * 10) / 10, t: distTxt(km(here, it)) } : null; }],
+      ['Cuisine', function (it) { var l = labels(it, M).join(', '); return l ? { v: l, t: l } : null; }],
+      ['Statut halal', function (it) { return { v: it.halal, t: M.levelsLong[it.halal] || M.levels[it.halal], badge: true }; }],
+      ['Tout halal', function (it) { var a = allHalal(it); return a ? { v: a, t: a === 'communautaire' ? 'Selon OpenStreetMap (non vérifié)' : 'Oui (' + NATURE[a] + ')' } : null; }],
+      ['Alcool servi', function (it) { var a = alcoholInfo(it); return a.value == null ? null : { v: a.value + ':' + a.nature, t: yn(a.value) + ' (' + NATURE[a.nature] + ')' }; }],
+      ['Horaires', function (it) { return it._week ? { v: openTxt(it), t: openTxt(it) } : null; }],
+      ['Offres en cours', function (it) { var o = activeOffers(it); return o.length ? { v: o.map(function (x) { return x.title; }).join('|'), t: o.map(function (x) { return x.title + (isNum(x.price) ? ' (' + eur(x.price) + ')' : ''); }).join(', ') } : null; }],
+      ['Services', function (it) { var x = []; if (it.takeaway) x.push('À emporter'); if (it.delivery) x.push('Livraison'); if (it.terrace) x.push('Terrasse'); return x.length ? { v: x.join(','), t: x.join(', ') } : null; }],
+      ['Réservation', function (it) { var r = yn(it.reservation); return r ? { v: r, t: r } : null; }],
+      ['Équipements familles', function (it) { var x = FAMILY_KEYS.filter(function (k) { return famInfo(it, k).ok; }).map(function (k) { return API.FAMILY_LABEL[k].toLowerCase(); }); return x.length ? { v: x.join(','), t: x.join(', ') } : null; }],
+      ['Accessibilité', function (it) { var w = yn(it.wheelchair); return w ? { v: w, t: 'Fauteuil roulant : ' + w } : null; }]
+    ];
   }
   function renderCompare() {
     var box = $('#cmpResult');
     if (!CD || !box) return;
-    var M = CD.meta, ids = cmpList().filter(function (id) { return CD.byId[id]; }), its = ids.map(function (id) { return CD.byId[id]; });
+    var M = CD.meta, shared = !!CMP_SHARED;
+    var ids = (CMP_SHARED || cmpList()).filter(function (id) { return CD.byId[id]; }), its = ids.map(function (id) { return CD.byId[id]; });
+    var head = shared ? '<p class="notice">Comparaison partagée. <button type="button" class="lnk" id="cmpKeep">L’enregistrer comme ma comparaison</button></p>' : '';
     if (!its.length) {
-      box.innerHTML = '<div class="empty"><p><strong>Aucun restaurant à comparer.</strong></p><p>Ajoutez jusqu’à quatre restaurants avec le champ ci-dessus, ou avec le bouton « Comparer » d’une fiche, de « On mange quoi ? » ou de la recherche par budget.</p></div>';
+      box.innerHTML = head + '<div class="empty"><p><strong>Aucun restaurant à comparer.</strong></p><p>Ajoutez jusqu’à quatre restaurants avec le champ ci-dessus, depuis vos favoris, ou avec le bouton « Comparer » d’une fiche ou d’un résultat.</p></div>';
       return;
     }
-    function yn(v) { return v === true || v === 'yes' ? 'Oui' : v === false || v === 'no' ? 'Non' : v === 'limited' || v === 'partiel' ? 'Partiel' : null; }
-    var NA = '<span class="na">Non renseigné</span>';
-    var rows = [
-      ['Prix moyen', function (it) { var p = it._price; return p ? esc(p.txt) + (p.ver ? '<br><small>prix vérifié' + (p.date ? ' le ' + esc(frDate(p.date)) : '') + '</small>' : '') : null; }],
-      ['Distance', function (it) { return here ? distTxt(km(here, it)) : '<button type="button" class="lnk" data-geo>Calculer</button>'; }],
-      ['Type de cuisine', function (it) { return esc(labels(it, M).join(', ')) || null; }],
-      ['Note générale', function () { return '<span class="na">Pas de note Tayyib</span>'; }],
-      ['Nombre d’avis', function (it) { return '<a href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(it.name + ' ' + (it.city || it.loc || '')) + '" target="_blank" rel="noopener nofollow">Voir les avis Google</a>'; }],
-      ['Rapport qualité-prix', function () { return '<span class="na">Non évalué</span>'; }],
-      ['Statut halal', function (it) { var ah = allHalal(it); return lvlBadge(it, M) + (ah === 'verifie' || ah === 'declare' ? '<br><small>Tout halal (' + NATURE[ah] + ')</small>' : ''); }],
-      ['Alcool servi', function (it) { var a = alcoholInfo(it); return a.value == null ? null : yn(a.value) + ' <small>(' + NATURE[a.nature] + ')</small>'; }],
-      ['Équipements', function (it) { var x = []; if (it.terrace) x.push('Terrasse'); if (val((it.family || {}).parking) === true) x.push('Parking'); if (val((it.family || {}).grandesTables) === true) x.push('Grandes tables'); return x.join(', ') || null; }],
-      ['Accessibilité', function (it) { var w = yn(it.wheelchair); return w ? 'Fauteuil roulant : ' + w : null; }],
-      ['Horaires', function (it) { return esc(openTxt(it)); }],
-      ['Promotions', function (it) { var o = activeOffers(it); return o.length ? esc(o.map(function (x) { return x.title; }).join(', ')) : 'Aucune en cours'; }],
-      ['Services', function (it) { var x = []; if (it.takeaway) x.push('À emporter'); if (it.delivery) x.push('Livraison'); return x.join(', ') || null; }],
-      ['Familles', function (it) {
-        var f = it.family || {}, x = [];
-        [['chaiseHaute', 'chaises hautes'], ['menuEnfant', 'menu enfant'], ['jeux', 'jeux'], ['tableLanger', 'table à langer'], ['poussette', 'poussette']].forEach(function (k) { if (val(f[k[0]]) === true) x.push(k[1]); });
-        return x.length ? esc(x.join(', ')) : null;
-      }],
-      ['Réservation', function (it) { return yn(it.reservation); }]
-    ];
-    var head = '<tr><th scope="col"><span class="sr">Critère</span></th>' + its.map(function (it) {
-      return '<th scope="col"><a href="' + esc(BASE + (it.page || '')) + '">' + esc(it.name) + '</a><small>' + esc(it.loc || '') + '</small><button type="button" class="x" data-cmp="' + esc(it.id) + '" aria-label="Retirer ' + esc(it.name) + '">×</button></th>';
-    }).join('') + '</tr>';
-    var body = rows.map(function (r) {
-      var cells = its.map(function (it) { var v = r[1](it); return v == null || v === '' ? NA : v; });
-      var differ = its.length > 1 && cells.some(function (c) { return c !== cells[0]; });
-      return '<tr class="' + (differ ? 'diff' : '') + '"><th scope="row">' + esc(r[0]) + '</th>' + cells.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+    var onlyDiff = $('#cmpDiff').checked, hideEmpty = $('#cmpEmpty').checked, hidden = 0;
+    var rows = compareRows(M).map(function (r) {
+      var vals = its.map(function (it) { return r[1](it); });
+      var keys = vals.map(function (x) { return x ? String(x.v) : '∅'; });
+      var differ = its.length > 1 && keys.some(function (k) { return k !== keys[0]; });
+      var empty = vals.every(function (x) { return !x; });
+      if ((onlyDiff && its.length > 1 && !differ) || (hideEmpty && empty)) { hidden++; return ''; }
+      return '<tr class="' + (differ ? 'diff' : '') + '"><th scope="row">' + esc(r[0]) + (differ ? '<span class="sr"> (différent)</span>' : '') + '</th>' + vals.map(function (x, i) {
+        if (!x) return '<td class="na">Non renseigné</td>';
+        return '<td>' + (x.badge ? '<span class="lvl lvl-' + esc(its[i].halal) + '">' + esc(x.t) + '</span>' : esc(x.t)) + '</td>';
+      }).join('') + '</tr>';
     }).join('');
-    box.innerHTML = '<div class="cmp-wrap"><table class="cmp"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
-      '<p class="hint">Les lignes surlignées sont celles où les restaurants diffèrent. Tayyib ne publie pas de notes tant qu’il n’a pas d’avis vérifiés ; aucun établissement ne paie pour être mis en avant.</p>';
-    $all('[data-geo]', box).forEach(function (b) { b.addEventListener('click', function () { locate().then(renderCompare, function () { toast('Position indisponible'); }); }); });
-    syncButtons();
+    var th = '<tr><th scope="col"><span class="sr">Critère</span></th>' + its.map(function (it) {
+      return '<th scope="col"><a href="' + esc(BASE + (it.page || '')) + '">' + esc(it.name) + '</a><small>' + esc(it.loc || '') + '</small>' +
+        (shared ? '' : '<button type="button" class="x" data-cmp="' + esc(it.id) + '" aria-label="Retirer ' + esc(it.name) + ' de la comparaison">×</button>') + '</th>';
+    }).join('') + '</tr>';
+    box.innerHTML = head + '<div class="cmp-wrap" tabindex="0" role="region" aria-label="Tableau de comparaison, défilable horizontalement"><table class="cmp cmp-' + its.length + '"><caption class="sr">Comparaison de ' + its.length + ' restaurants</caption><thead>' + th + '</thead><tbody>' +
+      (rows || '<tr><td colspan="' + (its.length + 1) + '">Aucune différence sur les critères affichés.</td></tr>') + '</tbody></table></div>' +
+      '<p class="hint">' + (hidden ? hidden + ' critère' + (hidden > 1 ? 's' : '') + ' masqué' + (hidden > 1 ? 's' : '') + '. ' : '') +
+      'Les lignes surlignées diffèrent d’un restaurant à l’autre. Aucune note n’est calculée : Tayyib ne publie pas d’avis, et aucun établissement ne paie pour être mis en avant.</p>';
+    var keep = $('#cmpKeep');
+    if (keep) keep.addEventListener('click', function () { store.set('compare', CMP_SHARED); CMP_SHARED = null; history.replaceState(null, '', location.pathname); renderCompare(); syncButtons(); toast('Comparaison enregistrée'); });
+    var cn = $('#favCmpN'); if (cn) cn.textContent = '(' + cmpList().length + ')';
+    syncButtons(); fillFavSelect();
+  }
+
+  /* ================= Favoris, collections, import et export ================= */
+  var SUGGESTED = ['À tester', 'En famille', 'En couple', 'Près du travail', 'Mes restaurants préférés'];
+  function collections() { return store.get('collections', []); }
+  function saveCollections(c) { store.set('collections', c); }
+  function cleanName(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 40); }
+  /* Fichier d'export : { app: "tayyib", version: 1, favs: [id…], collections: [{ name, ids }] } */
+  function validateImport(obj, byId) {
+    if (!obj || typeof obj !== 'object' || obj.app !== 'tayyib' || obj.version !== 1) return { error: 'Ce fichier n’est pas un export de favoris Tayyib.' };
+    var idOk = function (x) { return typeof x === 'string' && /^[\w-]{1,40}$/.test(x) && (!byId || byId[x]); };
+    if (!Array.isArray(obj.favs) || obj.favs.length > 2000) return { error: 'Liste de favoris illisible.' };
+    if (obj.collections != null && (!Array.isArray(obj.collections) || obj.collections.length > 100)) return { error: 'Collections illisibles.' };
+    var favs = obj.favs.filter(idOk), cols = [];
+    (obj.collections || []).forEach(function (c) {
+      var name = cleanName(c && c.name);
+      if (name && Array.isArray(c.ids)) cols.push({ name: name, ids: c.ids.filter(idOk).slice(0, 2000) });
+    });
+    return { favs: favs, collections: cols, skipped: obj.favs.length - favs.length };
+  }
+  function initFavoris() {
+    var list = $('#favList'), tabs = $('#favTabs'), D = null, tab = 'all';
+    var params = new URLSearchParams(location.search);
+    loadAll().then(function (d) { D = d; showShared(); render(); }).catch(function () { fail(list, LOAD_ERR); });
+    function cols() { return collections(); }
+    function render() {
+      if (!D) return;
+      var f = favs().filter(function (id) { return D.byId[id]; }), cs = cols();
+      if (tab !== 'all' && !cs.some(function (c) { return c.id === tab; })) tab = 'all';
+      tabs.innerHTML = '<button type="button" role="tab" class="chip" aria-selected="' + (tab === 'all') + '" data-tab="all">Tous les favoris (' + f.length + ')</button>' +
+        cs.map(function (c) { return '<button type="button" role="tab" class="chip" aria-selected="' + (tab === c.id) + '" data-tab="' + esc(c.id) + '">' + esc(c.name) + ' (' + c.ids.filter(function (id) { return D.byId[id]; }).length + ')</button>'; }).join('');
+      $('#favSuggest').innerHTML = SUGGESTED.filter(function (n) { return !cs.some(function (c) { return c.name === n; }); })
+        .map(function (n) { return '<button type="button" class="chip" data-suggest="' + esc(n) + '">+ ' + esc(n) + '</button>'; }).join('');
+      var cur = tab === 'all' ? null : cs.filter(function (c) { return c.id === tab; })[0];
+      var ids = cur ? cur.ids.filter(function (id) { return D.byId[id]; }) : f;
+      var head = cur ? '<p class="tf-acts"><button type="button" class="btn" data-del-col="' + esc(cur.id) + '">Supprimer la collection « ' + esc(cur.name) + ' »</button></p>' : '';
+      if (!ids.length) {
+        list.innerHTML = head + '<div class="empty"><p><strong>' + (cur ? 'Cette collection est vide.' : 'Aucun favori pour l’instant.') + '</strong></p><p>Touchez « Favori » sur une fiche ou un résultat, puis rangez vos adresses dans des collections.</p>' +
+          '<p><a class="btn btn-primary" href="' + esc(BASE) + 'recherche/">Chercher une adresse</a></p></div>';
+      } else {
+        list.innerHTML = head + '<ul class="cards">' + ids.map(function (id) {
+          var it = D.byId[id];
+          var colBox = cs.length ? '<details class="fav-cols"><summary>Collections</summary>' + cs.map(function (c) {
+            return '<label class="chip"><input type="checkbox" data-col="' + esc(c.id) + '" data-id="' + esc(id) + '"' + (c.ids.indexOf(id) !== -1 ? ' checked' : '') + '><span>' + esc(c.name) + '</span></label>';
+          }).join('') + '</details>' : '';
+          return resultCard(it, D.meta, { extra: colBox });
+        }).join('') + '</ul>';
+      }
+      var cn = $('#favCmpN'); if (cn) cn.textContent = '(' + cmpList().length + ')';
+      syncButtons();
+    }
+    function addCollection(name, ids) {
+      name = cleanName(name);
+      if (!name) { toast('Donnez un nom à la collection'); return null; }
+      var cs = cols();
+      if (cs.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })) { toast('Cette collection existe déjà'); return null; }
+      if (cs.length >= 50) { toast('50 collections au maximum'); return null; }
+      var c = { id: 'c' + Date.now().toString(36), name: name, ids: ids || [] };
+      cs.push(c); saveCollections(cs); return c;
+    }
+    tabs.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) { tab = b.getAttribute('data-tab'); render(); } });
+    $('#favSuggest').addEventListener('click', function (e) { var b = e.target.closest('[data-suggest]'); if (b) { var c = addCollection(b.getAttribute('data-suggest')); if (c) { tab = c.id; render(); } } });
+    $('#favNew').addEventListener('submit', function (e) { e.preventDefault(); var c = addCollection(this.name.value); if (c) { this.name.value = ''; tab = c.id; render(); toast('Collection créée'); } });
+    list.addEventListener('change', function (e) {
+      var cb = e.target.closest('[data-col]'); if (!cb) return;
+      var cs = cols(), c = cs.filter(function (x) { return x.id === cb.getAttribute('data-col'); })[0], id = cb.getAttribute('data-id');
+      if (!c) return;
+      var i = c.ids.indexOf(id);
+      if (cb.checked && i === -1) c.ids.push(id); else if (!cb.checked && i !== -1) c.ids.splice(i, 1);
+      saveCollections(cs); toast(cb.checked ? 'Ajouté à « ' + c.name + ' »' : 'Retiré de « ' + c.name + ' »');
+      if (tab !== 'all') render();
+      else { var tb = tabs.querySelector('[data-tab="' + c.id + '"]'); if (tb) tb.textContent = c.name + ' (' + c.ids.filter(function (id) { return D.byId[id]; }).length + ')'; }
+    });
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-del-col]'); if (!b) return;
+      var cs = cols().filter(function (c) { return c.id !== b.getAttribute('data-del-col'); });
+      saveCollections(cs); tab = 'all'; render(); toast('Collection supprimée (les favoris restent)');
+    });
+    document.addEventListener('click', function (e) { if (e.target.closest('[data-fav]')) setTimeout(render, 0); });
+    $('#favShare').addEventListener('click', function () {
+      var cs = cols(), cur = cs.filter(function (c) { return c.id === tab; })[0];
+      var ids = (cur ? cur.ids : favs()).filter(function (id) { return D && D.byId[id]; });
+      if (!ids.length) { toast('Rien à partager pour l’instant'); return; }
+      share(location.origin + location.pathname + '?ids=' + ids.slice(0, 60).join(',') + '&nom=' + encodeURIComponent(cur ? cur.name : 'Mes favoris'), 'Ma sélection Tayyib');
+    });
+    $('#favExport').addEventListener('click', function () {
+      var data = { app: 'tayyib', version: 1, exported: new Date().toISOString(), favs: favs(), collections: cols().map(function (c) { return { name: c.name, ids: c.ids }; }) };
+      var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+      var a = document.createElement('a'); a.href = url; a.download = 'tayyib-favoris.json'; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+      track('favoris-export');
+    });
+    $('#favImport').addEventListener('change', function () {
+      var file = this.files && this.files[0]; this.value = '';
+      if (!file) return;
+      if (file.size > 500000) { toast('Fichier trop volumineux'); return; }
+      var r = new FileReader();
+      r.onload = function () {
+        var obj; try { obj = JSON.parse(r.result); } catch (e) { toast('Fichier illisible : ce n’est pas du JSON'); return; }
+        var v = validateImport(obj, D && D.byId);
+        if (v.error) { toast(v.error); return; }
+        var f = favs(); v.favs.forEach(function (id) { if (f.indexOf(id) === -1) f.push(id); }); store.set('favs', f);
+        var cs = cols();
+        v.collections.forEach(function (c) {
+          var ex = cs.filter(function (x) { return x.name.toLowerCase() === c.name.toLowerCase(); })[0];
+          if (ex) c.ids.forEach(function (id) { if (ex.ids.indexOf(id) === -1) ex.ids.push(id); });
+          else if (cs.length < 50) cs.push({ id: 'c' + Date.now().toString(36) + cs.length, name: c.name, ids: c.ids });
+        });
+        saveCollections(cs); render();
+        toast(v.favs.length + ' favori(s) importé(s)' + (v.skipped ? ', ' + v.skipped + ' adresse(s) inconnue(s) ignorée(s)' : ''));
+      };
+      r.readAsText(file);
+    });
+    function showShared() {
+      var ids = (params.get('ids') || '').split(',').filter(function (x) { return /^[\w-]{1,40}$/.test(x) && D.byId[x]; }).slice(0, 60);
+      if (!ids.length) return;
+      var name = cleanName(params.get('nom')) || 'Sélection partagée';
+      var box = $('#favShared');
+      box.innerHTML = '<section class="p-sec"><h2>Sélection partagée : ' + esc(name) + ' <small>' + ids.length + '</small></h2>' +
+        '<p class="tf-acts"><button type="button" class="btn btn-primary" id="favKeep">Enregistrer dans mes collections</button></p>' +
+        '<ul class="cards">' + ids.map(function (id) { return resultCard(D.byId[id], D.meta); }).join('') + '</ul></section>';
+      $('#favKeep').addEventListener('click', function () {
+        var c = addCollection(name, ids) || addCollection(name + ' (partagée)', ids);
+        if (!c) return;
+        var f = favs(); ids.forEach(function (id) { if (f.indexOf(id) === -1) f.push(id); }); store.set('favs', f);
+        box.innerHTML = ''; history.replaceState(null, '', location.pathname); tab = c.id; render(); toast('Sélection enregistrée');
+      });
+      syncButtons();
+    }
+  }
+
+  /* ================= Préférences permanentes ================= */
+  function initReglages() {
+    var form = $('#prefs'), msg = $('#prefsMsg');
+    function load() {
+      var p = store.get('prefs', {}) || {};
+      form.budget.value = p.budget || ''; form.halal.value = p.halal || 'all'; form.radius.value = String(p.radius || 2);
+      form.theme.value = store.get('theme', 'auto'); form.noalc.checked = !!p.noalc;
+      $all('[name=fam]', form).forEach(function (c) { c.checked = (p.fam || []).indexOf(c.value) !== -1; });
+      $all('[name=cuisines]', form).forEach(function (c) { c.checked = (p.cuisines || []).indexOf(c.value) !== -1; });
+    }
+    function applyTheme(t) {
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      else document.documentElement.removeAttribute('data-theme');
+    }
+    load();
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      store.set('prefs', { budget: form.budget.value, halal: form.halal.value, radius: parseFloat(form.radius.value), noalc: form.noalc.checked,
+        fam: $all('[name=fam]:checked', form).map(function (c) { return c.value; }), cuisines: $all('[name=cuisines]:checked', form).map(function (c) { return c.value; }) });
+      store.set('theme', form.theme.value); applyTheme(form.theme.value);
+      msg.textContent = 'Préférences enregistrées sur cet appareil.'; track('reglages');
+    });
+    $('#prefsReset').addEventListener('click', function () {
+      store.del('prefs'); store.set('theme', 'auto'); applyTheme('auto'); load(); msg.textContent = 'Préférences réinitialisées.';
+    });
+    $('#wipeAll').addEventListener('click', function () {
+      if (!window.confirm('Effacer favoris, collections, comparaison, historique, préférences et réglages des nouveautés sur cet appareil ?')) return;
+      ['favs', 'collections', 'compare', 'alerts', 'history', 'prefs', 'theme'].forEach(store.del);
+      applyTheme('auto'); load(); syncButtons(); msg.textContent = 'Toutes vos données locales ont été effacées.';
+    });
   }
 
   /* ================= F05 — Alertes ================= */
@@ -764,13 +962,7 @@
       var list = matchAlerts(r[0], s, null, r[1].events).filter(function (c) { return !s.seen || c.d > s.seen; });
       if (!list.length) return;
       link.setAttribute('data-count', list.length);
-      link.setAttribute('aria-label', 'Alertes : ' + list.length + ' nouveauté' + (list.length > 1 ? 's' : ''));
-      if (due && s.notify && 'Notification' in window && Notification.permission === 'granted' && TOOL !== 'alertes') {
-        try {
-          var n = new Notification('Tayyib', { body: list.length + (list.length > 1 ? ' nouveautés correspondent' : ' nouveauté correspond') + ' à vos alertes', icon: BASE + 'icons/favicon.png' });
-          n.onclick = function () { location.href = BASE + 'alertes/'; };
-        } catch (e) { /* notifications indisponibles */ }
-      }
+      link.setAttribute('aria-label', 'Plus — ' + list.length + ' nouveauté' + (list.length > 1 ? 's' : '') + ' pour vous');
       if (TOOL !== 'alertes') { s.last = new Date().toISOString(); store.set('alerts', s); }
     }).catch(function () { /* pas de journal publié */ });
   }
@@ -790,7 +982,7 @@
       var s = alertSettings() || DEFAULT_ALERTS;
       form.on.checked = !!(alertSettings() && s.on);
       form.zone.value = s.zone; form.loc.value = s.loc ? 'loc:' + s.loc : ''; form.radius.value = String(s.radius);
-      form.freq.value = s.freq; form.notify.checked = !!s.notify;
+      form.freq.value = s.freq;
       $all('[name=type]', form).forEach(function (c) { c.checked = s.types.indexOf(c.value) !== -1; });
       $all('[name=cat]', form).forEach(function (c) { c.checked = s.cats.indexOf(c.value) !== -1; });
       sync();
@@ -813,18 +1005,13 @@
       var prev = alertSettings() || {};
       var s = Object.assign({}, DEFAULT_ALERTS, prev, {
         on: form.on.checked, zone: form.zone.value, loc: form.loc.value.replace(/^loc:/, ''), radius: parseFloat(form.radius.value) || 3,
-        freq: form.freq.value, notify: form.notify.checked,
+        freq: form.freq.value, notify: false,
         types: $all('[name=type]:checked', form).map(function (c) { return c.value; }),
         cats: $all('[name=cat]:checked', form).map(function (c) { return c.value; })
       });
       var p = Promise.resolve();
       if (s.zone === 'near') p = locate().then(function (h) { s.lat = h.lat; s.lon = h.lon; }, function () { s.zone = 'all'; toast('Position indisponible : alertes pour toute la zone'); });
       p.then(function () {
-        if (s.notify && 'Notification' in window && Notification.permission === 'default') {
-          Notification.requestPermission().then(function (perm) { if (perm !== 'granted') { s.notify = false; form.notify.checked = false; store.set('alerts', s); } });
-        } else if (s.notify && (!('Notification' in window) || Notification.permission === 'denied')) {
-          s.notify = false; form.notify.checked = false; toast('Notifications bloquées par le navigateur');
-        }
         store.set('alerts', s); render(); track('alertes');
         if (!quiet) toast(s.on ? 'Alertes enregistrées' : 'Alertes désactivées');
       });
@@ -871,13 +1058,37 @@
   }
 
   /* ---------- démarrage ---------- */
+  /* ---------- partage : API native si disponible, sinon copie du lien ---------- */
+  function share(url, title) {
+    if (navigator.share) { navigator.share({ title: title || 'Tayyib', url: url }).catch(function () { /* partage annulé */ }); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast('Lien copié'); }, function () { window.prompt('Copiez ce lien :', url); });
+    } else window.prompt('Copiez ce lien :', url);
+  }
+  function openAt(it, when) {
+    if (!it._week || !H) return null;
+    return H.status(it._week, when ? { day: when.day, min: when.min } : H.parisNow());
+  }
+  var LEVEL_ORDER = ['certification', 'fournisseurs', 'declare', 'partiel', 'non_verifie', 'contradictoire'];
+  var FAMILY_LABEL = { chaiseHaute: 'Chaises hautes', menuEnfant: 'Menu enfant', tableLanger: 'Table à langer', poussette: 'Accès poussette', jeux: 'Espace de jeux',
+    grandesTables: 'Grandes tables', parking: 'Parking', calme: 'Ambiance calme', groupes: 'Réservation de groupe', pmr: 'Accessibilité PMR' };
+  var API = {
+    BASE: BASE, VERIFIED: VERIFIED, FAMILY_KEYS: FAMILY_KEYS, FAMILY_LABEL: FAMILY_LABEL,
+    LEVEL_RANK: function (l) { var i = LEVEL_ORDER.indexOf(l); return i === -1 ? 9 : i; },
+    loadAll: loadAll, getJSON: getJSON, resultCard: resultCard, findDishes: findDishes, dishMatches: dishMatches, budgetFit: budgetFit, lev: lev,
+    openAt: openAt, allHalal: allHalal, alcoholInfo: alcoholInfo, km: km, distTxt: distTxt, locate: locate, here: function () { return here; },
+    store: store, esc: esc, syncButtons: syncButtons, track: track, share: share, toast: toast,
+    famOk: function (it, k) { return famInfo(it, k).ok; }
+  };
+  if (HAS_DOM) window.Tayyib = API;
+
   if (HAS_DOM) {
     hideExpired();
     syncButtons();
     alertsBadge();
-    var init = { eat: initEat, budget: initBudget, plats: initPlats, comparer: initCompare, alertes: initAlerts }[TOOL];
+    var init = { eat: initEat, budget: initBudget, plats: initPlats, comparer: initCompare, alertes: initAlerts, favoris: initFavoris, reglages: initReglages }[TOOL];
     if (init) init();
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = { findDishes: findDishes, norm: norm, lev: lev, budgetFit: budgetFit, priceOf: priceOf, parseBudget: parseBudget, parseGuests: parseGuests };
+  if (typeof module !== 'undefined' && module.exports) module.exports = Object.assign({}, API, { validateImport: validateImport, norm: norm, priceOf: priceOf, parseBudget: parseBudget, parseGuests: parseGuests });
 })();

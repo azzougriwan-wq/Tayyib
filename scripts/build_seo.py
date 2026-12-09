@@ -481,6 +481,11 @@ ICONS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".9"/><circle cx="4.5" cy="12" r=".9"/><circle cx="4.5" cy="18" r=".9"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.2"/><circle cx="17.5" cy="6" r="2.2"/><circle cx="17.5" cy="18" r="2.2"/><path d="m8 11 7.5-4M8 13l7.5 4"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
 <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/></symbol>
 <symbol id="i-euro" viewBox="0 0 24 24"><path d="M17.5 6.5a6.5 6.5 0 1 0 0 11M4.5 10.5h9M4.5 13.5h9"/></symbol>
@@ -515,11 +520,39 @@ def icon(name):
     return '<svg aria-hidden="true"><use href="#i-%s"/></svg>' % name
 
 
+NAV = [("", "Accueil", "home"), ("carte/", "Carte", "map"), ("decouvrir/", "Découvrir", "compass"),
+       ("favoris/", "Favoris", "star"), ("plus/", "Plus", "menu")]
+NAV_SECTIONS = {
+    "carte/": ("carte/", "restaurant/"),
+    "decouvrir/": ("decouvrir/", "halal/", "selection/", "guides/", "plats/", "budget/", "ramadan/", "recherche/"),
+    "favoris/": ("favoris/", "comparer/"),
+    "plus/": ("plus/", "nouveautes/", "alertes/", "transparence/", "proposer/", "reglages/", "admin/"),
+}
+
+
+def nav_html(site, path):
+    """Cinq entrées permanentes : barre horizontale sur ordinateur, barre du bas sur mobile."""
+    cur = ""
+    for key, prefixes in NAV_SECTIONS.items():
+        if any(path.startswith(x) for x in prefixes):
+            cur = key
+    if path in ("", "on-mange-quoi/"):
+        cur = ""
+    links = []
+    for href, label, ic in NAV:
+        attrs = ' aria-current="page"' if href == cur and path != "404.html" else ""
+        if href == "plus/":
+            attrs += ' id="navAlerts" data-nav="plus"'
+        links.append('<a href="%s"%s>%s<span>%s</span></a>' % (e(site.href(href)), attrs, icon(ic), e(label)))
+    return '<nav class="p-nav" aria-label="Menu principal">%s</nav>' % "".join(links)
+
+
 def tools_script(site, tool=""):
     """Outils du site (favoris, comparateur, alertes…). hours.js seulement là où les horaires servent."""
-    hours = '<script src="%shours.js"></script>\n' % e(site.base) if tool in ("eat", "budget", "plats", "comparer", "alertes") else ""
-    return ('<script id="tool-cfg" type="application/json">%s</script>\n%s<script src="%shalal.js" defer></script>\n<script src="%stools.js" defer></script>\n' % (
-        json.dumps({"base": site.base, "tool": tool}), hours, e(site.base), e(site.base)))
+    hours = '<script src="%shours.js" defer></script>\n' % e(site.base) if tool in ("eat", "budget", "plats", "comparer", "alertes", "home", "recherche", "favoris", "decouvrir") else ""
+    search = '<script src="%ssearch.js" defer></script>\n' % e(site.base) if tool in ("home", "recherche", "decouvrir") else ""
+    return ('<script id="tool-cfg" type="application/json">%s</script>\n%s<script src="%shalal.js" defer></script>\n<script src="%stools.js" defer></script>\n%s' % (
+        json.dumps({"base": site.base, "tool": tool}), hours, e(site.base), e(site.base), search))
 
 
 def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wide=False, scripts="", foot_extra="", tool=""):
@@ -546,8 +579,8 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wi
 <title>{title}</title>
 <meta name="description" content="{desc}">
 {robots}<link rel="canonical" href="{canonical}">
-{verif}<meta name="theme-color" content="#0B6B5A" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C1412" media="(prefers-color-scheme: dark)">
+{verif}<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110F" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{canonical}">
@@ -566,48 +599,42 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wi
 </script>
 {ld}</head>
 <body class="page">
+<a class="skip" href="#contenu">Aller au contenu</a>
 {icons}
 <header class="p-bar">
   <a class="brand" href="{base}" aria-label="Tayyib, accueil">
     <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
     <span class="brand-text"><span class="wordmark">Tayyib</span><span class="tagline">Restos halal · Paris &amp; petite couronne</span></span>
   </a>
-  <nav class="p-nav" aria-label="Menu principal"><a href="{base}carte/">Carte</a><a href="{base}on-mange-quoi/">On mange quoi ?</a><a href="{base}halal/">Villes et cuisines</a><a href="{base}guides/">Guides</a><a href="{base}proposer/">Proposer un resto</a><a class="nav-alerts" id="navAlerts" href="{base}alertes/" aria-label="Alertes">{bell}<span>Alertes</span></a></nav>
-  <a class="btn btn-primary p-open" href="{base}carte/">{map_icon}<span>Ouvrir la carte</span></a>
+  {nav}
 </header>
-<main class="p-main{wide}">
+<main class="p-main{wide}" id="contenu" tabindex="-1">
 {crumbs}
 {body}
 {ad_bottom}
 </main>
 <footer class="p-foot">
   <nav class="p-foot-links" aria-label="Parcourir">
-    <a href="{base}halal/">Toutes les villes et cuisines</a>
+    <a href="{base}halal/">Villes et cuisines</a>
     <a href="{base}halal/paris/">Paris</a>
     <a href="{base}halal/hauts-de-seine/">Hauts-de-Seine</a>
     <a href="{base}halal/seine-saint-denis/">Seine-Saint-Denis</a>
     <a href="{base}halal/val-de-marne/">Val-de-Marne</a>
     <a href="{base}guides/">Guides</a>
-    <a href="{base}on-mange-quoi/">On mange quoi ?</a>
-    <a href="{base}budget/">Selon mon budget</a>
-    <a href="{base}plats/">Chercher un plat</a>
-    <a href="{base}comparer/">Comparer</a>
-    <a href="{base}alertes/">Alertes</a>
-    <a href="{base}nouveautes/">Nouveautés</a>
     <a href="{base}transparence/">Transparence halal</a>
-    <a href="{base}proposer/">Proposer un restaurant</a>
+    <a href="{base}proposer/">Contribuer</a>
   </nav>
   {donate}
   <p>Liste issue d’<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (licence ODbL), mise à jour chaque semaine{updated}. L’information halal indiquée n’est pas une certification : en cas de doute, demandez sur place.</p>
   {foot_extra}<p><a href="{base}mentions-legales.html">Mentions légales</a> · <a href="{base}confidentialite.html">Confidentialité</a></p>
 </footer>
-{scripts}{tools}{analytics}</body>
+{tools}{scripts}{analytics}</body>
 </html>
 """.format(
         title=e(title), desc=e(desc), canonical=e(site.abs(path)), og=e(site.abs("icons/og.png")),
         robots="" if index else '<meta name="robots" content="noindex, follow">\n',
         verif=('<meta name="google-site-verification" content="%s">\n' % e(site.verification)) if site.verification else "",
-        base=e(site.base), ld=ld_html, icons=ICONS, map_icon=icon("map"), crumbs=crumb_html, body=body,
+        base=e(site.base), ld=ld_html, icons=ICONS, nav=nav_html(site, path), crumbs=crumb_html, body=body,
         donate=donate, updated=(" (dernière modification le %s)" % e(site.updated)) if site.updated else "",
         wide=" p-wide" if wide else "", scripts=scripts, foot_extra=foot_extra, bell=icon("bell"),
         tools=tools_script(site, tool) if path != "404.html" else "",
@@ -978,7 +1005,7 @@ def restaurant_page(site, it, nearby, ctx):
         transp=e(site.href("transparence/")), offers=offers_html(it), dishes=dishes_html(it),
         family=family_html(site, it) if it.get("kind") not in KINDS else "",
         attrs="".join('<div><dt>%s</dt><dd class="%s">%s</dd></div>' % (e(a), e(c), e(v)) for a, (c, v) in attrs),
-        hours=hours_html, near=near_html, ad=ad_slot(site), don=donate_box(site), report=e(report_href(site, it, "erreur")),
+        hours=hours_html, near=near_html, ad=ad_slot(site), don="", report=e(report_href(site, it, "erreur")),
         plats=('<section class="p-sec"><h2>Spécialités</h2><p>%s</p></section>' % e(", ".join(it["plats"]))) if it.get("plats") else "",
         more="".join('<li><a href="%s">%s</a></li>' % (e(site.href(p)), e(label)) for label, p in more),
         src="ajoutée par l’équipe Tayyib" if it.get("manual") else "issue d’OpenStreetMap",
@@ -1070,6 +1097,11 @@ def carte_page(site, app_html):
     s = re.sub(r'(href|src)="(?!https?:|#|/|data:|mailto:|tel:|\.\./)([^"]+)"', r'\1="../\2"', s)
     s = s.replace('<script src="../config.js"></script>', '<script>window.TAYYIB_ROOT = \'../\';</script>\n<script src="../config.js"></script>', 1)
     s = re.sub(r"<title>.*?</title>", "<title>Carte des restaurants halal à Paris et en petite couronne | Tayyib</title>", s, count=1)
+    # Même navigation que le reste du site (barre du bas sur mobile) ; l'APK garde son propre menu
+    extra_icons = '<svg width="0" height="0" style="position:absolute" aria-hidden="true">%s%s</svg>' % (
+        re.search(r'<symbol id="i-home".*?</symbol>', ICONS, re.S).group(0), re.search(r'<symbol id="i-compass".*?</symbol>', ICONS, re.S).group(0))
+    s = s.replace("<body>", '<body class="has-bnav">\n' + extra_icons, 1)
+    s = s.replace('<div class="seg" role="group">', nav_html(site, "carte/") + '\n      <div class="seg" role="group">', 1)
     s = re.sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s">' % e(site.abs("carte/")), s, count=1)
     s = re.sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="%s">' % e(site.abs("carte/")), s, count=1)
     return s
@@ -1103,8 +1135,8 @@ def table_card(site, it):
 def photo_tiles(site, keys, by_cuisine, cuisine_pages, photos, w, h, cls):
     out = []
     for c in keys:
-        out.append('<li><a class="tile %s" href="%s">%s<span class="tile-txt"><strong>%s</strong><small>%s</small></span></a></li>' % (
-            cls, e(site.href(cuisine_pages[c])), img_tag(photos[c], w, h, "tile-img"),
+        out.append('<li><a class="tile %s" href="%s">%s<span class="ill" aria-hidden="true">Illustration</span><span class="tile-txt"><strong>%s</strong><small>%s</small></span></a></li>' % (
+            cls, e(site.href(cuisine_pages[c])), img_tag(dict(photos[c], alt=""), w, h, "tile-img"),
             e(CUISINES[c][1]), e(count_txt(len(by_cuisine[c])))))
     return '<ul class="tiles %s">%s</ul>' % (cls, "".join(out))
 
@@ -1204,38 +1236,42 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
             e(site.href(target)), e("" if always else ev.get("from", "")), e("" if always else ev.get("to", "")), "" if always else " hidden",
             e(ev.get("label", "")), e(ev.get("text", "")), "Ouvrir l’espace" if ev.get("page") else "Lire le guide")
 
+    recent = [c for c in load_changes(dist).get("items", []) if c["t"] in ("nouveau", "certification", "offre")][:5]
+    by_id_ = {it["id"]: it for it in items}
     body = """{events}
-<section class="hero">
+<section class="hero hero-v2">
   <div class="hero-text">
-    <p class="eyebrow">Paris &amp; petite couronne</p>
-    <h1>Les bonnes tables <em>halal</em> de Paris</h1>
-    <p class="hero-lead">Tables gastronomiques, cuisines du monde et grands classiques : {n} adresses, avec horaires et une information halal claire. Mises à jour chaque semaine.</p>
-    <form class="hsearch" id="hsearch" action="{base}carte/" role="search" autocomplete="off">
-      <label class="hs-field hs-what"><span>Quoi ?</span><input id="hq" name="q" type="search" placeholder="Une cuisine, un plat, un restaurant…" aria-autocomplete="list" aria-controls="hsugg"></label>
-      <label class="hs-field hs-where"><span>Où ?</span><select id="ho" aria-label="Où ?">{opts}</select></label>
-      <button class="btn btn-primary hs-go" type="submit">{search_icon}<span>Rechercher</span></button>
-      <ul class="hs-sugg" id="hsugg" role="listbox" hidden></ul>
-    </form>
-    <p class="hero-ex">Par exemple : {examples}</p>
+    <p class="eyebrow">Tayyib · Paris &amp; petite couronne</p>
+    <h1>Où manger <em>halal</em>, en toute transparence</h1>
+    <p class="hero-lead">{n} adresses. Pour chacune, ce qui est vérifié, ce qui est déclaré et ce qui ne l’est pas.</p>
+    {search}
+    <p class="hero-ex">Essayez : <a href="{base}recherche/?q=couscous+%C3%A0+Paris+19">couscous à Paris 19</a> · <a href="{base}recherche/?q=japonais+ce+soir">japonais ce soir</a> · <a href="{base}recherche/?q=burger+moins+de+15+euros">burger moins de 15 €</a></p>
   </div>
   <div class="hero-art" aria-hidden="true">{hero_imgs}</div>
 </section>
+<nav class="h-sec" aria-label="Raccourcis">{shortcuts}</nav>
 
-{tools}
-<section class="h-sec" aria-labelledby="h-tables">
-  <div class="h-head"><div><p class="kicker">À table</p><h2 id="h-tables">Tables à découvrir</h2></div>
-    <div class="h-links">{table_links}</div></div>
-  <p class="h-intro">Des restaurants où l’on prend le temps : cuisine française, grandes tables du monde, steakhouses. Chaque fiche précise d’où vient l’information halal.</p>
-  <ul class="tcards">{tables}</ul>
+<section class="h-sec omq-card" aria-labelledby="h-omq">
+  <div><p class="kicker">Vous hésitez ?</p><h2 id="h-omq">On mange quoi ?</h2><p>Cinq questions, une adresse, et la raison du choix.</p></div>
+  <div class="cta-btns"><a class="btn btn-primary" href="{base}on-mange-quoi/">{dice}<span>Trouver une idée</span></a></div>
 </section>
-{ad1}
 
 <section class="h-sec" aria-labelledby="h-monde">
-  <div class="h-head"><div><p class="kicker">Voyage</p><h2 id="h-monde">Cuisines du monde</h2></div><a class="lnk" href="{base}halal/">Toutes les cuisines</a></div>
+  <div class="h-head"><div><p class="kicker">Découvrir</p><h2 id="h-monde">Par cuisine ou par plat</h2></div><a class="lnk" href="{base}decouvrir/">Tout découvrir</a></div>
   {monde_tiles}
-  {monde_rest}
+  <p class="chips">{dish_chips}</p>
 </section>
 
+<section class="h-sec" aria-labelledby="h-tables">
+  <div class="h-head"><div><p class="kicker">À table</p><h2 id="h-tables">Tables à découvrir</h2></div><div class="h-links">{table_links}</div></div>
+  <ul class="tcards">{tables}</ul>
+</section>
+
+<section class="h-sec" aria-labelledby="h-occ">
+  <div class="h-head"><div><p class="kicker">Occasions</p><h2 id="h-occ">Selon le moment</h2></div></div>
+  {occasions}
+</section>
+{ad1}
 <section class="h-sec" id="ouverts" aria-labelledby="h-open">
   <div class="h-head"><div><p class="kicker"><span class="dot"></span> En ce moment</p><h2 id="h-open">Ouverts maintenant</h2></div>
     <button type="button" class="btn h-near" id="near">{locate_icon}<span>Autour de moi</span></button></div>
@@ -1246,72 +1282,38 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
 
 <section class="h-sec" aria-labelledby="h-cheap">
   <div class="h-head"><div><p class="kicker">Semaine {week}</p><h2 id="h-cheap">Petits prix de la semaine</h2></div></div>
-  <p class="h-intro">Six adresses à petit budget, une par type de cuisine, renouvelées chaque lundi. Prix estimé : moins de 15 € par personne, à confirmer sur place.</p>
+  <p class="h-intro">Six adresses à petit budget, une par type de cuisine, renouvelées chaque lundi. Prix estimé (moins de 15 €), à confirmer sur place.</p>
   {cheap}
 </section>
-
-<section class="h-sec" aria-labelledby="h-street">
-  <div class="h-head"><div><p class="kicker">Les incontournables</p><h2 id="h-street">Les classiques</h2></div></div>
-  {street_tiles}
-  {street_rest}
-</section>
-
-{shops}
-<section class="h-sec" aria-labelledby="h-guides">
-  <div class="h-head"><div><p class="kicker">À lire</p><h2 id="h-guides">Guides</h2></div><a class="lnk" href="{base}guides/">Tous les guides</a></div>
-  {guides}
-</section>
-
-<section class="h-sec h-two" aria-labelledby="h-where">
-  <div><p class="kicker">Par quartier</p><h2 id="h-where">Paris</h2>{paris}</div>
-  <div><p class="kicker">&nbsp;</p><h2>Petite couronne</h2>{villes}<p><a class="lnk" href="{base}halal/">Toutes les villes</a></p></div>
-</section>
-
-<section class="h-sec" aria-labelledby="h-sel">
-  <div class="h-head"><div><p class="kicker">Pratique</p><h2 id="h-sel">Sélections</h2></div></div>
-  <ul class="sels">{sels}</ul>
-</section>
-
+{recent}
 <section class="h-sec halal-info" aria-labelledby="h-halal">
-  <div class="h-head"><div><p class="kicker">Transparence</p><h2 id="h-halal">L’information halal, expliquée</h2></div></div>
-  <p class="h-intro">Plutôt qu’une simple mention « halal », chaque fiche a son passeport : ce qui est vérifié, ce qui est déclaré, ce qui ne l’est pas, et la source de chaque information.</p>
-  <ul class="hi-list">{levels}</ul>
-  <p><a class="lnk" href="{base}transparence/">Comment Tayyib vérifie</a> · Un statut ne s’achète pas.</p>
-</section>
-
-{ad2}
-{don}
-<section class="h-sec cta">
-  <div><h2>Un restaurant manque ?</h2><p>Ajoutez-le sur OpenStreetMap ou signalez-le : il apparaîtra dans Tayyib au lundi suivant.</p></div>
-  <div class="cta-btns">{apk}<a class="btn" href="{base}carte/">{map_icon}<span>Ouvrir la carte</span></a></div>
+  <div class="h-head"><div><p class="kicker">Transparence</p><h2 id="h-halal">Six statuts, jamais une simple mention « halal »</h2></div><a class="lnk" href="{base}transparence/">Comment Tayyib vérifie</a></div>
+  <ul class="lvl-row">{levels}</ul>
+  <p class="h-intro">Chaque information dit sa nature (vérifiée, déclarée, communautaire) et sa source. Un statut ne s’achète pas.</p>
 </section>
 <script id="home-data" type="application/json">{hd}</script>""".format(
-        events=ev_html, ad1=ad_slot(site), ad2=ad_slot(site),
-        tools=tools_section(site, sel_pages, events), shops=shops_section(site, kind_pages or {}, photos),
-        levels="".join('<li><span class="lvl lvl-%s">%s</span><p>%s</p></li>' % (lv, e(LEVEL_LONG[lv]), e(LEVEL_HELP[lv].replace("{body}", ""))) for lv in LEVELS), don=donate_box(site), week=week, cheap=cheap_html,
-        guides=guide_cards(site, list(guides)[:3], photos),
-        n=n, base=e(site.base), opts="".join(opts), search_icon=icon("search"), examples=ex_html, hero_imgs=hero_imgs,
-        table_links="".join(table_links), tables=tables_html,
-        monde_tiles=photo_tiles(site, monde_tiles, by_cuisine, cuisine_pages, photos, 300, 360, "t-monde"),
-        monde_rest=('<div class="h-also"><span>Et aussi</span>%s</div>' % text_links(monde_rest)) if monde_rest else "",
-        locate_icon=icon("locate"),
-        street_tiles=photo_tiles(site, street_tiles, by_cuisine, cuisine_pages, photos, 260, 180, "t-street"),
-        street_rest=('<div class="h-also"><span>Et aussi</span>%s</div>' % text_links(street_rest)) if street_rest else "",
-        paris=text_links(paris_links), villes=text_links(ville_links), sels=sel_cards,
-        apk=('<a class="btn btn-primary" href="%s">%s<span>Appli Android</span></a>' % (e(apk), icon("download"))) if apk else "",
-        map_icon=icon("map"), hd=json.dumps(hd, ensure_ascii=False).replace("</", "<\\/"))
+        events=ev_html, ad1=ad_slot(site), n=n, base=e(site.base), search=usearch_form(site, hero=True, fid="h"),
+        hero_imgs=hero_imgs, shortcuts=shortcuts_html(site, sel_pages), dice=icon("dice"), locate_icon=icon("locate"),
+        monde_tiles=photo_tiles(site, (monde_tiles[:4] + street_tiles[:4]), by_cuisine, cuisine_pages, photos, 260, 180, "t-street"),
+        dish_chips="".join('<a class="chip" href="%s?q=%s">%s</a>' % (e(site.href("plats/")), e(urllib.parse.quote(d)), e(d)) for d in POPULAR_DISHES[:10]),
+        table_links="".join(table_links), tables="".join(table_card(site, it) for it in tables[:4]),
+        occasions=occasions_html(site, sel_pages, events), week=week, cheap=cheap_html,
+        recent=('<section class="h-sec" aria-labelledby="h-new"><div class="h-head"><div><p class="kicker">Nouveautés</p><h2 id="h-new">Récemment</h2></div><a class="lnk" href="%s">Mes nouveautés</a></div><ul class="alist">%s</ul></section>' % (
+            e(site.href("nouveautes/")), "".join(change_line(c, by_id_, site) for c in recent))) if recent else "",
+        levels="".join('<li><span class="lvl lvl-%s">%s</span></li>' % (lv, e(LEVEL_LONG[lv])) for lv in LEVELS),
+        hd=json.dumps(hd, ensure_ascii=False).replace("</", "<\\/"))
 
     credits = sorted({ph.get("author") for ph in photos.values() if ph.get("author") and ph.get("author") != "Pexels"})
     foot = '<p>Photos d’illustration : <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>%s. Elles ne représentent pas les restaurants listés.</p>\n  ' % (
         (" (" + ", ".join(e(c) for c in credits) + ")") if credits else "")
     scripts = ('<script>if (/^#r-/.test(location.hash)) location.replace("%scarte/" + location.hash);</script>\n'
-               '<script src="%shours.js"></script>\n<script src="%shome.js"></script>\n') % (site.base, e(site.base), e(site.base))
+               '<script src="%shome.js" defer></script>\n') % (site.base, e(site.base))
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "Tayyib", "url": site.abs(""),
            "description": "Restaurants halal à Paris et en petite couronne", "inLanguage": "fr-FR"}]
     return page(site, "", "Tayyib — Les bonnes tables halal de Paris et de la petite couronne",
                 "Restaurants halal à Paris et en petite couronne : tables gastronomiques, cuisines du monde (marocaine, libanaise, "
                 "indienne…) et classiques (pizza, kebab, burger, poulet frit). %d adresses avec horaires et information halal claire." % n,
-                body, None, ld, wide=True, scripts=scripts, foot_extra=foot)
+                body, None, ld, wide=True, scripts=scripts, foot_extra=foot, tool="home")
 
 
 def by_loc_dep(by_loc, key):
@@ -1663,41 +1665,46 @@ def compare_page(site):
   <button class="btn btn-primary" type="submit">{plus}<span>Ajouter</span></button>
   <button class="btn" type="button" id="cmpGeo">{locate}<span>Distances</span></button>
 </form>
-<div id="cmpResult" class="tool-out" aria-live="polite"><p class="hint">Chargement…</p></div>""".format(plus=icon("plus"), locate=icon("locate"))
+<div class="cmp-ctl">
+  <label class="sr" for="cmpFav">Ajouter depuis mes favoris</label><select id="cmpFav"></select><button type="button" class="btn" id="cmpFavAdd">Ajouter</button>
+  <label class="chip"><input type="checkbox" id="cmpDiff"><span>Seulement les différences</span></label>
+  <label class="chip"><input type="checkbox" id="cmpEmpty" checked><span>Masquer les critères inconnus partout</span></label>
+  <button type="button" class="btn" id="cmpShare">{share}<span>Partager</span></button>
+</div>
+<div id="cmpResult" class="tool-out" aria-live="polite"><p class="hint">Chargement…</p></div>""".format(plus=icon("plus"), locate=icon("locate"), share=icon("share"))
     return page(site, "comparer/", "Comparer des restaurants halal | Tayyib",
                 "Comparez jusqu’à quatre restaurants halal de Paris : prix, statut halal, alcool, horaires, services et accueil des familles.",
-                body, [("Tayyib", ""), ("Comparer", "comparer/")], index=False, tool="comparer")
+                body, [("Tayyib", ""), ("Favoris", "favoris/"), ("Comparer", "comparer/")], index=False, tool="comparer")
 
 
-def alerts_page(site):
+def alerts_form():
     types = "".join('<label class="chip"><input type="checkbox" name="type" value="%s"><span>%s</span></label>' % (v, e(l)) for v, l in (
         ("nouveau", "Nouvelles adresses"), ("certification", "Nouvelles certifications"), ("statut", "Changements de statut halal"),
         ("offre", "Promotions et menus spéciaux"), ("favori", "Changements sur mes favoris"), ("evenement", "Événements (Ramadan…)")))
-    body = tool_head("Rester informé", "Mes alertes", "Choisissez ce qui vous intéresse : nouvelles adresses près de chez vous, certifications, promotions, changements sur vos favoris.") + """
-<form class="tool-form" id="alerts">
-  <label class="sw"><input type="checkbox" name="on" role="switch"><span>Activer mes alertes</span></label>
+    return """<form class="tool-form" id="alerts">
+  <label class="sw"><input type="checkbox" name="on" role="switch"><span>Suivre les nouveautés qui me concernent</span></label>
   <div id="alertBody">
   <div class="tf-grid">
     <label>Zone<select name="zone"><option value="all">Paris et petite couronne</option><option value="near">Autour de moi</option><option value="loc">Un quartier ou une ville</option></select></label>
     <label id="alertNear">Rayon<select name="radius"><option value="1">1 km</option><option value="2">2 km</option><option value="3" selected>3 km</option><option value="5">5 km</option><option value="10">10 km</option></select></label>
     <label id="alertLoc">Quartier ou ville<select name="loc"><option value="">Choisir…</option></select></label>
-    <label>Fréquence<select name="freq"><option value="immediat">Dès qu’il y a du nouveau</option><option value="jour">Au plus une fois par jour</option><option value="semaine">Au plus une fois par semaine</option></select></label>
+    <label>Pastille sur « Plus »<select name="freq"><option value="immediat">Dès qu’il y a du nouveau</option><option value="jour">Au plus une fois par jour</option><option value="semaine">Au plus une fois par semaine</option></select></label>
   </div>
-  <fieldset class="tf-checks"><legend>Me prévenir pour</legend>{types}</fieldset>
+  <fieldset class="tf-checks"><legend>Ce qui m’intéresse</legend>%s</fieldset>
   <fieldset class="tf-checks"><legend>Catégories (aucune cochée = toutes)</legend><div id="alertCats" class="chips"></div></fieldset>
-  <label class="chip"><input type="checkbox" name="notify"><span>Notification du navigateur quand j’ouvre Tayyib</span></label>
   </div>
   <div class="tf-acts"><button class="btn btn-primary" type="submit">Enregistrer</button>
     <button class="btn" type="button" id="alertRead">Tout marquer comme lu</button>
     <button class="btn" type="button" id="alertReset">Effacer mes réglages</button></div>
-</form>
-<div id="alertsResult" class="tool-out" aria-live="polite"></div>
-<section class="p-sec"><h2>Comment ça marche</h2>
-<p>La liste est mise à jour chaque lundi. Vos réglages et votre position restent sur cet appareil : Tayyib n’a ni compte, ni adresse e-mail, ni suivi. Une pastille s’affiche sur « Alertes » quand il y a du nouveau, au rythme choisi. Pour arrêter, décochez « Activer mes alertes » ou effacez vos réglages.</p>
-<p>Vous préférez un lecteur de flux ? <a href="{feed}">Suivez les nouveautés en RSS</a>.</p></section>""".format(types=types, feed=e(site.href("nouveautes/feed.xml")))
-    return page(site, "alertes/", "Alertes : nouveaux restaurants halal et promotions | Tayyib",
-                "Soyez prévenu des nouvelles adresses halal près de chez vous, des certifications et des promotions.",
-                body, [("Tayyib", ""), ("Alertes", "alertes/")], index=False, tool="alertes")
+</form>""" % types
+
+
+def alerts_page(site):
+    """Ancienne adresse des alertes : renvoie vers « Mes nouveautés » (les liens déjà partagés restent valables)."""
+    target = site.href("nouveautes/") + "#pour-vous"
+    body = '<p class="notice">Les alertes font maintenant partie de <a href="%s">Mes nouveautés</a>.</p>' % e(target)
+    html_ = page(site, "alertes/", "Mes nouveautés | Tayyib", "Les alertes de Tayyib sont dans « Mes nouveautés ».", body, None, index=False)
+    return html_.replace("<head>", '<head>\n<meta http-equiv="refresh" content="0; url=%s">' % e(target), 1)
 
 
 def load_changes(dist):
@@ -1724,15 +1731,20 @@ def change_line(c, by_id, site):
 
 
 def nouveautes_page(site, changes, by_id):
+    """« Mes nouveautés » : réglages locaux (ce qui me concerne) et journal public des changements."""
     its = changes.get("items", [])[:80]
     lst = '<ul class="alist">%s</ul>' % "".join(change_line(c, by_id, site) for c in its) if its else (
         '<p class="empty">Le suivi des changements démarre à la prochaine mise à jour du lundi.</p>')
-    body = tool_head("Suivi", "Nouveautés", "Les adresses ajoutées, les statuts halal modifiés, les certifications vérifiées et les nouvelles offres, semaine après semaine.") + \
-        '<p><a class="btn" href="%s">Choisir mes alertes</a> <a class="lnk" href="%s">Flux RSS</a></p>%s' % (
-            e(site.href("alertes/")), e(site.href("nouveautes/feed.xml")), lst)
-    return page(site, "nouveautes/", "Nouveautés : restaurants halal ajoutés et modifiés | Tayyib",
-                "Les nouveaux restaurants halal de Paris et de la petite couronne, les certifications vérifiées et les offres.",
-                body, [("Tayyib", ""), ("Nouveautés", "nouveautes/")])
+    body = tool_head("Suivi", "Mes nouveautés", "Nouvelles adresses, statuts halal modifiés, certifications et offres : ce qui vous concerne d’abord, puis tout le journal.") + """
+<section class="p-sec" id="pour-vous" aria-labelledby="h-pv"><h2 id="h-pv">Pour vous</h2>
+<p class="hint">Vos réglages restent sur cet appareil : pas de compte, pas d’e-mail, pas de notification en arrière-plan. Les nouveautés s’affichent quand vous ouvrez Tayyib, avec une pastille sur « Plus ».</p>
+%s
+<div id="alertsResult" class="tool-out" aria-live="polite"></div></section>
+<section class="p-sec" aria-labelledby="h-all"><h2 id="h-all">Toutes les nouveautés</h2>
+<p><a class="lnk" href="%s">Suivre avec un lecteur de flux (RSS)</a></p>%s</section>""" % (alerts_form(), e(site.href("nouveautes/feed.xml")), lst)
+    return page(site, "nouveautes/", "Mes nouveautés : restaurants halal ajoutés et modifiés | Tayyib",
+                "Les nouveaux restaurants halal de Paris et de la petite couronne, les certifications vérifiées et les offres, semaine après semaine.",
+                body, [("Tayyib", ""), ("Plus", "plus/"), ("Mes nouveautés", "nouveautes/")], tool="alertes")
 
 
 def feed_xml(site, changes, by_id):
@@ -1988,6 +2000,198 @@ def shops_section(site, kind_pages, photos):
     return ('<section class="h-sec" aria-labelledby="h-shops"><div class="h-head"><div><p class="kicker">Commerces</p><h2 id="h-shops">Boucheries, boulangeries et traiteurs</h2></div></div>'
             '<p class="h-intro">Les commerces halal ont aussi leur passeport : certification, justificatifs ou simple déclaration, la fiche le dit.</p>'
             '<ul class="tiles t-street">%s</ul></section>') % tiles
+
+
+# ---------------------------------------------------------------- recherche, hubs de navigation
+
+def usearch_form(site, value="", hero=False, fid="u"):
+    """Champ de recherche universelle (restaurant, plat, cuisine, lieu, budget, moment, commerce)."""
+    return ('<form class="usearch%s" action="%s" method="get" role="search" data-usearch autocomplete="off">'
+            '<label class="sr" for="%s-q">Rechercher un restaurant, un plat, une cuisine ou un lieu</label>'
+            '<input id="%s-q" name="q" type="search" value="%s" placeholder="Couscous à Paris 19, japonais ce soir, boucherie à Saint-Denis…" enterkeyhint="search">'
+            '<button class="btn btn-primary" type="submit">%s<span>Rechercher</span></button>'
+            '<ul class="sg" id="%s-sg" role="listbox" aria-label="Suggestions" hidden></ul></form>') % (
+        " usearch-hero" if hero else "", e(site.href("recherche/")), fid, fid, e(value), icon("search"), fid)
+
+
+def recherche_page(site):
+    body = tool_head("Recherche", "Rechercher", "Un plat, une cuisine, un lieu, un budget, un moment : écrivez comme vous parlez. Chaque critère compris s’affiche et peut être retiré.") + """
+<form class="tool-form tf-search" id="rsearch" role="search" autocomplete="off" data-usearch>
+  <label class="sr" for="r-q">Votre recherche</label>
+  <input id="r-q" name="q" type="search" placeholder="Ex. : burger moins de 15 euros, marocain pour six personnes" enterkeyhint="search">
+  <button class="btn btn-primary" type="submit">{search}<span>Rechercher</span></button>
+  <ul class="sg" id="r-sg" role="listbox" aria-label="Suggestions" hidden></ul>
+</form>
+<div class="r-bar">
+  <ul class="crit" id="rChips" aria-label="Critères compris"></ul>
+  <div class="r-ctl">
+    <label>Quand ?<select id="rWhen"><option value="">Peu importe</option><option value="now">Ouvert maintenant</option><option value="at">À une date et une heure…</option></select></label>
+    <label class="sr" for="rWhenAt">Date et heure</label><input id="rWhenAt" type="datetime-local" hidden>
+    <label>Rayon<select id="rRadius"><option value="0.5">500 m</option><option value="1">1 km</option><option value="1.5">1,5 km</option><option value="3">3 km</option><option value="5">5 km</option></select></label>
+    <label>Trier par<select id="rSort"><option value="pertinence">Pertinence</option><option value="distance">Distance</option><option value="nom">Nom</option><option value="prix">Prix (si connu)</option><option value="fraicheur">Information la plus récente</option><option value="halal">Niveau de vérification halal</option></select></label>
+    <button type="button" class="btn" id="rShare">{share}<span>Partager</span></button>
+  </div>
+</div>
+<div id="rResults" class="tool-out" aria-live="polite"><p class="hint">Chargement…</p></div>
+<section class="p-sec"><h2>Comment fonctionne la recherche</h2>
+<p>Tayyib reconnaît les lieux (« Paris 19 », « Montreuil », « près de Gare de Lyon »), les plats, les cuisines, les budgets (« moins de 15 euros »), les moments (« ce soir », « dimanche midi ») et les critères (« sans alcool », « terrasse »). Un plat n’apparaît que s’il est identifié dans une source : les cuisines où il est courant sont proposées à part. Le tri par vérification halal suit l’ordre des statuts expliqué sur la page <a href="{transp}">Transparence</a> ; aucun classement ne dépend de la publicité ou des dons. Un lieu écrit (« près de… ») est situé avec le service public de géocodage de l’IGN.</p></section>""".format(
+        search=icon("search"), share=icon("share"), transp=e(site.href("transparence/")))
+    return page(site, "recherche/", "Rechercher un restaurant halal à Paris | Tayyib",
+                "Recherchez un restaurant halal à Paris par plat, cuisine, lieu, budget ou horaire.",
+                body, [("Tayyib", ""), ("Recherche", "recherche/")], index=False, tool="recherche")
+
+
+OCCASIONS = [  # (libellé, sous-titre, lien, icône) — seulement des critères appuyés sur des données réelles
+    ("Ce soir", "Ouverts à 20 h", "recherche/?q=ouvert+ce+soir", "clock"),
+    ("Tard le soir", "Après 23 h", "sel:ouverts-tard", "moon"),
+    ("En groupe", "Réservation possible", "recherche/?q=pour+8+personnes", "family"),
+    ("Table gastronomique", "Pour une occasion", "sel:tables-gastronomiques", "star"),
+    ("Le dimanche", "Ouverts le dimanche", "sel:dimanche", "sun"),
+    ("En terrasse", "Aux beaux jours", "sel:terrasse", "sun"),
+    ("Livraison", "Chez vous", "sel:livraison", "route"),
+]
+
+
+def occasions_html(site, sel_pages, events):
+    out = []
+    for label, sub, target, ic in OCCASIONS:
+        if target.startswith("sel:"):
+            if target[4:] not in sel_pages:
+                continue
+            href = site.href(sel_pages[target[4:]])
+        else:
+            href = site.href(target)
+        out.append('<li><a class="tool-card" href="%s">%s<strong>%s</strong><small>%s</small></a></li>' % (e(href), icon(ic), e(label), e(sub)))
+    ram = (events or {}).get("ramadan")
+    if ram and event_active(ram) is not False:
+        win = "" if event_active(ram) else ' data-window-from="%s" data-window-to="%s" hidden' % (e(ram.get("from", "")), e(ram.get("to", "")))
+        out.append('<li%s><a class="tool-card tc-season" href="%s">%s<strong>Iftar et Ramadan</strong><small>Menus, horaires</small></a></li>' % (
+            win, e(site.href("ramadan/")), icon("moon")))
+    return '<ul class="tool-cards">%s</ul>' % "".join(out)
+
+
+def shortcuts_html(site, sel_pages):
+    sc = [("Autour de moi", "carte/?pres=1", "locate"), ("Ouverts maintenant", "carte/?ouvert=1", "clock"),
+          ("Halal vérifié", "carte/?statut=verifie", "star"), ("Petit budget", "budget/?t=0-15", "euro"),
+          ("Sans alcool confirmé", "recherche/?q=sans+alcool", "heart"),
+          ("En famille", sel_pages.get("en-famille") or "on-mange-quoi/", "family")]
+    return '<ul class="shortcuts">%s</ul>' % "".join(
+        '<li><a class="sc" href="%s">%s<span>%s</span></a></li>' % (e(site.href(h)), icon(ic), e(l)) for l, h, ic in sc)
+
+
+def decouvrir_page(site, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, guides, events, kind_pages, photos):
+    loc_pages, cuisine_pages = ctx["loc_pages"], ctx["cuisine_pages"]
+    loc_count = {k: len(its) for (k, _n), its in by_loc.items()}
+    plats = load_data_file("plats.json", {}).get("plats", {})
+    dish_chips = "".join('<a class="chip" href="%s?q=%s">%s</a>' % (e(site.href("plats/")), e(urllib.parse.quote(d)), e(d)) for d in POPULAR_DISHES)
+    fam_sorted = lambda fam: sorted([c for c in cuisine_pages if CUISINES[c][3] == fam], key=lambda c: slugify(CUISINES[c][1]))
+    monde = [(CUISINES[c][1], site.href(cuisine_pages[c]), len(by_cuisine[c])) for c in fam_sorted("monde")]
+    classiques = [(CUISINES[c][1], site.href(cuisine_pages[c]), len(by_cuisine[c])) for c in fam_sorted("classique")]
+    budgets = "".join('<a class="chip" href="%s?t=%s">%s</a>' % (e(site.href("budget/")), v, e(l)) for v, l in BUDGETS)
+    sels = [(s[1], site.href(sel_pages[s[0]]), len(sel_items[s[0]])) for s in SELECTIONS if s[0] in sel_pages]
+    paris = sorted([k for k in loc_pages if k.startswith("paris-")], key=paris_sort)
+    villes = sorted([k for k in loc_pages if not k.startswith("paris-")], key=lambda k: slugify(loc_name[k]))
+    shops = [(KINDS[k][1], site.href(path), n) for k, (path, n) in (kind_pages or {}).items()]
+    body = tool_head("Découvrir", "Découvrir", "Par plat, par cuisine, par budget, en famille, selon l’occasion : toutes les façons de trouver où manger.") + \
+        usearch_form(site, fid="d") + """
+<section class="p-sec" aria-labelledby="d-plats"><h2 id="d-plats">Par plat</h2><p class="chips">{dish_chips}</p>
+<p><a class="lnk" href="{plats}">Chercher un autre plat</a> · {nplats} plats reconnus, avec leurs synonymes</p></section>
+<section class="p-sec" aria-labelledby="d-monde"><h2 id="d-monde">Cuisines du monde</h2>{monde}</section>
+<section class="p-sec" aria-labelledby="d-cl"><h2 id="d-cl">Les classiques</h2>{classiques}</section>
+<section class="p-sec" aria-labelledby="d-bud"><h2 id="d-bud">Par budget</h2><p class="chips">{budgets}</p>
+<p class="hint">Prix moyens vérifiés, menus en cours et fourchettes estimées sont toujours séparés.</p></section>
+<section class="p-sec" aria-labelledby="d-fam"><h2 id="d-fam">En famille</h2>
+<p>Chaises hautes, menu enfant, table à langer, accès poussette, espace de jeux, grandes tables, parking, ambiance calme, réservation de groupe, accessibilité : chaque équipement se choisit séparément.</p>
+<p class="chips"><a class="chip" href="{omq}">Choisir mes équipements dans « On mange quoi ? »</a>{fam_sel}</p></section>
+<section class="p-sec" aria-labelledby="d-occ"><h2 id="d-occ">Selon l’occasion</h2>{occasions}</section>
+<section class="p-sec" aria-labelledby="d-sel"><h2 id="d-sel">Sélections</h2>{sels}</section>
+<section class="p-sec" aria-labelledby="d-gui"><h2 id="d-gui">Guides</h2>{guides}<p><a class="lnk" href="{guides_href}">Tous les guides</a></p></section>
+{shops}
+<section class="p-sec" aria-labelledby="d-paris"><h2 id="d-paris">Paris, par arrondissement</h2>{paris}</section>
+<section class="p-sec" aria-labelledby="d-pc"><h2 id="d-pc">Petite couronne</h2>{villes}</section>""".format(
+        dish_chips=dish_chips, plats=e(site.href("plats/")), nplats=len(plats), monde=text_links(monde), classiques=text_links(classiques),
+        budgets=budgets, omq=e(site.href("on-mange-quoi/")),
+        fam_sel=('<a class="chip" href="%s">Restaurants avec des équipements renseignés</a>' % e(site.href(sel_pages["en-famille"]))) if "en-famille" in sel_pages else "",
+        occasions=occasions_html(site, sel_pages, events), sels=text_links(sels),
+        guides=guide_cards(site, list(guides)[:3], photos), guides_href=e(site.href("guides/")),
+        shops=('<section class="p-sec" aria-labelledby="d-shops"><h2 id="d-shops">Boucheries, boulangeries et traiteurs</h2>%s</section>' % text_links(shops)) if shops else "",
+        paris=text_links([(loc_name[k], site.href(loc_pages[k]), loc_count.get(k, 0)) for k in paris]),
+        villes=text_links([(loc_name[k], site.href(loc_pages[k]), loc_count.get(k, 0)) for k in villes]))
+    return page(site, "decouvrir/", "Découvrir les restaurants halal de Paris : plats, cuisines, budgets, occasions | Tayyib",
+                "Trouvez un restaurant halal à Paris par plat, cuisine du monde, budget, occasion ou quartier, et des équipements pour les familles.",
+                body, [("Tayyib", ""), ("Découvrir", "decouvrir/")], tool="decouvrir")
+
+
+def favoris_page(site):
+    body = tool_head("Favoris", "Mes favoris", "Vos adresses enregistrées, rangées en collections, à comparer ou à partager. Tout reste sur cet appareil.") + """
+<div class="fav-top">
+  <div class="chips" id="favTabs" role="tablist" aria-label="Collections"></div>
+  <div class="tf-acts">
+    <a class="btn" href="{cmp}">{scale}<span>Comparateur <span id="favCmpN"></span></span></a>
+    <button type="button" class="btn" id="favShare">{share}<span>Partager</span></button>
+    <button type="button" class="btn" id="favExport">{dl}<span>Exporter</span></button>
+    <label class="btn" for="favImport">{plus}<span>Importer</span></label><input type="file" id="favImport" accept="application/json,.json" class="sr">
+  </div>
+</div>
+<form class="tool-form tf-search" id="favNew"><label class="sr" for="favNewName">Nom de la nouvelle collection</label>
+  <input id="favNewName" name="name" maxlength="40" placeholder="Nouvelle collection (ex. : Près du travail)"><button class="btn" type="submit">{plus}<span>Créer</span></button></form>
+<p class="chips" id="favSuggest"></p>
+<div id="favShared" class="tool-out"></div>
+<div id="favList" class="tool-out" aria-live="polite"><p class="hint">Chargement…</p></div>
+<section class="p-sec"><h2>Bon à savoir</h2><p>Les favoris, collections et la liste à comparer sont enregistrés dans ce navigateur seulement. Exportez-les pour les retrouver sur un autre appareil ; l’import vérifie le fichier avant de l’ajouter, sans rien effacer.</p></section>""".format(
+        cmp=e(site.href("comparer/")), scale=icon("scale"), share=icon("share"), dl=icon("download"), plus=icon("plus"))
+    return page(site, "favoris/", "Mes favoris | Tayyib", "Vos restaurants halal favoris, en collections.", body,
+                [("Tayyib", ""), ("Favoris", "favoris/")], index=False, tool="favoris")
+
+
+def reglages_page(site, cuisine_pages):
+    budgets = "".join('<option value="%s">%s</option>' % (v, e(l)) for v, l in BUDGETS)
+    cuis = "".join('<label class="chip"><input type="checkbox" name="cuisines" value="%s"><span>%s</span></label>' % (e(c), e(CUISINES[c][1]))
+                   for c in sorted(cuisine_pages, key=lambda c: slugify(CUISINES[c][1])))
+    fam = "".join('<label class="chip"><input type="checkbox" name="fam" value="%s"><span>%s</span></label>' % (k, e("Ambiance calme" if k == "calme" else l)) for k, l in FAMILY)
+    body = tool_head("Réglages", "Mes préférences", "Enregistrées sur cet appareil, elles préremplissent les recherches. Vous pouvez toujours les changer pour une recherche.") + """
+<form class="tool-form" id="prefs">
+  <div class="tf-grid">
+    <label>Budget habituel par personne<select name="budget"><option value="">Aucun</option>{budgets}</select></label>
+    <label>Exigence halal<select name="halal"><option value="all">Toutes les adresses</option><option value="declared">Déclaré par le restaurateur ou vérifié</option><option value="verified">Vérifié par Tayyib uniquement</option></select></label>
+    <label>Rayon de recherche<select name="radius"><option value="0.5">500 m</option><option value="1">1 km</option><option value="2">2 km</option><option value="5">5 km</option></select></label>
+    <label>Apparence<select name="theme"><option value="auto">Comme l’appareil</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
+  </div>
+  <fieldset class="tf-checks"><legend>Alcool</legend><label class="chip"><input type="checkbox" name="noalc"><span>Je préfère les adresses sans alcool confirmé</span></label></fieldset>
+  <fieldset class="tf-checks"><legend>Besoins des familles</legend>{fam}</fieldset>
+  <details class="tf-adv"><summary>Cuisines favorites</summary><fieldset class="tf-checks"><legend class="sr">Cuisines favorites</legend>{cuis}</fieldset></details>
+  <p class="field-err" id="prefsMsg" role="status"></p>
+  <div class="tf-acts"><button class="btn btn-primary" type="submit">Enregistrer</button><button class="btn" type="button" id="prefsReset">Réinitialiser</button></div>
+</form>
+<section class="p-sec"><h2>Mes données</h2><p>Favoris, collections, comparaison, historique de recherche, préférences et réglages des nouveautés restent dans ce navigateur. Rien n’est envoyé à Tayyib.</p>
+<p><button type="button" class="btn" id="wipeAll">Effacer toutes mes données sur cet appareil</button></p></section>""".format(budgets=budgets, cuis=cuis, fam=fam)
+    return page(site, "reglages/", "Réglages | Tayyib", "Vos préférences de recherche sur Tayyib.", body,
+                [("Tayyib", ""), ("Plus", "plus/"), ("Réglages", "reglages/")], index=False, tool="reglages")
+
+
+def plus_page(site, kind_pages):
+    groups = [
+        ("Suivre", [("nouveautes/", "bell", "Mes nouveautés", "Nouvelles adresses, statuts, offres")]),
+        ("Commerces halal", [(path, "pin", KINDS[k][1], count_txt(n)) for k, (path, n) in (kind_pages or {}).items()]),
+        ("Comprendre", [("transparence/", "star", "Transparence halal", "Comment Tayyib vérifie"),
+                        ("guides/", "list", "Guides", "Où manger, selon les quartiers")]),
+        ("Participer", [("proposer/", "plus", "Contribuer", "Ajouter, signaler, compléter une fiche")]),
+        ("Mon appareil", [("reglages/", "sliders", "Réglages", "Préférences, apparence, mes données")]),
+        ("Informations", [("mentions-legales.html", "globe", "Mentions légales", ""), ("confidentialite.html", "globe", "Confidentialité", "")]),
+    ]
+    out = []
+    for title, links in groups:
+        if not links:
+            continue
+        out.append('<section class="p-sec"><h2>%s</h2><ul class="tool-cards">%s</ul></section>' % (e(title), "".join(
+            '<li><a class="tool-card" href="%s">%s<strong>%s</strong>%s</a></li>' % (e(site.href(h)), icon(ic), e(l), ('<small>%s</small>' % e(sub)) if sub else "")
+            for h, ic, l, sub in links)))
+    if site.donate:
+        out.append(donate_box(site))
+    body = tool_head("Plus", "Plus", "Nouveautés, commerces, transparence, contribution et réglages.") + "".join(out)
+    return page(site, "plus/", "Plus : nouveautés, commerces halal, transparence | Tayyib",
+                "Nouveautés, boucheries, boulangeries et traiteurs halal, transparence halal, contribution et réglages.",
+                body, [("Tayyib", ""), ("Plus", "plus/")])
 
 
 # ---------------------------------------------------------------- assemblage
@@ -2296,6 +2500,12 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
     files["plats/"] = plats_page(site)
     files["comparer/"] = compare_page(site)
     files["alertes/"] = alerts_page(site)
+    files["recherche/"] = recherche_page(site)
+    files["favoris/"] = favoris_page(site)
+    files["reglages/"] = reglages_page(site, cuisine_pages)
+    files["plus/"] = plus_page(site, kind_pages)
+    files["decouvrir/"] = decouvrir_page(site, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, guides, events, kind_pages, photos)
+    sitemap += [("decouvrir/", True), ("plus/", True)]
     sitemap += [("on-mange-quoi/", True), ("budget/", True), ("plats/", True)]
     if events.get("ramadan"):
         files["ramadan/"] = ramadan_page(site, events["ramadan"], items, sel_items, sel_pages)

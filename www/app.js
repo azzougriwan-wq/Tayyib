@@ -228,6 +228,7 @@
     if (f.fam.size && !Array.from(f.fam).every(function (k) { return famOk(it, k); })) return false;
     if (f.alcohol !== 'any') { var al = HAL.alcohol(it).value; if (f.alcohol === 'no' ? al !== false : al !== true) return false; }
     if (f.favOnly && !state.favs.has(it.id)) return false;
+    if (f.zone && !(it.lat >= f.zone[0] && it.lat <= f.zone[2] && it.lon >= f.zone[1] && it.lon <= f.zone[3])) return false;
     if (f.openNow) { var s = H.status(it._week, now); if (!s || !s.open) return false; }
     return true;
   }
@@ -240,7 +241,13 @@
     var now = H.parisNow();
     if (state.userPos) res.forEach(function (it) { it._d = distance(state.userPos, it); });
     var byName = function (a, b) { return a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }); };
+    var RANK = LEVELS;
     if (state.sort === 'distance' && state.userPos) res.sort(function (a, b) { return a._d - b._d; });
+    else if (state.sort === 'price') {
+      var pv = function (it) { var pm = it.prixMoyen && typeof it.prixMoyen === 'object' ? it.prixMoyen.v : it.prixMoyen; return typeof pm === 'number' ? pm : { lt15: 10, '15-30': 22, gt30: 40 }[it.price] || 999; };
+      res.sort(function (a, b) { return pv(a) - pv(b) || byName(a, b); });
+    } else if (state.sort === 'fresh') res.sort(function (a, b) { return String(b.verifie || b.menuDate || '').localeCompare(String(a.verifie || a.menuDate || '')) || byName(a, b); });
+    else if (state.sort === 'halal') res.sort(function (a, b) { return RANK.indexOf(a.halal) - RANK.indexOf(b.halal) || byName(a, b); });
     else if (state.sort === 'open') {
       res.forEach(function (it) { var s = H.status(it._week, now); it._o = s ? (s.open ? 0 : 1) : 2; });
       res.sort(function (a, b) { return a._o - b._o || (state.userPos ? a._d - b._d : byName(a, b)); });
@@ -248,6 +255,8 @@
     state.results = res;
     state.shown = PAGE;
     syncChips();
+    renderActive();
+    writeUrl();
     renderList();
     renderMarkers();
   }
@@ -261,6 +270,45 @@
     badge.hidden = n === 0;
     badge.textContent = n;
     $('#nearChip').classList.toggle('is-on', !!state.userPos);
+  }
+  /* Filtres actifs, chacun supprimable */
+  function renderActive() {
+    var f = state.filters, out = [];
+    function add(label, fn) { out.push({ label: label, fn: fn }); }
+    if (f.q) add('« ' + f.q + ' »', function () { f.q = ''; $('#q').value = ''; $('#qClear').hidden = true; });
+    f.kinds.forEach(function (k) { add(t('kind.' + k), function () { f.kinds.delete(k); }); });
+    f.cuisines.forEach(function (c) { add(t('cuisine.' + c), function () { f.cuisines.delete(c); }); });
+    f.prices.forEach(function (p) { add(t('price.' + p), function () { f.prices.delete(p); }); });
+    f.levels.forEach(function (l) { add(t('level.' + l), function () { f.levels.delete(l); }); });
+    f.deps.forEach(function (d) { add(t('dep.' + d), function () { f.deps.delete(d); }); });
+    f.fam.forEach(function (k) { add(t('fam.' + k), function () { f.fam.delete(k); }); });
+    ['openNow', 'terrace', 'takeaway', 'delivery', 'reservation', 'wheelchair', 'favOnly'].forEach(function (k) {
+      if (f[k]) add(t({ openNow: 'chip.open', favOnly: 'chip.favs' }[k] || 'attr.' + k), function () { f[k] = false; });
+    });
+    if (f.alcohol !== 'any') add(t('alcohol.' + f.alcohol), function () { f.alcohol = 'any'; });
+    if (f.zone) add(t('map.zoneOn'), function () { f.zone = null; });
+    var ul = $('#activeF');
+    ul.hidden = !out.length;
+    ul.innerHTML = out.map(function (o, i) {
+      return '<li><span>' + esc(o.label) + '</span><button type="button" data-rm="' + i + '" aria-label="' + esc(t('filters.remove', { x: o.label })) + '">×</button></li>';
+    }).join('') + (out.length > 1 ? '<li class="af-reset"><button type="button" data-rm="all">' + esc(t('filters.reset')) + '</button></li>' : '');
+    ul._fns = out.map(function (o) { return o.fn; });
+  }
+  /* L'adresse de la page reflète les filtres : elle se partage telle quelle */
+  function writeUrl() {
+    if (IS_NATIVE || !history.replaceState || !state.urlRead) return;
+    var f = state.filters, p = new URLSearchParams();
+    if (f.q) p.set('q', f.q);
+    if (f.openNow) p.set('ouvert', '1');
+    if (f.cuisines.size) p.set('cuisine', Array.from(f.cuisines).join(','));
+    if (f.prices.size) p.set('prix', Array.from(f.prices).join(','));
+    if (f.levels.size) p.set('statut', Array.from(f.levels).join(','));
+    if (f.kinds.size) p.set('type', Array.from(f.kinds).join(','));
+    if (f.fam.size) p.set('famille', Array.from(f.fam).join(','));
+    if (f.alcohol !== 'any') p.set('alcool', f.alcohol);
+    if (state.sort !== 'name') p.set('tri', state.sort);
+    var qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
   }
   function toggleChip(name) {
     var f = state.filters;
@@ -370,17 +418,41 @@
 
   /* ---------- Carte ---------- */
   function hasLeaflet() { return typeof window.L !== 'undefined' && window.L.map; }
+  /* Leaflet n'est chargé qu'une fois la liste affichée : la liste reste utilisable sans la carte */
+  var leafletPromise = null;
+  function loadLeaflet() {
+    if (hasLeaflet()) return Promise.resolve();
+    if (leafletPromise) return leafletPromise;
+    function css(href) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
+    function js(src) {
+      return new Promise(function (ok, ko) { var t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = ko; document.body.appendChild(t); });
+    }
+    css(ROOT + 'vendor/leaflet.css'); css(ROOT + 'vendor/MarkerCluster.css');
+    leafletPromise = js(ROOT + 'vendor/leaflet.js').then(function () { return js(ROOT + 'vendor/leaflet.markercluster.js').catch(function () { /* sans regroupement */ }); });
+    return leafletPromise;
+  }
+  function mapFailed(msg) {
+    var el = $('#mapFail'); el.textContent = msg; el.hidden = false;
+  }
   function initMap() {
-    if (state.map || !hasLeaflet()) return;
+    if (state.map) return;
+    if (!hasLeaflet()) {
+      loadLeaflet().then(initMap, function () { mapFailed(t('map.fail')); if (!window.matchMedia('(min-width: 960px)').matches) setView('list'); });
+      return;
+    }
     var mapEl = $('#map');
     if (!mapEl.offsetWidth) return;
     var tiles = CFG.tiles || {};
     var map = L.map(mapEl, { zoomControl: false, attributionControl: true }).setView([48.8566, 2.3522], 12);
     map.attributionControl.setPrefix('');
     L.control.zoom({ position: 'bottomright' }).addTo(map);
+    var tileErrors = 0;
     L.tileLayer(tiles.url || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: tiles.maxZoom || 19, attribution: tiles.attribution || '&copy; OpenStreetMap'
-    }).addTo(map);
+    }).on('tileerror', function () { if (++tileErrors === 6) mapFailed(t('map.tiles')); }).addTo(map);
+    // « Rechercher dans cette zone » apparaît quand la personne déplace la carte
+    map.on('dragend zoomend', function (e) { if (state.mapReady && !state.programMove) $('#zoneBtn').hidden = false; state.programMove = false; });
+    setTimeout(function () { state.mapReady = true; }, 800);
     state.cluster = L.markerClusterGroup ? L.markerClusterGroup({
       showCoverageOnHover: false, maxClusterRadius: 48, chunkedLoading: true, spiderfyOnMaxZoom: true,
       iconCreateFunction: function (c) {
@@ -398,7 +470,7 @@
     var cls = VERIFIED.indexOf(it.halal) >= 0 ? 'pin-verified' : (it.kind !== 'restaurant' ? 'pin-shop' : 'pin-resto');
     var fav = state.favs.has(it.id), key = cls + (fav ? '-f' : '');
     if (!state.iconCache[key]) {
-      state.iconCache[key] = L.divIcon({ className: 'pin ' + cls + (fav ? ' is-fav' : ''), iconSize: [22, 22] });
+      state.iconCache[key] = L.divIcon({ className: 'pin ' + cls + (fav ? ' is-fav' : ''), iconSize: [26, 26] });
     }
     return state.iconCache[key];
   }
@@ -720,6 +792,21 @@
 
   /* ---------- Événements ---------- */
   function bind() {
+    $('#activeF').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rm]'); if (!b) return;
+      var ul = $('#activeF');
+      if (b.getAttribute('data-rm') === 'all') { state.filters = defaultFilters(); $('#q').value = ''; $('#qClear').hidden = true; }
+      else ul._fns[+b.getAttribute('data-rm')]();
+      applyFilters();
+    });
+    $('#zoneBtn').addEventListener('click', function () {
+      if (!state.map) return;
+      var b = state.map.getBounds();
+      state.filters.zone = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()];
+      $('#zoneBtn').hidden = true;
+      state.programMove = true;
+      applyFilters();
+    });
     var q = $('#q'), qClear = $('#qClear');
     var onSearch = debounce(function () { state.filters.q = q.value; applyFilters(); }, 140);
     q.addEventListener('input', function () { qClear.hidden = !q.value; onSearch(); });
@@ -819,7 +906,7 @@
   /* Liens venus de la page d'accueil : ?q=burger, ?ouvert=1, ?pres=1, ?vue=liste */
   function applyUrlParams() {
     var p;
-    try { p = new URLSearchParams(location.search); } catch (e) { return; }
+    try { p = new URLSearchParams(location.search); } catch (e) { state.urlRead = true; return; }
     var q = p.get('q');
     if (q) {
       var input = $('#q');
@@ -828,6 +915,16 @@
       state.filters.q = q;
       applyFilters();
     }
+    state.urlRead = true;
+    var f = state.filters;
+    function set(param, key, allowed) {
+      (p.get(param) || '').split(',').forEach(function (v) { if (v && (!allowed || allowed.indexOf(v) !== -1)) f[key].add(v); });
+    }
+    if (p.get('statut') === 'verifie') VERIFIED.forEach(function (l) { f.levels.add(l); }); else set('statut', 'levels', LEVELS);
+    set('prix', 'prices', PRICES); set('cuisine', 'cuisines'); set('type', 'kinds', KINDS); set('famille', 'fam', FAMILY);
+    if (['no', 'yes'].indexOf(p.get('alcool')) !== -1) f.alcohol = p.get('alcool');
+    if (p.get('tri') && $('#sort').querySelector('option[value="' + p.get('tri') + '"]:not([disabled])')) { state.sort = p.get('tri'); $('#sort').value = state.sort; }
+    applyFilters();
     if (p.get('ouvert') && !state.filters.openNow) toggleChip('openNow');
     if (p.get('vue') === 'liste' || q) setView('list');
     if (p.get('pres')) locate();

@@ -17,8 +17,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="vendor/MarkerCluster.css">
 <link rel="stylesheet" href="styles.css">
 <script>
   try { var th = JSON.parse(localStorage.getItem('tayyib.theme') || '"auto"');
@@ -72,7 +70,7 @@
         <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-i18n-ph="search.ph" placeholder="Nom, cuisine, ville…">
         <button type="button" id="qClear" class="q-clear" hidden data-i18n-aria="aria.clear" aria-label="Effacer"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
       </label>
-      <button type="button" class="btn-filter" id="filtersBtn">
+      <button type="button" class="btn-filter" id="filtersBtn" data-i18n-aria="btn.filters" aria-label="Filtres">
         <svg aria-hidden="true"><use href="#i-sliders"/></svg>
         <span data-i18n="btn.filters">Filtres</span>
         <span class="n-badge" id="fCount" hidden></span>
@@ -88,6 +86,7 @@
       <button type="button" class="chip" data-chip="noAlcohol" aria-pressed="false"><span data-i18n="chip.noalcohol">Sans alcool</span></button>
       <button type="button" class="chip" data-chip="favOnly" aria-pressed="false"><svg aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="chip.favs">Favoris</span></button>
     </div>
+    <ul class="active-f" id="activeF" aria-label="Filtres actifs" hidden></ul>
   </header>
 
   <main class="panes" id="panes" data-view="map">
@@ -99,6 +98,9 @@
             <option value="name" data-i18n="sort.name">Nom</option>
             <option value="open" data-i18n="sort.open">Ouverts d’abord</option>
             <option value="distance" data-i18n="sort.distance" disabled>Distance</option>
+            <option value="price" data-i18n="sort.price">Prix (si connu)</option>
+            <option value="fresh" data-i18n="sort.fresh">Information la plus récente</option>
+            <option value="halal" data-i18n="sort.halal">Niveau de vérification halal</option>
           </select>
         </label>
       </div>
@@ -106,7 +108,10 @@
       <a class="seo-link" id="seoLink" href="halal/" data-i18n="list.browse">Tous les restaurants halal par ville, arrondissement et cuisine</a>
     </section>
     <section class="pane-map" id="mapPane">
+      <h1 class="sr" data-i18n="app.h1">Carte des restaurants halal à Paris et en petite couronne</h1>
       <div id="map" role="region" aria-label="Carte"></div>
+      <button type="button" class="zone-btn" id="zoneBtn" hidden data-i18n="map.zone">Rechercher dans cette zone</button>
+      <p class="map-fail" id="mapFail" role="status" hidden></p>
       <p class="map-count" id="mapCount" aria-hidden="true"></p>
       <button type="button" class="map-locate" id="mapLocate" data-i18n-aria="btn.near" aria-label="Autour de moi"><svg aria-hidden="true"><use href="#i-locate"/></svg></button>
     </section>
@@ -118,8 +123,6 @@
 <dialog id="menu" class="sheet" tabindex="-1"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="vendor/leaflet.js"></script>
-<script src="vendor/leaflet.markercluster.js"></script>
 <script src="config.js"></script>
 <script src="i18n.js"></script>
 <script src="hours.js"></script>

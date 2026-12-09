@@ -39,3 +39,11 @@ assert.strictEqual(T.parseGuests('4'), 4);
 assert.strictEqual(T.parseGuests('0'), null);
 assert.strictEqual(T.parseGuests('2.5'), null);
 console.log('tools.js : recherche par plat et budget OK');
+// Import de favoris : format validé, identifiants inconnus ignorés
+const byId = { a1: {}, b2: {} };
+assert.ok(T.validateImport({ app: 'autre' }, byId).error);
+assert.ok(T.validateImport({ app: 'tayyib', version: 1, favs: 'x' }, byId).error);
+const v = T.validateImport({ app: 'tayyib', version: 1, favs: ['a1', 'zz', '<script>'], collections: [{ name: '  En   famille ', ids: ['b2', 'nope'] }, { name: '', ids: [] }] }, byId);
+assert.deepStrictEqual(v.favs, ['a1']); assert.strictEqual(v.skipped, 2);
+assert.deepStrictEqual(v.collections, [{ name: 'En famille', ids: ['b2'] }]);
+console.log('tools.js : import des favoris OK');
