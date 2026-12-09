@@ -63,9 +63,10 @@
     (items || []).forEach(function (it) {
       if (out.length < 8 && norm(it.name).indexOf(t) >= 0) out.push({ type: 'r', it: it, label: it.name });
     });
+    if (t.length >= 3) out.push({ type: 'p', label: q.value.trim() });
     if (!out.length) { sugg.hidden = true; sugg.innerHTML = ''; return; }
     sugg.innerHTML = out.map(function (o, i) {
-      var sub = o.type === 'c' ? 'Type de cuisine' : esc(o.it.loc || '');
+      var sub = o.type === 'c' ? 'Type de cuisine' : o.type === 'p' ? 'Chercher ce plat sur les cartes' : esc(o.it.loc || '');
       return '<li role="option"><button type="button" data-i="' + i + '"><strong>' + esc(o.label) + '</strong><small>' + sub + '</small></button></li>';
     }).join('');
     sugg._opts = out;
@@ -77,6 +78,7 @@
     var nq = norm(q.value);
     if (!o && nq.indexOf('gastro') === 0 && D.sel && D.sel['tables-gastronomiques']) { go(D.sel['tables-gastronomiques']); return; }
     if (o && o.type === 'r' && o.it.page) { go(o.it.page); return; }
+    if (o && o.type === 'p') { go('plats/?q=' + encodeURIComponent(o.label)); return; }
     var c = o && o.type === 'c' ? o.c : cuisineFor(q.value);
     var w = where.value, lk = w.indexOf('l:') === 0 ? w.slice(2) : '', dk = w.indexOf('d:') === 0 ? w.slice(2) : '';
     if (c && lk) { go(D.cl[lk + '|' + c.k] || D.locs[lk]); return; }
@@ -96,7 +98,7 @@
       chosen = sugg._opts[+b.getAttribute('data-i')];
       q.value = chosen.label;
       sugg.hidden = true;
-      if (chosen.type === 'r') route();
+      if (chosen.type === 'r' || chosen.type === 'p') route();
       else where.focus();
     });
     document.addEventListener('click', function (e) { if (!form.contains(e.target)) sugg.hidden = true; });

@@ -135,6 +135,21 @@
       "id": 4828213,
       "author": "Polina Tankilevitch",
       "alt": "Bowls de légumes frais"
+    },
+    "boucherie": {
+      "id": 37936224,
+      "alt": "Un boucher prépare des morceaux de viande fraîche",
+      "author": "Betül Üstün"
+    },
+    "boulangerie": {
+      "id": 2245295,
+      "alt": "Croissants et viennoiseries dans une boulangerie",
+      "author": "Dmitry Zvolskiy"
+    },
+    "traiteur": {
+      "id": 2291367,
+      "alt": "Plats cuisinés dans des chauffe-plats d'un buffet",
+      "author": "Pexels"
     }
   }
 }

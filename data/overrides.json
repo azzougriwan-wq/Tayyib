@@ -1,5 +1,5 @@
 {
-  "_aide": "Corrections manuelles appliquées après chaque mise à jour. 'remove' : identifiants à masquer. 'edit' : champs à corriger par identifiant (ex. n123456). 'add' : restaurants absents d'OpenStreetMap ; sans lat/lon, la position est trouvée à partir de l'adresse. Champs utiles : src (lien de la source qui indique le halal), srcName (nom de la source), note (une phrase de présentation), gastro (true = sélection « Tables gastronomiques »). Voir le README.",
+  "_aide": "Corrections manuelles appliquées après chaque mise à jour. 'remove' : identifiants à masquer. 'edit' : champs à corriger par identifiant (ex. n123456). 'add' : restaurants absents d'OpenStreetMap ; sans lat/lon, la position est trouvée à partir de l'adresse. Champs utiles : src (lien de la source qui indique le halal), srcName (nom de la source), note (une phrase de présentation), gastro (true = sélection « Tables gastronomiques »). Voir le README. Transparence halal (champ halal) : certification (certificat vu par Tayyib, avec certBody = organisme et verifie = date AAAA-MM-JJ), fournisseurs (justificatifs fournisseurs vus, avec verifie), declare (le restaurateur l'affirme, avec src), partiel (certains produits seulement, avec partielNote), non_verifie. contradictoire (informations contradictoires, vérification en cours). Une vérification de plus de 12 mois, ou un certificat échu (passport.certUntil), redevient « non vérifiée ». Autres champs : passport (passeport halal), family (sorties en famille), dishes + menuDate (carte et prix vérifiés), prixMoyen, offers (offres datées), ohRamadan. Exemples dans le README ; contrôle automatique par scripts/check_data.py.",
   "remove": [],
   "edit": {
     "n840870728": {
@@ -11,7 +11,8 @@
       "price": "gt30",
       "note": "Cuisine française gastronomique dans un cadre feutré, à deux pas des Champs-Élysées.",
       "src": "https://www.restaurantleconfidentiel.fr/",
-      "srcName": "site du restaurant"
+      "srcName": "site du restaurant",
+      "halal": "declare"
     },
     "n6655614255": {
       "cuisines": [
@@ -48,7 +49,8 @@
       "note": "Cuisine française gastronomique halal dans une salle contemporaine du 11e.",
       "website": "http://lejumeyrah.fr/",
       "src": "http://lejumeyrah.fr/",
-      "srcName": "site du restaurant"
+      "srcName": "site du restaurant",
+      "halal": "declare"
     },
     {
       "id": "x-laffame",
@@ -64,7 +66,8 @@
       "note": "Bistrot gastronomique : cuisine française de saison, viandes certifiées halal selon le restaurant.",
       "website": "https://laffame-paris.fr/",
       "src": "https://laffame-paris.fr/",
-      "srcName": "site du restaurant"
+      "srcName": "site du restaurant",
+      "halal": "declare"
     },
     {
       "id": "x-tomahawk",
@@ -82,7 +85,8 @@
       "price": "gt30",
       "note": "Steakhouse : viandes d'exception maturées et fumées, touches asiatiques, sans alcool.",
       "src": "https://www.sortiraparis.com/en/where-to-eat-in-paris/restaurant/articles/290350-tomahawk-the-halal-restaurant-for-exceptional-meats-in-courbevoie",
-      "srcName": "Sortiraparis"
+      "srcName": "Sortiraparis",
+      "halal": "non_verifie"
     },
     {
       "id": "x-new-jawad",
@@ -98,7 +102,8 @@
       "alcohol": true,
       "note": "Grande table indo-pakistanaise près de la tour Eiffel : tandoori, curry, biryani.",
       "src": "https://www.zabihah.com/restaurants/cb5c15b2-7767-11ef-95ae-6045bdeb9f57/new-jawad-paris-le-de-france",
-      "srcName": "Zabihah"
+      "srcName": "Zabihah",
+      "halal": "non_verifie"
     },
     {
       "id": "x-al-ajami",
@@ -112,7 +117,8 @@
       "type": "restaurant",
       "note": "Table libanaise du Triangle d'or : mezzés, grillades.",
       "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/",
-      "srcName": "Le Bonbon"
+      "srcName": "Le Bonbon",
+      "halal": "non_verifie"
     },
     {
       "id": "x-lhomme-bleu",
@@ -127,7 +133,8 @@
       "type": "restaurant",
       "note": "Couscous et tajines dans un décor berbère, à Oberkampf.",
       "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/",
-      "srcName": "Le Bonbon"
+      "srcName": "Le Bonbon",
+      "halal": "non_verifie"
     },
     {
       "id": "x-mayfair-garden",
@@ -141,7 +148,8 @@
       "type": "restaurant",
       "note": "Restaurant indien du 16e, près du Trocadéro.",
       "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/",
-      "srcName": "Le Bonbon"
+      "srcName": "Le Bonbon",
+      "halal": "non_verifie"
     },
     {
       "id": "x-dragon-wok",
@@ -155,7 +163,8 @@
       "type": "restaurant",
       "note": "Restaurant asiatique de l'avenue de Flandre.",
       "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/",
-      "srcName": "Le Bonbon"
+      "srcName": "Le Bonbon",
+      "halal": "non_verifie"
     },
     {
       "id": "x-mosquee-paris",
@@ -170,7 +179,8 @@
       "note": "Couscous, tajines et pâtisseries dans le cadre de la Grande Mosquée, face au Jardin des Plantes.",
       "src": "https://mon-resto-halal.com/restaurants/top/75056-paris/couscous",
       "srcName": "Mon Resto Halal",
-      "type": "restaurant"
+      "type": "restaurant",
+      "halal": "non_verifie"
     },
     {
       "id": "x-mechoui-prince",
@@ -185,7 +195,8 @@
       "note": "Cuisine marocaine près du jardin du Luxembourg : couscous, tajines, méchoui.",
       "src": "https://www.parisgourmand.com/restaurant-paris/nos-10-meilleurs-restaurants-du-ftour-et-de-l-iftar-a-paris.html",
       "srcName": "Paris Gourmand",
-      "type": "restaurant"
+      "type": "restaurant",
+      "halal": "non_verifie"
     },
     {
       "id": "x-little-morocco",
@@ -200,7 +211,8 @@
       "note": "Cantine marocaine de Jules-Joffrin : couscous, tajines, pastilla, rfissa.",
       "src": "https://mapstr.com/place/YFW1GQzolSg/little-morocco-paris-restaurant-marocain-halal-couscous-oriental",
       "srcName": "Mapstr",
-      "type": "restaurant"
+      "type": "restaurant",
+      "halal": "non_verifie"
     },
     {
       "id": "x-sirocco",
@@ -215,7 +227,8 @@
       "note": "Restaurant marocain des Gobelins : couscous et tajines.",
       "src": "https://mon-resto-halal.com/restaurants/top/75113-paris-13-gobelins/couscous",
       "srcName": "Mon Resto Halal",
-      "type": "restaurant"
+      "type": "restaurant",
+      "halal": "non_verifie"
     },
     {
       "id": "x-atelier-kouskous",
@@ -230,7 +243,8 @@
       "note": "Couscous marocain à deux pas des Champs-Élysées.",
       "src": "https://mon-resto-halal.com/restaurants/top/75056-paris/couscous",
       "srcName": "Mon Resto Halal",
-      "type": "restaurant"
+      "type": "restaurant",
+      "halal": "non_verifie"
     },
     {
       "id": "x-numidia",
@@ -245,7 +259,8 @@
       "note": "Couscous, tajines et grillades rue d'Avron.",
       "src": "https://mon-resto-halal.com/restaurants/categorie/couscous",
       "srcName": "Mon Resto Halal",
-      "type": "restaurant"
+      "type": "restaurant",
+      "halal": "non_verifie"
     },
     {
       "id": "x-esafsaf",
@@ -259,7 +274,8 @@
       "note": "Couscous et cuisine d'Afrique du Nord boulevard de Belleville.",
       "src": "https://mon-resto-halal.com/restaurants/top/75056-paris/couscous",
       "srcName": "Mon Resto Halal",
-      "type": "restaurant"
+      "type": "restaurant",
+      "halal": "non_verifie"
     },
     {
       "id": "x-gamila",
@@ -274,7 +290,8 @@
       "note": "Petite cantine marocaine près de Picpus : soupe, caviar d'aubergine, tajines, couscous.",
       "src": "https://mon-resto-halal.com/en/restaurant/cantine-marocaine-gamila-paris",
       "srcName": "Mon Resto Halal",
-      "type": "restaurant"
+      "type": "restaurant",
+      "halal": "non_verifie"
     },
     {
       "id": "x-etoile-longchamp",
@@ -289,7 +306,8 @@
       "note": "Restaurant marocain près du Trocadéro.",
       "src": "https://mon-resto-halal.com/restaurants/categorie/couscous",
       "srcName": "Mon Resto Halal",
-      "type": "restaurant"
+      "type": "restaurant",
+      "halal": "non_verifie"
     }
   ]
 }

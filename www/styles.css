@@ -189,9 +189,12 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 .tags li { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
 
 .lvl { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
-.lvl-certifie { background: var(--saffron-soft); color: var(--saffron-ink); }
+.lvl-certification { background: var(--saffron-soft); color: var(--saffron-ink); }
+.lvl-fournisseurs { background: var(--accent); color: var(--accent-ink); }
+.lvl-partiel { background: #FCE8D5; color: #8A4B12; }
 .lvl-declare { background: var(--accent-soft); color: var(--accent); }
 .lvl-non_verifie { border: 1px dashed var(--unknown); color: var(--muted); }
+.lvl-contradictoire { background: #FBE3E1; color: #9B2C24; }
 
 .fav {
   width: 52px; border: 0; background: transparent; color: var(--muted); display: grid; place-items: start center; padding-top: 14px;
@@ -249,8 +252,8 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
   width: 22px !important; height: 22px !important; margin: -11px 0 0 -11px !important; border-radius: 50%;
   background: var(--accent); border: 2.5px solid var(--surface); box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
 }
-.pin-certifie { background: var(--saffron); }
-.pin-non_verifie { background: var(--unknown); }
+.pin-verified { background: var(--saffron); }
+.pin-shop { background: #9A5B34; }
 .pin.is-fav { box-shadow: 0 0 0 3px var(--saffron), 0 1px 4px rgba(0, 0, 0, .35); }
 .cluster {
   display: grid !important; place-items: center; border-radius: 50%;

@@ -27,6 +27,10 @@ window.TAYYIB_CONFIG = {
     maxZoom: 19
   },
 
+  // STATISTIQUES (site uniquement) — code GoatCounter (ex. 'tayyib' pour tayyib.goatcounter.com) :
+  // pages vues et utilisation des outils, sans cookie ni donnée personnelle. Vide = aucune statistique.
+  goatcounterCode: '',
+
   // NOTE GOOGLE — clé API Google Places (New). Vide = lien « Voir les avis Google » seulement.
   googlePlacesKey: '',
 
