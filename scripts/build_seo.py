@@ -16,6 +16,7 @@ import html
 import json
 import math
 import os
+import random
 import re
 import subprocess
 import sys
@@ -366,6 +367,12 @@ def load_weeks(data_path):
 # ---------------------------------------------------------------- gabarit HTML
 
 class Site:
+    ads_client = ""
+    ads_slot = ""
+    contact = ""
+    form = ""
+    guides = []
+
     def __init__(self, url, updated, verification, donate):
         self.url = url if url.endswith("/") else url + "/"
         self.base = urllib.parse.urlparse(self.url).path or "/"
@@ -395,9 +402,30 @@ ICONS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
 <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".9"/><circle cx="4.5" cy="12" r=".9"/><circle cx="4.5" cy="18" r=".9"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/></symbol>
 </svg>"""
+
+
+def ad_slot(site):
+    """Emplacement publicitaire : rien n'est affiché tant que AdSense n'est pas configuré dans config.js."""
+    if not site.ads_client:
+        return ""
+    return ('<aside class="ad" aria-label="Publicité"><span class="ad-label">Publicité</span>'
+            '<ins class="adsbygoogle" style="display:block" data-ad-client="%s"%s data-ad-format="auto" '
+            'data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></aside>') % (
+        e(site.ads_client), (' data-ad-slot="%s"' % e(site.ads_slot)) if site.ads_slot else "")
+
+
+def donate_box(site):
+    """Encart « Soutenir Tayyib », affiché dès qu'un lien PayPal est renseigné dans config.js."""
+    if not site.donate:
+        return ""
+    return ('<section class="don" aria-labelledby="h-don"><div><p class="kicker">Soutenir</p><h2 id="h-don">Tayyib est gratuit et indépendant</h2>'
+            '<p>Pas de compte, pas d’abonnement. Un don, même petit, aide à garder la liste à jour et à ajouter de nouvelles adresses.</p></div>'
+            '<a class="btn btn-don" href="%s" target="_blank" rel="noopener">%s<span>Faire un don avec PayPal</span></a></section>') % (
+        e(site.donate), icon("heart"))
 
 
 def icon(name):
@@ -442,7 +470,7 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wi
 <link rel="manifest" href="{base}manifest.webmanifest">
 <link rel="stylesheet" href="{base}styles.css">
 <link rel="stylesheet" href="{base}pages.css">
-<script>
+{ads_head}<script>
   try {{ var th = JSON.parse(localStorage.getItem('tayyib.theme') || '"auto"');
     if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); }} catch (e) {{}}
 </script>
@@ -454,12 +482,13 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wi
     <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
     <span class="brand-text"><span class="wordmark">Tayyib</span><span class="tagline">Restos halal · Paris &amp; petite couronne</span></span>
   </a>
-  <nav class="p-nav" aria-label="Menu principal"><a href="{base}carte/">Carte</a><a href="{base}halal/">Villes et cuisines</a><a href="{base}halal/#selections">Sélections</a></nav>
+  <nav class="p-nav" aria-label="Menu principal"><a href="{base}carte/">Carte</a><a href="{base}halal/">Villes et cuisines</a><a href="{base}guides/">Guides</a><a href="{base}proposer/">Proposer un resto</a></nav>
   <a class="btn btn-primary p-open" href="{base}carte/">{map_icon}<span>Ouvrir la carte</span></a>
 </header>
 <main class="p-main{wide}">
 {crumbs}
 {body}
+{ad_bottom}
 </main>
 <footer class="p-foot">
   <nav class="p-foot-links" aria-label="Parcourir">
@@ -468,6 +497,8 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wi
     <a href="{base}halal/hauts-de-seine/">Hauts-de-Seine</a>
     <a href="{base}halal/seine-saint-denis/">Seine-Saint-Denis</a>
     <a href="{base}halal/val-de-marne/">Val-de-Marne</a>
+    <a href="{base}guides/">Guides</a>
+    <a href="{base}proposer/">Proposer un restaurant</a>
   </nav>
   {donate}
   <p>Liste issue d’<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (licence ODbL), mise à jour chaque semaine{updated}. L’information halal indiquée n’est pas une certification : en cas de doute, demandez sur place.</p>
@@ -481,7 +512,10 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wi
         verif=('<meta name="google-site-verification" content="%s">\n' % e(site.verification)) if site.verification else "",
         base=e(site.base), ld=ld_html, icons=ICONS, map_icon=icon("map"), crumbs=crumb_html, body=body,
         donate=donate, updated=(" (dernière modification le %s)" % e(site.updated)) if site.updated else "",
-        wide=" p-wide" if wide else "", scripts=scripts, foot_extra=foot_extra)
+        wide=" p-wide" if wide else "", scripts=scripts, foot_extra=foot_extra,
+        ads_head=('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" crossorigin="anonymous"></script>\n'
+                  % e(site.ads_client)) if site.ads_client else "",
+        ad_bottom=ad_slot(site) if (path not in ("", "404.html", "proposer/")) else "")
 
 
 # ---------------------------------------------------------------- contenu
@@ -559,6 +593,14 @@ def restaurant_page(site, it, nearby, ctx):
         actions.append('<a class="act" href="tel:%s">%s<span>Appeler</span></a>' % (e(re.sub(r"[^+\d]", "", it["phone"])), icon("phone")))
     if it.get("website"):
         actions.append('<a class="act" href="%s" target="_blank" rel="noopener nofollow">%s<span>Site web</span></a>' % (e(it["website"]), icon("globe")))
+    q = urllib.parse.quote("%s %s" % (it["name"], it.get("city") or where_name))
+    if it.get("reservation") and it.get("website"):
+        actions.append('<a class="act" href="%s" target="_blank" rel="noopener nofollow">%s<span>Réserver</span></a>' % (e(it["website"]), icon("clock")))
+    if it.get("delivery") or it.get("takeaway") or it.get("type") == "fast_food":
+        actions.append('<a class="act" href="https://www.ubereats.com/fr/search?q=%s" target="_blank" rel="noopener nofollow">%s<span>Commander</span></a>' % (e(q), icon("download")))
+    actions.append('<a class="act" href="https://www.google.com/maps/search/?api=1&amp;query=%s" target="_blank" rel="noopener nofollow">%s<span>Avis Google</span></a>' % (e(q), icon("star")))
+    if it.get("menu"):
+        actions.append('<a class="act" href="%s" target="_blank" rel="noopener nofollow">%s<span>La carte</span></a>' % (e(it["menu"]), icon("list")))
     actions.append('<a class="act" href="%scarte/#r-%s">%s<span>Voir sur la carte</span></a>' % (e(site.base), e(it["id"]), icon("map")))
 
     level = it["halal"]
@@ -622,11 +664,13 @@ def restaurant_page(site, it, nearby, ctx):
 </header>
 <div class="d-actions">{actions}</div>
 <section class="p-sec"><h2>Halal</h2><div class="halal-box"><span class="lvl lvl-{level}">{level_txt}</span>{only}<p>{help}</p>{hsrc}</div></section>
-<section class="p-sec"><h2>Infos pratiques</h2><dl class="attrs">{attrs}</dl></section>
+{plats}<section class="p-sec"><h2>Infos pratiques</h2><dl class="attrs">{attrs}</dl></section>
+{ad}
 <section class="p-sec"><h2>Horaires</h2>{hours}</section>
 {near}
+{don}
 <section class="p-sec"><h2>Voir aussi</h2><ul class="p-more">{more}</ul></section>
-<p class="src"><span>Fiche {src}</span><a href="https://www.openstreetmap.org/{osm}" target="_blank" rel="noopener">Corriger sur OpenStreetMap</a></p>
+<p class="src"><span>Fiche {src}</span><a href="{report}">Signaler une erreur</a><a href="https://www.openstreetmap.org/{osm}" target="_blank" rel="noopener">Corriger sur OpenStreetMap</a></p>
 </article>""".format(
         name=e(it["name"]), kind=e(kind_of(it).capitalize()), where_a=e(where_a),
         cuis=e(" · " + ", ".join(kinds)) if kinds and kinds != ["Autre"] else "",
@@ -637,7 +681,8 @@ def restaurant_page(site, it, nearby, ctx):
         hsrc=('<p>Information halal relevée par : <a href="%s" target="_blank" rel="noopener nofollow">%s</a></p>' % (
             e(it["src"]), e(it.get("srcName") or "source"))) if it.get("src") else "",
         attrs="".join('<div><dt>%s</dt><dd class="%s">%s</dd></div>' % (e(a), e(c), e(v)) for a, (c, v) in attrs),
-        hours=hours_html, near=near_html,
+        hours=hours_html, near=near_html, ad=ad_slot(site), don=donate_box(site), report=e(site.href("proposer/")),
+        plats=('<section class="p-sec"><h2>Spécialités</h2><p>%s</p></section>' % e(", ".join(it["plats"]))) if it.get("plats") else "",
         more="".join('<li><a href="%s">%s</a></li>' % (e(site.href(p)), e(label)) for label, p in more),
         src="ajoutée par l’équipe Tayyib" if it.get("manual") else "issue d’OpenStreetMap",
         osm=e(it.get("osm") or ""))
@@ -773,7 +818,7 @@ def text_links(links):
         '<li><a href="%s">%s</a> <small>%s</small></li>' % (e(h), e(label), n) for label, h, n in links)
 
 
-def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, photos, dist):
+def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, photos, dist, guides=(), events=None):
     loc_pages, cuisine_pages, cl_pages = ctx["loc_pages"], ctx["cuisine_pages"], ctx["cl_pages"]
     n = len(items)
     loc_count = {k: len(its) for (k, _n), its in by_loc.items()}
@@ -849,7 +894,17 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
     if "hero2" in photos:
         hero_imgs += img_tag(photos["hero2"], 300, 300, "h-inset", eager=True)
 
-    body = """<section class="hero">
+    cheap, week = weekly_cheap(items)
+    cheap_html = ordered_cards(site, [it for _c, it in cheap]) if cheap else ""
+    ev_html = ""
+    for ev in (events or {}).values():
+        target = ("guides/%s/" % ev["guide"]) if ev.get("guide") else ""
+        ev_html += ('<a class="event" href="%s" data-from="%s" data-to="%s" hidden><span class="kicker">%s</span>'
+                    '<strong>%s</strong><span class="ev-go">Lire le guide</span></a>') % (
+            e(site.href(target)), e(ev.get("from", "")), e(ev.get("to", "")), e(ev.get("label", "")), e(ev.get("text", "")))
+
+    body = """{events}
+<section class="hero">
   <div class="hero-text">
     <p class="eyebrow">Paris &amp; petite couronne</p>
     <h1>Les bonnes tables <em>halal</em> de Paris</h1>
@@ -871,6 +926,7 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
   <p class="h-intro">Des restaurants où l’on prend le temps : cuisine française, grandes tables du monde, steakhouses. Chaque fiche précise d’où vient l’information halal.</p>
   <ul class="tcards">{tables}</ul>
 </section>
+{ad1}
 
 <section class="h-sec" aria-labelledby="h-monde">
   <div class="h-head"><div><p class="kicker">Voyage</p><h2 id="h-monde">Cuisines du monde</h2></div><a class="lnk" href="{base}halal/">Toutes les cuisines</a></div>
@@ -886,10 +942,21 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
   <p><a class="lnk" href="{base}carte/?ouvert=1">Tous les restaurants ouverts sur la carte</a></p>
 </section>
 
+<section class="h-sec" aria-labelledby="h-cheap">
+  <div class="h-head"><div><p class="kicker">Semaine {week}</p><h2 id="h-cheap">Petits prix de la semaine</h2></div></div>
+  <p class="h-intro">Six adresses à petit budget, une par type de cuisine, renouvelées chaque lundi. Prix estimé : moins de 15 € par personne, à confirmer sur place.</p>
+  {cheap}
+</section>
+
 <section class="h-sec" aria-labelledby="h-street">
   <div class="h-head"><div><p class="kicker">Les incontournables</p><h2 id="h-street">Les classiques</h2></div></div>
   {street_tiles}
   {street_rest}
+</section>
+
+<section class="h-sec" aria-labelledby="h-guides">
+  <div class="h-head"><div><p class="kicker">À lire</p><h2 id="h-guides">Guides</h2></div><a class="lnk" href="{base}guides/">Tous les guides</a></div>
+  {guides}
 </section>
 
 <section class="h-sec h-two" aria-labelledby="h-where">
@@ -912,11 +979,15 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
   <p class="h-intro">Quand un guide ou le restaurant lui-même indique le halal, la source est citée sur la fiche. Tayyib ne certifie rien : il rassemble et cite ce qui est publié.</p>
 </section>
 
+{ad2}
+{don}
 <section class="h-sec cta">
   <div><h2>Un restaurant manque ?</h2><p>Ajoutez-le sur OpenStreetMap ou signalez-le : il apparaîtra dans Tayyib au lundi suivant.</p></div>
   <div class="cta-btns">{apk}<a class="btn" href="{base}carte/">{map_icon}<span>Ouvrir la carte</span></a></div>
 </section>
 <script id="home-data" type="application/json">{hd}</script>""".format(
+        events=ev_html, ad1=ad_slot(site), ad2=ad_slot(site), don=donate_box(site), week=week, cheap=cheap_html,
+        guides=guide_cards(site, list(guides)[:3], photos),
         n=n, base=e(site.base), opts="".join(opts), search_icon=icon("search"), examples=ex_html, hero_imgs=hero_imgs,
         table_links="".join(table_links), tables=tables_html,
         monde_tiles=photo_tiles(site, monde_tiles, by_cuisine, cuisine_pages, photos, 300, 360, "t-monde"),
@@ -948,6 +1019,151 @@ def by_loc_dep(by_loc, key):
     return None
 
 
+def load_guides():
+    try:
+        with open(os.path.join(ROOT, "data", "guides.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"guides": [], "events": {}}
+
+
+def ordered_cards(site, its, extra=None):
+    """Cartes dans l'ordre donné ; extra(it) ajoute un complément (distance, type de plat…)."""
+    out = []
+    for it in its:
+        html_card = card(site, it)
+        if extra:
+            html_card = html_card.replace('<p class="card-meta">', '<p class="card-kicker">%s</p><p class="card-meta">' % e(extra(it)), 1)
+        out.append(html_card)
+    return '<ul class="cards">%s</ul>' % "".join(out)
+
+
+def guide_page(site, g, ctx, items, by_id, by_cuisine, sel_items, sel_pages, photos):
+    parts = []
+    for b in g.get("blocks", []):
+        t = b.get("type")
+        if t == "p":
+            parts.append('<p class="g-p">%s</p>' % e(b["text"]))
+        elif t == "h2":
+            parts.append('<h2 class="g-h2">%s</h2>' % e(b["text"]))
+        elif t == "picks":
+            its = [by_id[i] for i in b.get("ids", []) if i in by_id]
+            if its:
+                parts.append(ordered_cards(site, its))
+        elif t == "near":
+            here = {"lat": b["lat"], "lon": b["lon"]}
+            near = [(it, km(here, it)) for it in items]
+            near = [(it, d) for it, d in near if d <= b.get("km", 1.5)]
+            near.sort(key=lambda x: (not is_table(x[0]), x[1]))
+            near = near[:b.get("limit", 8)]
+            if near:
+                dist = {it["id"]: d for it, d in near}
+                parts.append(ordered_cards(site, [it for it, _ in near], lambda it: (
+                    "à %d m" % round(dist[it["id"]] * 1000, -1)) if dist[it["id"]] < 1 else ("à %.1f km" % dist[it["id"]]).replace(".", ",")))
+            else:
+                parts.append('<p class="g-p">Aucune adresse dans ce rayon pour le moment.</p>')
+        elif t == "offers":
+            parts.append('<ul class="offers">%s</ul>' % "".join(
+                '<li><strong>%s</strong>%s<p>%s</p><a href="%s" target="_blank" rel="noopener">Source : %s</a></li>' % (
+                    e(o["name"]), ('<span>%s</span>' % e(o["where"])) if o.get("where") else "", e(o["text"]),
+                    e(o["src"]), e(o.get("srcName") or "source")) for o in b.get("items", [])))
+        elif t == "selection":
+            key = b.get("key")
+            its = sorted(sel_items.get(key, []), key=lambda it: (-table_score(it), it["name"].lower()))[:b.get("limit", 9)]
+            if its:
+                parts.append(ordered_cards(site, its))
+                if key in sel_pages:
+                    parts.append('<p><a class="lnk" href="%s">Voir toute la sélection</a></p>' % e(site.href(sel_pages[key])))
+        elif t == "cuisines":
+            links = [(CUISINES[c][1], site.href(ctx["cuisine_pages"][c]), len(by_cuisine[c])) for c in b.get("keys", [])
+                     if c in ctx["cuisine_pages"]]
+            if links:
+                parts.append(text_links(links))
+    srcs = g.get("sources") or []
+    if srcs:
+        parts.append('<section class="g-src"><h2 class="g-h2">Sources</h2><ul>%s</ul></section>' % "".join(
+            '<li><a href="%s" target="_blank" rel="noopener">%s</a></li>' % (e(x["url"]), e(x["name"])) for x in srcs))
+    ph = photos.get(g.get("photo"))
+    body = ('<article class="guide"><header class="g-head"><p class="kicker">%s</p><h1>%s</h1><p class="p-lead">%s</p>'
+            '<p class="g-date">Mis à jour le %s</p></header>%s<div class="g-body">%s</div></article>') % (
+        e(g.get("kicker", "Guide")), e(g["title"]), e(g.get("lead", "")), e(fr_date(g.get("updated", "") + "T00:00:00+00:00")),
+        img_tag(ph, 1100, 520, "g-photo", eager=True) if ph else "", "".join(parts))
+    path = "guides/%s/" % g["slug"]
+    ld = {"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g.get("lead", ""),
+          "dateModified": g.get("updated"), "inLanguage": "fr-FR", "mainEntityOfPage": site.abs(path),
+          "publisher": {"@type": "Organization", "name": "Tayyib", "url": site.abs("")}}
+    return path, page(site, path, "%s | Tayyib" % g["title"], g.get("lead", ""), body,
+                      [("Tayyib", ""), ("Guides", "guides/"), (g["title"], path)], [ld])
+
+
+def guide_cards(site, guides, photos):
+    return '<ul class="gcards">%s</ul>' % "".join(
+        '<li><a class="gcard" href="%s">%s<span class="gc-txt"><span class="tc-kicker">%s</span><strong>%s</strong><span>%s</span></span></a></li>' % (
+            e(site.href("guides/%s/" % g["slug"])), img_tag(photos[g["photo"]], 420, 260, "gc-img") if g.get("photo") in photos else "",
+            e(g.get("kicker", "Guide")), e(g["title"]), e(g.get("lead", ""))) for g in guides)
+
+
+def weekly_cheap(items, n=6, today=None):
+    """Petits prix de la semaine : une adresse par type de cuisine, tirage différent chaque semaine."""
+    today = today or dt.date.today()
+    year, week, _ = today.isocalendar()
+    rnd = random.Random(year * 100 + week)
+    pool = [it for it in items if it.get("price") == "lt15" and it.get("addr") and it.get("_week")]
+    by_type = defaultdict(list)
+    for it in pool:
+        for c in it["cuisines"]:
+            if c in CUISINES and CUISINES[c][0]:
+                by_type[c].append(it)
+    types = sorted(by_type)
+    rnd.shuffle(types)
+    picks, used = [], set()
+    for c in types:
+        cands = sorted([x for x in by_type[c] if x["id"] not in used], key=lambda x: x["id"])
+        if cands:
+            x = rnd.choice(cands)
+            picks.append((c, x))
+            used.add(x["id"])
+        if len(picks) == n:
+            break
+    return picks, week
+
+
+def proposer_page(site):
+    mail = site.contact
+    body = """<header class="p-head"><p class="kicker">Participer</p><h1>Proposer un restaurant</h1>
+<p class="p-lead">Un restaurant halal manque, une fiche est fausse, vous êtes restaurateur et voulez compléter la vôtre (carte, photos, certification) ? Dites-le-nous : chaque proposition est vérifiée avant publication.</p></header>
+<form class="propose" id="propose">
+  <label>Nom du restaurant<input name="nom" required></label>
+  <label>Adresse<input name="adresse" required placeholder="Numéro, rue, code postal, ville"></label>
+  <label>Type de cuisine ou plats<input name="cuisine" placeholder="Ex. : marocaine, pizza, poulet frit…"></label>
+  <label>Information halal<select name="halal"><option>Certifié (organisme connu)</option><option>Annoncé halal par le restaurant</option><option>Je ne sais pas</option></select></label>
+  <label>Organisme de certification, site web ou lien Instagram<input name="lien" placeholder="Facultatif"></label>
+  <label>Votre message<textarea name="message" rows="4" placeholder="Erreur à corriger, horaires, spécialités, menu…"></textarea></label>
+  <label>Vous êtes<select name="qui"><option>Client</option><option>Restaurateur</option></select></label>
+  <button class="btn btn-primary" type="submit">Envoyer la proposition</button>
+  <p class="hint" id="proposeMsg"></p>
+</form>
+<section class="p-sec"><h2>Autre possibilité : OpenStreetMap</h2><p>Tayyib se met à jour chaque lundi à partir d’OpenStreetMap, la carte collaborative. Un restaurant ajouté ou corrigé là-bas, avec la mention halal (diet:halal=yes), apparaît ici la semaine suivante.</p>
+<p><a class="lnk" href="https://www.openstreetmap.org/" target="_blank" rel="noopener">Ouvrir OpenStreetMap</a></p></section>
+<script>
+(function () {{
+  var f = document.getElementById('propose'), msg = document.getElementById('proposeMsg');
+  var FORM = {form}, MAIL = {mail};
+  f.addEventListener('submit', function (ev) {{
+    ev.preventDefault();
+    var d = new FormData(f), lines = [];
+    d.forEach(function (v, k) {{ lines.push(k + ' : ' + v); }});
+    if (FORM) {{ window.open(FORM, '_blank', 'noopener'); msg.textContent = 'Le formulaire s’ouvre dans un nouvel onglet.'; return; }}
+    if (MAIL) {{ location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Tayyib : ' + (d.get('nom') || 'proposition')) + '&body=' + encodeURIComponent(lines.join('\\n')); return; }}
+    msg.textContent = 'L’envoi en ligne arrive bientôt. En attendant, ajoutez le restaurant sur OpenStreetMap (lien ci-dessous).';
+  }});
+}})();
+</script>""".format(form=json.dumps(site.form), mail=json.dumps(mail))
+    return page(site, "proposer/", "Proposer un restaurant halal | Tayyib",
+                "Ajoutez un restaurant halal à Tayyib ou signalez une erreur. Restaurateurs : complétez votre fiche.",
+                body, [("Tayyib", ""), ("Proposer un restaurant", "proposer/")])
+
+
 def list_ld(site, items):
     return {"@context": "https://schema.org", "@type": "ItemList", "numberOfItems": len(items),
             "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": site.abs(it["_page"]), "name": it["name"]}
@@ -969,6 +1185,16 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
     except OSError:
         pass
     site = Site(site_url, fr_date(data.get("updated", "")), verification, donate)
+    try:
+        with open(os.path.join(dist, "config.js"), encoding="utf-8") as f:
+            cfg = f.read()
+        grab = lambda k: (re.search(r"%s:\s*'([^']*)'" % k, cfg) or [None, ""])[1]
+        site.ads_client = grab("adsenseClient") if grab("adsenseClient").startswith("ca-pub-") else ""
+        site.ads_slot = grab("listSlot")
+        site.contact = grab("contactEmail") if "@" in grab("contactEmail") else ""
+        site.form = grab("suggestFormUrl") if grab("suggestFormUrl").startswith("http") else ""
+    except OSError:
+        pass
 
     geo = geocode(items, cache_path, geo_enabled, budget)
     weeks = load_weeks(data_path)
@@ -1194,8 +1420,28 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
     except (OSError, ValueError):
         pass
 
+    # Guides
+    gdata = load_guides()
+    by_id = {it["id"]: it for it in items}
+    guides = gdata.get("guides", [])
+    for g in guides:
+        gpath, ghtml = guide_page(site, g, ctx, items, by_id, by_cuisine, sel_items, sel_pages, photos)
+        files[gpath] = ghtml
+        sitemap.append((gpath, True))
+    files["guides/"] = page(site, "guides/", "Guides : où manger halal à Paris | Tayyib",
+                            "Nos guides pour manger halal à Paris : couscous, quartiers touristiques, ramadan…",
+                            '<header class="p-head"><p class="kicker">Guides</p><h1>Où manger halal à Paris</h1><p class="p-lead">'
+                            'Des sélections par plat, par quartier et par occasion, avec la source de chaque information halal.</p></header>%s'
+                            % guide_cards(site, guides, photos), [("Tayyib", ""), ("Guides", "guides/")])
+    sitemap.append(("guides/", True))
+
+    # Proposer un restaurant
+    files["proposer/"] = proposer_page(site)
+    sitemap.append(("proposer/", True))
+
     # Page d'accueil
-    files[""] = home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, photos, dist)
+    files[""] = home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, photos, dist,
+                          guides, gdata.get("events", {}))
 
     # Page introuvable (fiche retirée de la liste, adresse mal tapée)
     files["404.html"] = page(site, "404.html", "Page introuvable | Tayyib", "Cette page n’existe pas ou plus.",

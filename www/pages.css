@@ -231,3 +231,52 @@ body.page { overscroll-behavior: auto; min-height: 100vh; display: flex; flex-di
 .cta-btns { display: flex; flex-wrap: wrap; gap: 10px; }
 .cta .btn { border-radius: 999px; background: var(--accent-ink); color: var(--accent); border-color: transparent; }
 .cta .btn-primary { background: var(--gold); color: #fff; }
+
+/* ---------- Publicité, dons, événements ---------- */
+.ad { display: grid; gap: 6px; justify-items: center; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 120px; }
+.ad-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ad ins { width: 100%; }
+.don { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding: 26px 28px; border-radius: 22px; background: var(--gold-soft); border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent); }
+.don h2 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 28px); }
+.don p { margin: 0; color: var(--ink); max-width: 58ch; }
+.btn-don { background: var(--gold); border-color: var(--gold); color: #fff; border-radius: 999px; padding: 0 22px; height: 46px; }
+.btn-don svg { color: #fff; fill: #fff; }
+.event { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 14px 20px; border-radius: 14px; background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+.event .kicker { color: color-mix(in srgb, var(--accent-ink) 75%, transparent); margin: 0; }
+.event strong { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.event .ev-go { margin-left: auto; font-weight: 600; font-size: 14px; }
+.event .ev-go::after { content: " →"; }
+.card-kicker { margin: 0 0 -2px; font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+
+/* ---------- Guides ---------- */
+.gcards { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.gcard { display: grid; height: 100%; border-radius: 18px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.gcard:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.gc-img { width: 100%; height: 180px; object-fit: cover; display: block; background: var(--surface-2); color: transparent; }
+.gc-txt { display: grid; gap: 6px; padding: 16px 18px 20px; }
+.gc-txt strong { font-family: var(--font-display); font-weight: 600; font-size: 21px; line-height: 1.2; }
+.gc-txt span:last-child { color: var(--muted); font-size: 14.5px; }
+.guide { display: grid; gap: 26px; }
+.g-head { display: grid; gap: 10px; }
+.g-head h1 { margin: 0; font-size: clamp(32px, 5.6vw, 48px); line-height: 1.08; text-wrap: balance; }
+.g-date { margin: 0; font-size: 13px; color: var(--muted); }
+.g-photo { width: 100%; height: clamp(200px, 38vw, 380px); object-fit: cover; border-radius: 20px; background: var(--surface-2); color: transparent; }
+.g-body { display: grid; gap: 18px; }
+.g-p { margin: 0; font-size: 17px; line-height: 1.65; max-width: 68ch; }
+.g-h2 { margin: 14px 0 0; font-size: clamp(24px, 3.4vw, 30px); }
+.offers { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.offers li { display: grid; gap: 4px; padding: 16px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.offers strong { font-family: var(--font-display); font-weight: 600; font-size: 19px; }
+.offers span { color: var(--muted); font-size: 14px; }
+.offers p { margin: 2px 0; }
+.offers a { font-size: 13.5px; color: var(--accent); }
+.g-src ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14.5px; display: grid; gap: 4px; }
+.g-src a { color: var(--accent); }
+
+/* ---------- Proposer un restaurant ---------- */
+.propose { display: grid; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; max-width: 640px; }
+.propose label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.propose input, .propose select, .propose textarea { font: inherit; font-weight: 400; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.propose input:focus, .propose select:focus, .propose textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+.propose .btn { justify-self: start; border-radius: 999px; padding: 0 22px; height: 46px; }
+.resto .src a { color: var(--accent); }

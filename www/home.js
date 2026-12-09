@@ -180,3 +180,12 @@
     });
   }
 })();
+
+/* Bandeau d'événement (ramadan…) : affiché seulement pendant sa période */
+(function () {
+  var today = new Date().toISOString().slice(0, 10);
+  Array.prototype.forEach.call(document.querySelectorAll('.event[data-from]'), function (el) {
+    var from = el.getAttribute('data-from'), to = el.getAttribute('data-to');
+    if ((!from || today >= from) && (!to || today <= to)) el.hidden = false;
+  });
+})();

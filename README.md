@@ -104,7 +104,16 @@ Compter plusieurs semaines avant les premières visites venues de Google. Les pa
 
 **Nom de domaine.** Recommandé pour le référencement et la confiance (et obligatoire pour la pub) : voir ci-dessous. Avec un domaine, la propriété Search Console peut être de type **Domaine** (validation par le fournisseur du domaine).
 
-## 5. Plus tard
+## 5. Dons, publicité, formulaire, guides
+
+Tout se règle dans `www/config.js` ; tant qu’un réglage est vide, rien ne s’affiche (pas de case vide sur le site) :
+- `paypalDonateUrl` : lien PayPal.Me. L’encart « Soutenir Tayyib » apparaît alors sur l’accueil, les fiches et en bas de chaque page.
+- `ads.adsenseClient` (`ca-pub-…`) et `ads.listSlot` : emplacements publicitaires sur l’accueil (deux), sur chaque fiche et en bas des pages de liste. Avant d’activer : domaine à soi, validation AdSense, bandeau de consentement RGPD.
+- `suggestFormUrl` (lien d’un Google Form) ou `contactEmail` : la page « Proposer un restaurant » envoie vers l’un ou l’autre.
+
+Les guides se trouvent dans `data/guides.json` (blocs de texte, fiches choisies, restaurants autour d’un lieu, offres citées avec leur source). Le bandeau d’événement (ramadan) s’affiche seul entre les dates `from` et `to`. La sélection « Petits prix de la semaine » change chaque lundi.
+
+## 6. Plus tard
 
 **Note Google.** Créer une clé « Places API (New) » dans Google Cloud (carte bancaire demandée, quota gratuit puis payant), la restreindre à l’adresse du site, et la coller dans `googlePlacesKey`. Les conditions de Google interdisent de stocker les notes : l’appli les charge à l’ouverture de chaque fiche.
 
@@ -117,7 +126,7 @@ La publicité dans l’APK passe par Google AdMob et demande un module suppléme
 
 **Play Store.** Compte développeur Google (25 $, une fois). L’APK est déjà signé avec une clé stable, gardée dans les secrets GitHub.
 
-## 6. Obligations
+## 7. Obligations
 
 - **Mentions légales** : compléter les champs surlignés dans `www/mentions-legales.html` (nom de l’éditeur). Dès que l’appli génère des revenus réguliers, ils sont à déclarer (souvent en micro-entreprise) : vérifier auprès de l’Urssaf ou d’un comptable.
 - **OpenStreetMap** : la mention « © contributeurs OpenStreetMap » doit rester visible (déjà faite sur la carte, dans le menu et les fiches). La liste dérivée est diffusée sous licence ODbL.
