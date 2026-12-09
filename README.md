@@ -75,7 +75,33 @@ Valeurs possibles :
 
 Les modifications sont prises en compte à la prochaine publication (relancer **Site et liste des restaurants** pour ne pas attendre lundi).
 
-## 4. Plus tard
+## 4. Être trouvé sur Google (SEO)
+
+L’appli est une seule page en JavaScript : Google n’y voit presque rien. À chaque publication, `scripts/build_seo.py` ajoute donc des pages HTML classiques, lisibles par Google :
+
+| Page | Exemple d’adresse |
+|---|---|
+| Une par restaurant | `restaurant/azaytoona-paris-18e/` |
+| Une par ville ou arrondissement (2 restaurants ou plus) | `halal/paris-11e/`, `halal/montreuil/` |
+| Une par type de cuisine | `halal/kebab/`, `halal/burger/` |
+| Cuisine dans une ville (3 restaurants ou plus) | `halal/paris-18e/poulet/` |
+| Département et sommaire | `halal/seine-saint-denis/`, `halal/` |
+
+S’y ajoutent `sitemap.xml` (la liste des pages pour Google), `robots.txt`, une page `404.html` et les données structurées schema.org (Restaurant, horaires, fil d’Ariane). Les fiches sans adresse, horaires, téléphone ni site web restent consultables mais sont marquées « noindex », pour ne pas présenter à Google des pages presque vides.
+
+Ville et arrondissement manquent pour beaucoup de lieux dans OpenStreetMap. Ils sont retrouvés à partir des coordonnées (Géoplateforme de l’IGN, à défaut geo.api.gouv.fr, gratuits et sans clé) et gardés dans `data/geo_cache.json`, que GitHub met à jour tout seul.
+
+**Déclarer le site à Google (une fois, 10 minutes)**
+1. Sur [Google Search Console](https://search.google.com/search-console), **Ajouter une propriété** > **Préfixe de l’URL** > coller l’adresse du site.
+2. Choisir la validation **Balise HTML**, copier seulement le code entre les guillemets de `content="…"`.
+3. Dans GitHub : **Settings > Secrets and variables > Actions > Variables > New repository variable**, nom `GOOGLE_SITE_VERIFICATION`, valeur : le code. Relancer **Site et liste des restaurants**, puis cliquer **Valider** dans la Search Console.
+4. Dans la Search Console, menu **Sitemaps** : ajouter `sitemap.xml`.
+
+Compter plusieurs semaines avant les premières visites venues de Google. Les pages se renforcent avec le temps, les liens d’autres sites (associations, comptes Instagram, forums) et des fiches complètes : chaque correction faite sur OpenStreetMap enrichit aussi la page du restaurant.
+
+**Nom de domaine.** Recommandé pour le référencement et la confiance (et obligatoire pour la pub) : voir ci-dessous. Avec un domaine, la propriété Search Console peut être de type **Domaine** (validation par le fournisseur du domaine).
+
+## 5. Plus tard
 
 **Note Google.** Créer une clé « Places API (New) » dans Google Cloud (carte bancaire demandée, quota gratuit puis payant), la restreindre à l’adresse du site, et la coller dans `googlePlacesKey`. Les conditions de Google interdisent de stocker les notes : l’appli les charge à l’ouverture de chaque fiche.
 
@@ -88,7 +114,7 @@ La publicité dans l’APK passe par Google AdMob et demande un module suppléme
 
 **Play Store.** Compte développeur Google (25 $, une fois). L’APK est déjà signé avec une clé stable, gardée dans les secrets GitHub.
 
-## 5. Obligations
+## 6. Obligations
 
 - **Mentions légales** : compléter les champs surlignés dans `www/mentions-legales.html` (nom de l’éditeur). Dès que l’appli génère des revenus réguliers, ils sont à déclarer (souvent en micro-entreprise) : vérifier auprès de l’Urssaf ou d’un comptable.
 - **OpenStreetMap** : la mention « © contributeurs OpenStreetMap » doit rester visible (déjà faite sur la carte, dans le menu et les fiches). La liste dérivée est diffusée sous licence ODbL.
@@ -103,10 +129,13 @@ www/                    Le site et l'appli (HTML, CSS, JS)
 data/overrides.json     Corrections manuelles
 scripts/fetch_osm.py    Récupération hebdomadaire depuis OpenStreetMap
 scripts/build_web.sh    Préparation du site
+scripts/build_seo.py    Pages pour Google (restaurants, villes, cuisines, sitemap)
+scripts/week.js         Lecture des horaires pour ces pages
+data/geo_cache.json     Villes retrouvées à partir des coordonnées (automatique)
 scripts/patch_android.py Réglages Android (localisation, Android 15)
 resources/              Icônes et écran de démarrage de l'APK
 .github/workflows/      Automatisations GitHub (site + APK)
 tests/                  Tests des horaires et de la conversion des données
 ```
 
-Tester en local : `npm test`, puis `SKIP_VENDOR=1 bash scripts/build_web.sh dist` et ouvrir `dist/` avec un petit serveur web.
+Tester en local : `npm test`, puis `SKIP_VENDOR=1 bash scripts/build_web.sh dist`, `python3 scripts/build_seo.py --dist dist` et ouvrir `dist/` avec un petit serveur web.

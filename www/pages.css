@@ -1,0 +1,74 @@
+/* Pages fiches, villes et cuisines (générées par scripts/build_seo.py). S'ajoute à styles.css. */
+html, body { height: auto; }
+body.page { overscroll-behavior: auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+.p-bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+}
+.p-bar .brand { min-width: 0; }
+.p-open { height: 38px; font-size: 14px; flex: none; }
+@media (max-width: 380px) { .p-bar .tagline { display: none; } }
+
+.p-main {
+  flex: 1; width: 100%; max-width: 860px; margin: 0 auto;
+  padding: 18px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px));
+  display: grid; gap: 22px; align-content: start;
+}
+.crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 13px; color: var(--muted); }
+.crumbs li + li::before { content: "›"; margin-right: 6px; color: var(--unknown); }
+.crumbs a { color: var(--muted); }
+.crumbs [aria-current] { color: var(--ink); }
+
+.p-head { display: grid; gap: 8px; }
+.p-head h1 { margin: 0; font-size: clamp(24px, 5vw, 32px); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.p-lead { margin: 0; color: var(--muted); font-size: 16px; text-wrap: pretty; }
+.p-head .addr { margin: 2px 0 0; }
+
+.p-sec { display: grid; gap: 12px; }
+.p-sec h2 { margin: 0; font-size: 19px; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 8px; }
+.p-sec h2 small, .links small { color: var(--muted); font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums; }
+.p-sec h3 { margin: 6px 0 0; font-size: 15px; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tag { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--surface-2); color: var(--ink); white-space: nowrap; }
+.tag-strong { background: var(--accent); color: var(--accent-ink); font-weight: 650; }
+
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  padding: 13px 14px; display: grid; gap: 5px; align-content: start; min-width: 0;
+}
+.card-name { font-weight: 700; font-size: 16px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.card-name:hover { color: var(--accent); text-decoration: underline; }
+.card-meta { margin: 0; color: var(--muted); font-size: 13.5px; }
+.card-line { margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 13.5px; overflow-wrap: anywhere; }
+.card-line svg { width: 16px; height: 16px; margin-top: 2px; color: var(--muted); }
+.card .tags { margin-top: 3px; }
+
+.links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.links a {
+  display: inline-flex; align-items: baseline; gap: 7px; padding: 7px 12px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 14px;
+}
+.links a:hover { border-color: var(--accent); color: var(--accent); }
+
+.resto { display: grid; gap: 22px; }
+.resto .p-sec { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.resto .d-actions { margin: 0; padding: 0; }
+.near, .p-more { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.near li, .p-more li { padding: 9px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.near li:last-child, .p-more li:last-child { border-bottom: 0; }
+.near span { color: var(--muted); font-size: 13.5px; }
+.resto .src { font-size: 13px; color: var(--muted); margin: 0; }
+
+.p-foot {
+  border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 13.5px;
+  padding: 22px max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 26px) max(16px, env(safe-area-inset-left, 0px));
+  display: grid; gap: 10px; justify-items: center; text-align: center;
+}
+.p-foot p { margin: 0; max-width: 70ch; }
+.p-foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-weight: 600; }
+

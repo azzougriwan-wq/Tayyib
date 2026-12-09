@@ -383,3 +383,6 @@ dialog.sheet:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Lien vers les pages villes et cuisines, sous la liste (site web seulement) */
+.seo-link { display: block; text-align: center; padding: 6px 16px 26px; font-size: 14px; }
