@@ -74,6 +74,8 @@
 
   function route() {
     var o = chosen;
+    var nq = norm(q.value);
+    if (!o && nq.indexOf('gastro') === 0 && D.sel && D.sel['tables-gastronomiques']) { go(D.sel['tables-gastronomiques']); return; }
     if (o && o.type === 'r' && o.it.page) { go(o.it.page); return; }
     var c = o && o.type === 'c' ? o.c : cuisineFor(q.value);
     var w = where.value, lk = w.indexOf('l:') === 0 ? w.slice(2) : '', dk = w.indexOf('d:') === 0 ? w.slice(2) : '';
@@ -148,7 +150,7 @@
       open.sort(function (a, b) { return a.d - b.d; });
     } else {
       // Fiches les plus complètes d'abord, puis un peu de variété à chaque visite
-      open.forEach(function (o) { o.r = (o.it.addr ? 2 : 0) + (o.it.phone || o.it.website ? 1 : 0) + Math.random() * 1.5; });
+      open.forEach(function (o) { o.r = (o.it.type === 'restaurant' ? 1.5 : 0) + (o.it.gastro ? 2 : 0) + (o.it.addr ? 2 : 0) + (o.it.phone || o.it.website ? 1 : 0) + Math.random() * 1.5; });
       open.sort(function (a, b) { return b.r - a.r; });
     }
     count.textContent = open.length + (open.length > 1 ? ' restaurants ouverts' : ' restaurant ouvert') +

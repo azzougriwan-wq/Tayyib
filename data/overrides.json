@@ -1,6 +1,72 @@
 {
-  "_aide": "Corrections manuelles appliquées après chaque mise à jour. 'remove' : identifiants à masquer. 'edit' : champs à corriger par identifiant (ex. n123456). 'add' : restaurants absents d'OpenStreetMap. Voir le README.",
+  "_aide": "Corrections manuelles appliquées après chaque mise à jour. 'remove' : identifiants à masquer. 'edit' : champs à corriger par identifiant (ex. n123456). 'add' : restaurants absents d'OpenStreetMap ; sans lat/lon, la position est trouvée à partir de l'adresse. Champs utiles : src (lien de la source qui indique le halal), srcName (nom de la source), note (une phrase de présentation), gastro (true = sélection « Tables gastronomiques »). Voir le README.",
   "remove": [],
-  "edit": {},
-  "add": []
+  "edit": {
+    "n840870728": {
+      "cuisines": ["francaise"], "gastro": true, "halalOnly": true, "price": "gt30",
+      "note": "Cuisine française gastronomique dans un cadre feutré, à deux pas des Champs-Élysées.",
+      "src": "https://www.restaurantleconfidentiel.fr/", "srcName": "site du restaurant"
+    },
+    "n6655614255": {
+      "cuisines": ["indienne"],
+      "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/", "srcName": "Le Bonbon"
+    },
+    "n2847602303": {
+      "cuisines": ["couscous"],
+      "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/", "srcName": "Le Bonbon"
+    },
+    "n3390831489": {
+      "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/", "srcName": "Le Bonbon"
+    }
+  },
+  "add": [
+    {
+      "id": "x-le-jumeyrah", "name": "Le Jumeyrah", "addr": "101 rue Saint-Maur", "cp": "75011", "city": "Paris",
+      "cuisines": ["francaise"], "type": "restaurant", "gastro": true, "price": "gt30",
+      "note": "Cuisine française gastronomique halal dans une salle contemporaine du 11e.",
+      "website": "http://lejumeyrah.fr/", "src": "http://lejumeyrah.fr/", "srcName": "site du restaurant"
+    },
+    {
+      "id": "x-laffame", "name": "L'Affamé", "addr": "28 avenue de la Porte des Poissonniers", "cp": "75018", "city": "Paris",
+      "cuisines": ["francaise"], "type": "restaurant", "gastro": true,
+      "note": "Bistrot gastronomique : cuisine française de saison, viandes certifiées halal selon le restaurant.",
+      "website": "https://laffame-paris.fr/", "src": "https://laffame-paris.fr/", "srcName": "site du restaurant"
+    },
+    {
+      "id": "x-tomahawk", "name": "Tomahawk", "addr": "15 rue de l'Abreuvoir", "cp": "92400", "city": "Courbevoie",
+      "cuisines": ["grillades"], "type": "restaurant", "gastro": true, "halalOnly": true, "alcohol": false, "price": "gt30",
+      "note": "Steakhouse : viandes d'exception maturées et fumées, touches asiatiques, sans alcool.",
+      "src": "https://www.sortiraparis.com/en/where-to-eat-in-paris/restaurant/articles/290350-tomahawk-the-halal-restaurant-for-exceptional-meats-in-courbevoie", "srcName": "Sortiraparis"
+    },
+    {
+      "id": "x-new-jawad", "name": "New Jawad", "addr": "12 avenue Rapp", "cp": "75007", "city": "Paris",
+      "cuisines": ["indienne", "pakistanaise"], "type": "restaurant", "alcohol": true,
+      "note": "Grande table indo-pakistanaise près de la tour Eiffel : tandoori, curry, biryani.",
+      "src": "https://www.zabihah.com/restaurants/cb5c15b2-7767-11ef-95ae-6045bdeb9f57/new-jawad-paris-le-de-france", "srcName": "Zabihah"
+    },
+    {
+      "id": "x-al-ajami", "name": "Al Ajami", "addr": "58 rue François 1er", "cp": "75008", "city": "Paris",
+      "cuisines": ["libanaise"], "type": "restaurant",
+      "note": "Table libanaise du Triangle d'or : mezzés, grillades.",
+      "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/", "srcName": "Le Bonbon"
+    },
+    {
+      "id": "x-lhomme-bleu", "name": "L'Homme Bleu", "addr": "55 bis rue Jean-Pierre Timbaud", "cp": "75011", "city": "Paris",
+      "cuisines": ["couscous"], "type": "restaurant",
+      "note": "Couscous et tajines dans un décor berbère, à Oberkampf.",
+      "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/", "srcName": "Le Bonbon"
+    },
+    {
+      "id": "x-mayfair-garden", "name": "Mayfair Garden", "addr": "33 rue de Longchamp", "cp": "75016", "city": "Paris",
+      "cuisines": ["indienne"], "type": "restaurant",
+      "note": "Restaurant indien du 16e, près du Trocadéro.",
+      "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/", "srcName": "Le Bonbon"
+    },
+    {
+      "id": "x-dragon-wok", "name": "Dragon Wok", "addr": "108 avenue de Flandre", "cp": "75019", "city": "Paris",
+      "cuisines": ["asiatique"], "type": "restaurant",
+      "note": "Restaurant asiatique de l'avenue de Flandre.",
+      "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/", "srcName": "Le Bonbon"
+    }
+  ]
 }

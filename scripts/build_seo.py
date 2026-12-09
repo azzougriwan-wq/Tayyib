@@ -33,31 +33,60 @@ DEP_SLUG = {"75": "paris", "92": "hauts-de-seine", "93": "seine-saint-denis", "9
 DEP_IN = {"75": "à Paris", "92": "dans les Hauts-de-Seine", "93": "en Seine-Saint-Denis", "94": "dans le Val-de-Marne"}
 DEP_OF = {"75": "de Paris", "92": "des Hauts-de-Seine", "93": "de Seine-Saint-Denis", "94": "du Val-de-Marne"}
 
-# clé de l'appli -> (adresse de la page, libellé court, titre au pluriel). Pas de page pour « autre ».
+# clé de l'appli -> (adresse de la page, libellé court, titre au pluriel, famille). Pas de page pour « autre ».
+# Familles : « monde » (cuisines par pays, à l'honneur) et « street » (street food).
 CUISINES = {
-    "kebab": ("kebab", "Kebab", "Kebabs halal"),
-    "turque": ("turc", "Turque", "Restaurants turcs halal"),
-    "libanaise": ("libanais", "Libanaise", "Restaurants libanais halal"),
-    "maghreb": ("maghrebin", "Maghrébine", "Restaurants maghrébins halal"),
-    "moyen_orient": ("moyen-orient", "Moyen-Orient", "Restaurants du Moyen-Orient halal"),
-    "indo_pak": ("indien-pakistanais", "Indienne & pakistanaise", "Restaurants indiens et pakistanais halal"),
-    "burger": ("burger", "Burgers", "Burgers halal"),
-    "poulet": ("poulet", "Poulet", "Poulet halal"),
-    "pizza": ("pizza", "Pizza", "Pizzerias halal"),
-    "tacos": ("tacos", "Tacos & mexicain", "Tacos halal"),
-    "sandwich": ("sandwich", "Sandwichs", "Sandwichs halal"),
-    "asiatique": ("asiatique", "Asiatique", "Restaurants asiatiques halal"),
-    "africaine": ("africain", "Africaine", "Restaurants africains halal"),
-    "grillades": ("grillades", "Grillades", "Grillades halal"),
-    "francaise": ("francais", "Française", "Restaurants français halal"),
-    "italienne": ("italien", "Italienne", "Restaurants italiens halal"),
-    "dessert": ("dessert", "Desserts & salon de thé", "Desserts et salons de thé halal"),
-    "autre": (None, "Autre", None),
+    "marocaine": ("marocain", "Marocaine", "Restaurants marocains halal", "monde"),
+    "algerienne": ("algerien", "Algérienne", "Restaurants algériens halal", "monde"),
+    "tunisienne": ("tunisien", "Tunisienne", "Restaurants tunisiens halal", "monde"),
+    "couscous": ("couscous-tajine", "Couscous & tajine", "Couscous et tajines halal", "monde"),
+    "egyptienne": ("egyptien", "Égyptienne", "Restaurants égyptiens halal", "monde"),
+    "libanaise": ("libanais", "Libanaise", "Restaurants libanais halal", "monde"),
+    "syrienne": ("syrien", "Syrienne", "Restaurants syriens halal", "monde"),
+    "palestinienne": ("palestinien", "Palestinienne", "Restaurants palestiniens halal", "monde"),
+    "irakienne": ("irakien", "Irakienne", "Restaurants irakiens halal", "monde"),
+    "yemenite": ("yemenite", "Yéménite", "Restaurants yéménites halal", "monde"),
+    "turque": ("turc", "Turque", "Restaurants turcs halal", "monde"),
+    "kurde": ("kurde", "Kurde", "Restaurants kurdes halal", "monde"),
+    "iranienne": ("iranien", "Iranienne", "Restaurants iraniens halal", "monde"),
+    "afghane": ("afghan", "Afghane", "Restaurants afghans halal", "monde"),
+    "indienne": ("indien", "Indienne", "Restaurants indiens halal", "monde"),
+    "pakistanaise": ("pakistanais", "Pakistanaise", "Restaurants pakistanais halal", "monde"),
+    "bangladaise": ("bangladais", "Bangladaise", "Restaurants bangladais halal", "monde"),
+    "srilankaise": ("sri-lankais", "Sri-lankaise", "Restaurants sri-lankais halal", "monde"),
+    "nepalaise": ("nepalais-tibetain", "Népalaise & tibétaine", "Restaurants népalais et tibétains halal", "monde"),
+    "chinoise": ("chinois", "Chinoise", "Restaurants chinois halal", "monde"),
+    "japonaise": ("japonais", "Japonaise", "Restaurants japonais halal", "monde"),
+    "coreenne": ("coreen", "Coréenne", "Restaurants coréens halal", "monde"),
+    "thai": ("thailandais", "Thaïlandaise", "Restaurants thaïlandais halal", "monde"),
+    "vietnamienne": ("vietnamien", "Vietnamienne", "Restaurants vietnamiens halal", "monde"),
+    "asiatique": ("asiatique", "Asiatique", "Autres restaurants asiatiques halal", "monde"),
+    "senegalaise": ("senegalais", "Sénégalaise", "Restaurants sénégalais halal", "monde"),
+    "ivoirienne": ("ivoirien", "Ivoirienne", "Restaurants ivoiriens halal", "monde"),
+    "malienne": ("malien", "Malienne", "Restaurants maliens halal", "monde"),
+    "ethiopienne": ("ethiopien", "Éthiopienne", "Restaurants éthiopiens halal", "monde"),
+    "comorienne": ("comorien", "Comorienne", "Restaurants comoriens halal", "monde"),
+    "africaine": ("africain", "Africaine", "Autres restaurants africains halal", "monde"),
+    "mauricienne": ("mauricien", "Mauricienne", "Restaurants mauriciens halal", "monde"),
+    "antillaise": ("antillais", "Antillaise", "Restaurants antillais halal", "monde"),
+    "francaise": ("francais", "Française", "Restaurants français halal", "monde"),
+    "italienne": ("italien", "Italienne", "Restaurants italiens halal", "monde"),
+    "caucasienne": ("caucase-asie-centrale", "Caucase & Asie centrale", "Cuisines du Caucase et d'Asie centrale halal", "monde"),
+    "grillades": ("grillades-steakhouse", "Grillades & steakhouse", "Grillades et steakhouses halal", "monde"),
+    "kebab": ("kebab", "Kebab", "Kebabs halal", "street"),
+    "burger": ("burger", "Burgers", "Burgers halal", "street"),
+    "poulet": ("poulet", "Poulet", "Poulet halal", "street"),
+    "pizza": ("pizza", "Pizza", "Pizzerias halal", "street"),
+    "tacos": ("tacos", "Tacos", "Tacos halal", "street"),
+    "sandwich": ("sandwich", "Sandwichs", "Sandwichs halal", "street"),
+    "americaine": ("americain", "Américaine", "Restaurants américains halal", "street"),
+    "dessert": ("dessert", "Desserts & salon de thé", "Desserts et salons de thé halal", "street"),
+    "autre": (None, "Autre", None, None),
 }
-LEVEL = {"certifie": "Certifié", "declare": "Déclaré", "non_verifie": "Non vérifié"}
+LEVEL = {"certifie": "Halal certifié", "declare": "Halal signalé", "non_verifie": "Halal à confirmer"}
 LEVEL_HELP = {
-    "declare": "Indiqué halal par le restaurant ou par la communauté OpenStreetMap, sans certificat connu.",
-    "non_verifie": "Signalé halal, information à confirmer sur place.",
+    "declare": "Signalé halal par le restaurant ou par les contributeurs OpenStreetMap. Aucun certificat connu : demandez sur place si besoin.",
+    "non_verifie": "Information incomplète : à confirmer sur place.",
 }
 PRICE = {"lt15": "Moins de 15 €", "15-30": "15 à 30 €", "gt30": "Plus de 30 €"}
 PRICE_RANGE = {"lt15": "€", "15-30": "€€", "gt30": "€€€"}
@@ -74,6 +103,8 @@ def _late(it):
 
 
 SELECTIONS = [
+    ("tables-gastronomiques", "Tables gastronomiques", "Tables halal gastronomiques", "star", lambda it: bool(it.get("gastro"))),
+    ("a-table", "Restaurants à table", "Restaurants halal où l’on mange à table", "map", lambda it: it.get("type") == "restaurant"),
     ("ouverts-tard", "Ouverts après minuit", "Restaurants halal ouverts après minuit", "clock", _late),
     ("100-halal", "100 % halal", "Restaurants 100 % halal", "star", lambda it: bool(it.get("halalOnly"))),
     ("dimanche", "Ouverts le dimanche", "Restaurants halal ouverts le dimanche", "clock",
@@ -81,7 +112,7 @@ SELECTIONS = [
     ("terrasse", "Avec terrasse", "Restaurants halal avec terrasse", "sun", lambda it: it.get("terrace") is True),
     ("livraison", "Livraison", "Restaurants halal qui livrent", "route", lambda it: it.get("delivery") is True),
 ]
-MIN_SELECTION = 5
+MIN_SELECTION = 3
 
 
 def photo(ph, w, h):
@@ -428,7 +459,7 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wi
     <a href="{base}halal/val-de-marne/">Val-de-Marne</a>
   </nav>
   {donate}
-  <p>Liste issue d’<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (licence ODbL), mise à jour chaque semaine{updated}. Le niveau halal indiqué n’est pas une certification : vérifiez sur place.</p>
+  <p>Liste issue d’<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (licence ODbL), mise à jour chaque semaine{updated}. L’information halal indiquée n’est pas une certification : en cas de doute, demandez sur place.</p>
   {foot_extra}<p><a href="{base}mentions-legales.html">Mentions légales</a> · <a href="{base}confidentialite.html">Confidentialité</a></p>
 </footer>
 {scripts}</body>
@@ -449,6 +480,8 @@ def cuisine_labels(it):
 
 
 def kind_of(it):
+    if it.get("gastro"):
+        return "restaurant gastronomique" if it.get("type") != "fast_food" else "restaurant"
     return "fast-food" if it.get("type") == "fast_food" else ("café" if it.get("type") == "cafe" else "restaurant")
 
 
@@ -472,9 +505,10 @@ def card(site, it):
     meta = " · ".join(x for x in [", ".join(cuisine_labels(it)), PRICE.get(it.get("price"), "")] if x)
     where = address_line(it) or (it["_loc"][1] if it["_loc"] else DEP_NAME[it["dep"]])
     hrs = hours_summary(it.get("_week")) if it.get("_week") else ""
-    return ('<li class="card"><a class="card-name" href="%s">%s</a><p class="card-meta">%s</p>'
+    return ('<li class="card"><a class="card-name" href="%s">%s</a><p class="card-meta">%s</p>%s'
             '<p class="card-line">%s<span>%s</span></p>%s%s</li>') % (
-        e(site.href(it["_page"])), e(it["name"]), e(meta), icon("pin"), e(where),
+        e(site.href(it["_page"])), e(it["name"]), e(meta),
+        ('<p class="card-note">%s</p>' % e(it["note"])) if it.get("note") else "", icon("pin"), e(where),
         ('<p class="card-line">%s<span>%s</span></p>' % (icon("clock"), e(hrs))) if hrs else "", badges(it))
 
 
@@ -505,7 +539,7 @@ def restaurant_page(site, it, nearby, ctx):
     kinds = cuisine_labels(it)
     label = it["name"] + ((" (%s)" % it["addr"]) if it.get("_dup") and it.get("addr") else "")
     title = "%s — %s halal %s | Tayyib" % (label, kind_of(it), where_a)
-    desc = "%s, %s halal%s %s. Adresse, horaires, services et niveau halal, d’après OpenStreetMap." % (
+    desc = "%s, %s halal%s %s. Adresse, horaires, services et information halal." % (
         it["name"], kind_of(it), (" (%s)" % ", ".join(kinds).lower()) if kinds and kinds != ["Autre"] else "", where_a)
     addr = address_line(it)
     route = "https://www.google.com/maps/dir/?api=1&destination=%s,%s" % (it["lat"], it["lon"])
@@ -571,11 +605,12 @@ def restaurant_page(site, it, nearby, ctx):
 <header class="p-head">
   <h1>{name}</h1>
   <p class="p-lead">{kind} halal {where_a}{cuis}</p>
+  {note}
   <p class="addr">{pin}<span>{addr}</span></p>
   {badges}
 </header>
 <div class="d-actions">{actions}</div>
-<section class="p-sec"><h2>Halal</h2><div class="halal-box"><span class="lvl lvl-{level}">{level_txt}</span>{only}<p>{help}</p></div></section>
+<section class="p-sec"><h2>Halal</h2><div class="halal-box"><span class="lvl lvl-{level}">{level_txt}</span>{only}<p>{help}</p>{hsrc}</div></section>
 <section class="p-sec"><h2>Infos pratiques</h2><dl class="attrs">{attrs}</dl></section>
 <section class="p-sec"><h2>Horaires</h2>{hours}</section>
 {near}
@@ -587,6 +622,9 @@ def restaurant_page(site, it, nearby, ctx):
         pin=icon("pin"), addr=e(addr or "Adresse non renseignée (%s) : voir la position sur la carte" % where_name),
         badges=badges(it), actions="".join(actions), level=e(level), level_txt=e(LEVEL.get(level, level)),
         only='<strong>100 % halal</strong>' if it.get("halalOnly") else "", help=e(help_txt),
+        note=('<p class="p-note">%s</p>' % e(it["note"])) if it.get("note") else "",
+        hsrc=('<p>Information halal relevée par : <a href="%s" target="_blank" rel="noopener nofollow">%s</a></p>' % (
+            e(it["src"]), e(it.get("srcName") or "source"))) if it.get("src") else "",
         attrs="".join('<div><dt>%s</dt><dd class="%s">%s</dd></div>' % (e(a), e(c), e(v)) for a, (c, v) in attrs),
         hours=hours_html, near=near_html,
         more="".join('<li><a href="%s">%s</a></li>' % (e(site.href(p)), e(label)) for label, p in more),
@@ -625,23 +663,41 @@ def restaurant_page(site, it, nearby, ctx):
 
 
 SYNONYMS = {
+    "marocaine": ["marocain", "maroc", "tajine", "pastilla", "rfissa", "harira"],
+    "algerienne": ["algérien", "algérie", "chorba", "rechta"],
+    "tunisienne": ["tunisien", "tunisie", "brik", "lablabi"],
+    "couscous": ["couscous", "tajine", "berbère"],
+    "libanaise": ["libanais", "liban", "mezze", "mezzé", "falafel", "houmous", "man'ouché"],
+    "syrienne": ["syrien", "syrie"],
+    "turque": ["turc", "turquie", "pide", "lahmacun", "iskender"],
+    "afghane": ["afghan", "kaboul", "mantu"],
+    "iranienne": ["iranien", "persan", "perse"],
+    "irakienne": ["irakien", "irak"],
+    "yemenite": ["yéménite", "yémen", "mandi"],
+    "palestinienne": ["palestinien", "palestine", "musakhan"],
+    "indienne": ["indien", "inde", "naan", "biryani", "curry", "tandoori", "cheese naan", "butter chicken"],
+    "pakistanaise": ["pakistanais", "pakistan", "karahi", "biryani"],
+    "chinoise": ["chinois", "chine", "dim sum", "raviolis", "ouïghour"],
+    "japonaise": ["japonais", "japon", "sushi", "ramen", "katsu"],
+    "coreenne": ["coréen", "corée", "bibimbap", "poulet coréen"],
+    "thai": ["thaï", "thai", "thaïlandais", "pad thaï"],
+    "vietnamienne": ["vietnamien", "pho", "bo bun", "banh mi"],
+    "asiatique": ["asiatique", "wok", "nouilles"],
+    "senegalaise": ["sénégalais", "thiéboudienne", "yassa", "mafé"],
+    "ivoirienne": ["ivoirien", "attiéké", "alloco"],
+    "africaine": ["africain", "afrique", "jollof"],
+    "antillaise": ["antillais", "créole", "accras", "colombo"],
+    "mauricienne": ["mauricien", "maurice", "dholl puri"],
+    "francaise": ["français", "gastronomique", "bistrot", "brasserie", "crêpe", "galette"],
+    "italienne": ["italien", "pâtes", "pasta", "risotto"],
+    "grillades": ["grillades", "grill", "steakhouse", "viande", "brochettes", "barbecue", "côte de bœuf"],
     "kebab": ["kebab", "doner", "döner", "grec", "shawarma", "chawarma", "dürüm"],
     "burger": ["burger", "smash", "hamburger"],
     "poulet": ["poulet", "chicken", "wings", "tenders", "crispy", "nuggets"],
     "pizza": ["pizza", "pizzeria"],
     "tacos": ["tacos", "mexicain", "burrito"],
-    "indo_pak": ["indien", "pakistanais", "naan", "biryani", "curry", "cheese naan"],
-    "asiatique": ["asiatique", "chinois", "japonais", "sushi", "thaï", "thai", "coréen", "wok", "nouilles", "ramen"],
-    "turque": ["turc", "turque"],
-    "libanaise": ["libanais", "libanaise", "mezze", "falafel"],
-    "maghreb": ["couscous", "tajine", "marocain", "algérien", "tunisien", "maghrébin"],
-    "moyen_orient": ["syrien", "afghan", "irakien", "oriental", "iranien"],
     "sandwich": ["sandwich", "panini", "wrap"],
-    "dessert": ["dessert", "pâtisserie", "glace", "crêpe", "gaufre", "salon de thé", "baklava"],
-    "africaine": ["africain", "sénégalais", "ivoirien", "mafé"],
-    "grillades": ["grillades", "grill", "brochettes", "barbecue"],
-    "francaise": ["français", "bistrot", "brasserie"],
-    "italienne": ["italien", "pâtes", "pasta"],
+    "dessert": ["dessert", "pâtisserie", "glace", "crêpe", "gaufre", "salon de thé", "baklava", "brunch"],
 }
 
 
@@ -656,12 +712,52 @@ def carte_page(site, app_html):
     return s
 
 
+def is_table(it):
+    """Restaurant où l'on mange à table, dont la cuisine n'est pas de la street food."""
+    if it.get("gastro"):
+        return True
+    if it.get("type") != "restaurant":
+        return False
+    fams = {CUISINES.get(c, (None, None, None, None))[3] for c in it["cuisines"]}
+    return "monde" in fams
+
+
+def table_score(it):
+    return (3 if it.get("gastro") else 0) + (1 if it.get("note") else 0) + (1 if it.get("addr") else 0) + (1 if it.get("_week") else 0) + \
+        (1 if it.get("phone") or it.get("website") else 0) + (1 if it.get("src") else 0)
+
+
+def table_card(site, it):
+    loc = it["_loc"][1] if it["_loc"] else DEP_NAME[it["dep"]]
+    cuis = ", ".join(c for c in cuisine_labels(it) if c != "Autre")
+    note = it.get("note") or ""
+    return ('<li class="tcard"><a href="%s"><span class="tc-kicker">%s</span><strong class="tc-name">%s</strong>'
+            '<span class="tc-meta">%s</span>%s<span class="tc-more">Voir la fiche</span></a></li>') % (
+        e(site.href(it["_page"])), e("Table gastronomique" if it.get("gastro") else "À table"), e(it["name"]),
+        e(" · ".join(x for x in [cuis, loc] if x)), ('<span class="tc-note">%s</span>' % e(note)) if note else "")
+
+
+def photo_tiles(site, keys, by_cuisine, cuisine_pages, photos, w, h, cls):
+    out = []
+    for c in keys:
+        out.append('<li><a class="tile %s" href="%s">%s<span class="tile-txt"><strong>%s</strong><small>%s</small></span></a></li>' % (
+            cls, e(site.href(cuisine_pages[c])), img_tag(photos[c], w, h, "tile-img"),
+            e(CUISINES[c][1]), e(count_txt(len(by_cuisine[c])))))
+    return '<ul class="tiles %s">%s</ul>' % (cls, "".join(out))
+
+
+def text_links(links):
+    """Liste sobre : libellé et nombre, sans boutons."""
+    return '<ul class="tlinks">%s</ul>' % "".join(
+        '<li><a href="%s">%s</a> <small>%s</small></li>' % (e(h), e(label), n) for label, h, n in links)
+
+
 def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, photos, dist):
     loc_pages, cuisine_pages, cl_pages = ctx["loc_pages"], ctx["cuisine_pages"], ctx["cl_pages"]
     n = len(items)
-
-    # « Où ? » : arrondissements, villes, départements
     loc_count = {k: len(its) for (k, _n), its in by_loc.items()}
+
+    # « Où ? »
     paris = sorted([k for k in loc_pages if k.startswith("paris-")], key=paris_sort)
     opts = ['<option value="">Partout</option>', '<optgroup label="Paris">']
     opts += ['<option value="l:%s">%s</option>' % (e(k), e(loc_name[k])) for k in paris]
@@ -673,44 +769,47 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
         opts += ['<option value="l:%s">%s</option>' % (e(k), e(loc_name[k])) for k in ks]
         opts.append("</optgroup>")
 
+    order = sorted(cuisine_pages, key=lambda c: (CUISINES[c][3] != "monde", -len(by_cuisine[c])))
     hd = {
         "base": site.base,
-        "cuisines": [{"k": c, "label": CUISINES[c][2].replace(" halal", ""), "page": cuisine_pages[c],
-                      "syn": SYNONYMS.get(c, [])} for c in sorted(cuisine_pages, key=lambda c: -len(by_cuisine[c]))],
+        "cuisines": [{"k": c, "label": CUISINES[c][1], "page": cuisine_pages[c], "syn": SYNONYMS.get(c, [])} for c in order],
         "short": {c: v[1] for c, v in CUISINES.items()},
         "locs": loc_pages, "deps": {d: "halal/%s/" % DEP_SLUG[d] for d in DEPS},
         "cl": {"%s|%s" % k: p for k, p in cl_pages.items()},
+        "sel": {k: p for k, p in sel_pages.items()},
     }
 
-    # Mosaïque du haut
-    mosaic = "".join(img_tag(photos[k], w, h, "m%d" % i, eager=True) for i, (k, w, h) in
-                     enumerate([("kebab", 420, 520), ("burger", 360, 250), ("indo_pak", 360, 250)]) if k in photos)
-
-    chips = ['<a class="hchip" href="%scarte/?ouvert=1"><span class="dot"></span>Ouvert maintenant</a>' % e(site.base),
-             '<a class="hchip" href="%scarte/?pres=1">%sAutour de moi</a>' % (e(site.base), icon("locate"))]
-    for key in ("ouverts-tard", "100-halal"):
+    # Tables à découvrir
+    tables = sorted([it for it in items if is_table(it)], key=lambda it: (-table_score(it), it["name"].lower()))
+    tables_html = "".join(table_card(site, it) for it in tables[:6])
+    table_links = []
+    for key in ("tables-gastronomiques", "a-table"):
         if key in sel_pages:
-            label = next(s[1] for s in SELECTIONS if s[0] == key)
-            chips.append('<a class="hchip" href="%s">%s</a>' % (e(site.href(sel_pages[key])), e(label)))
+            label = next(x[1] for x in SELECTIONS if x[0] == key)
+            table_links.append('<a class="lnk" href="%s">%s <small>%d</small></a>' % (e(site.href(sel_pages[key])), e(label), len(sel_items[key])))
 
-    tiles = []
-    for c in sorted(cuisine_pages, key=lambda c: -len(by_cuisine[c])):
-        if c not in photos:
-            continue
-        tiles.append('<li><a class="tile" href="%s">%s<span class="tile-txt"><strong>%s</strong><small>%s</small></span></a></li>' % (
-            e(site.href(cuisine_pages[c])), img_tag(photos[c], 320, 220, "tile-img"),
-            e(CUISINES[c][2].replace(" halal", "")), e(count_txt(len(by_cuisine[c])))))
-    no_photo = [(CUISINES[c][2], site.href(cuisine_pages[c]), len(by_cuisine[c]))
-                for c in sorted(cuisine_pages, key=lambda c: -len(by_cuisine[c])) if c not in photos]
+    # Cuisines du monde / street food
+    monde = [c for c in order if CUISINES[c][3] == "monde"]
+    street = [c for c in order if CUISINES[c][3] == "street"]
+    vedettes = ["francaise", "marocaine", "libanaise", "indienne", "turque", "algerienne", "italienne", "pakistanaise",
+                "couscous", "africaine", "grillades", "chinoise"]
+    monde_tiles = [c for c in vedettes if c in cuisine_pages and c in photos][:8]
+    monde_rest = [(CUISINES[c][1], site.href(cuisine_pages[c]), len(by_cuisine[c])) for c in monde if c not in monde_tiles]
+    street_tiles = [c for c in street if c in photos]
+
+    examples = [c for c in ("marocaine", "libanaise", "indienne", "francaise", "turque", "couscous") if c in cuisine_pages][:5]
+    ex_html = " · ".join('<a href="%s">%s</a>' % (e(site.href(cuisine_pages[c])), e(CUISINES[c][1])) for c in examples)
+    if "tables-gastronomiques" in sel_pages:
+        ex_html += ' · <a href="%s">Gastronomique</a>' % e(site.href(sel_pages["tables-gastronomiques"]))
 
     sel_cards = "".join(
         '<li><a class="sel" href="%s">%s<span><strong>%s</strong><small>%s</small></span></a></li>' % (
             e(site.href(sel_pages[k])), icon(ic), e(short), e(count_txt(len(sel_items[k]))))
-        for k, short, _l, ic, _f in SELECTIONS if k in sel_pages)
+        for k, short, _l, ic, _f in SELECTIONS if k in sel_pages and k not in ("tables-gastronomiques", "a-table"))
 
     paris_links = [(loc_name[k], site.href(loc_pages[k]), loc_count.get(k, 0)) for k in paris]
-    top_villes = sorted([k for k in loc_pages if not k.startswith("paris-")], key=lambda k: -loc_count.get(k, 0))[:14]
-    ville_links = [(loc_name[k], site.href(loc_pages[k]), loc_count.get(k, 0)) for k in top_villes]
+    top_villes = sorted([k for k in loc_pages if not k.startswith("paris-")], key=lambda k: -loc_count.get(k, 0))[:16]
+    ville_links = [(loc_name[k], site.href(loc_pages[k]), loc_count.get(k, 0)) for k in sorted(top_villes, key=lambda k: slugify(loc_name[k]))]
 
     apk = ""
     try:
@@ -720,54 +819,72 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
     except OSError:
         pass
 
+    hero_imgs = ""
+    if "hero" in photos:
+        hero_imgs += img_tag(photos["hero"], 760, 860, "h-main", eager=True)
+    if "hero2" in photos:
+        hero_imgs += img_tag(photos["hero2"], 300, 300, "h-inset", eager=True)
+
     body = """<section class="hero">
   <div class="hero-text">
-    <p class="eyebrow">Paris · 92 · 93 · 94</p>
-    <h1>Trouvez un restaurant <span>halal</span> près de chez vous</h1>
-    <p class="hero-lead">{n} adresses à Paris et en petite couronne, avec horaires, terrasse, livraison et niveau halal. Liste mise à jour chaque semaine.</p>
+    <p class="eyebrow">Paris &amp; petite couronne</p>
+    <h1>Les bonnes tables <em>halal</em> de Paris</h1>
+    <p class="hero-lead">Tables gastronomiques, cuisines du monde et street food : {n} adresses, avec horaires et une information halal claire. Mises à jour chaque semaine.</p>
     <form class="hsearch" id="hsearch" action="{base}carte/" role="search" autocomplete="off">
-      <label class="hs-field hs-what"><span>Quoi ?</span><input id="hq" name="q" type="search" placeholder="Burger, kebab, nom du resto…" aria-autocomplete="list" aria-controls="hsugg"></label>
+      <label class="hs-field hs-what"><span>Quoi ?</span><input id="hq" name="q" type="search" placeholder="Une cuisine, un plat, un restaurant…" aria-autocomplete="list" aria-controls="hsugg"></label>
       <label class="hs-field hs-where"><span>Où ?</span><select id="ho" aria-label="Où ?">{opts}</select></label>
       <button class="btn btn-primary hs-go" type="submit">{search_icon}<span>Rechercher</span></button>
       <ul class="hs-sugg" id="hsugg" role="listbox" hidden></ul>
     </form>
-    <div class="hchips">{chips}</div>
+    <p class="hero-ex">Par exemple : {examples}</p>
   </div>
-  <div class="hero-art" aria-hidden="true">{mosaic}</div>
+  <div class="hero-art" aria-hidden="true">{hero_imgs}</div>
+</section>
+
+<section class="h-sec" aria-labelledby="h-tables">
+  <div class="h-head"><div><p class="kicker">À table</p><h2 id="h-tables">Tables à découvrir</h2></div>
+    <div class="h-links">{table_links}</div></div>
+  <p class="h-intro">Des restaurants où l’on prend le temps : cuisine française, grandes tables du monde, steakhouses. Chaque fiche précise d’où vient l’information halal.</p>
+  <ul class="tcards">{tables}</ul>
+</section>
+
+<section class="h-sec" aria-labelledby="h-monde">
+  <div class="h-head"><div><p class="kicker">Voyage</p><h2 id="h-monde">Cuisines du monde</h2></div><a class="lnk" href="{base}halal/">Toutes les cuisines</a></div>
+  {monde_tiles}
+  {monde_rest}
 </section>
 
 <section class="h-sec" id="ouverts" aria-labelledby="h-open">
-  <div class="h-head"><h2 id="h-open"><span class="dot dot-big"></span>Ouverts maintenant</h2>
+  <div class="h-head"><div><p class="kicker"><span class="dot"></span> En ce moment</p><h2 id="h-open">Ouverts maintenant</h2></div>
     <button type="button" class="btn h-near" id="near">{locate_icon}<span>Autour de moi</span></button></div>
   <p class="h-sub" id="openCount">Chargement des horaires…</p>
   <ul class="cards" id="openList"></ul>
-  <p><a class="h-more" href="{base}carte/?ouvert=1">Voir tous les restaurants ouverts sur la carte →</a></p>
+  <p><a class="lnk" href="{base}carte/?ouvert=1">Tous les restaurants ouverts sur la carte</a></p>
 </section>
 
-<section class="h-sec" aria-labelledby="h-cat">
-  <div class="h-head"><h2 id="h-cat">Par envie</h2><a class="h-more" href="{base}halal/">Toutes les cuisines →</a></div>
-  <ul class="tiles">{tiles}</ul>
-  {no_photo}
+<section class="h-sec" aria-labelledby="h-street">
+  <div class="h-head"><div><p class="kicker">Sur le pouce</p><h2 id="h-street">Street food</h2></div></div>
+  {street_tiles}
+</section>
+
+<section class="h-sec h-two" aria-labelledby="h-where">
+  <div><p class="kicker">Par quartier</p><h2 id="h-where">Paris</h2>{paris}</div>
+  <div><p class="kicker">&nbsp;</p><h2>Petite couronne</h2>{villes}<p><a class="lnk" href="{base}halal/">Toutes les villes</a></p></div>
 </section>
 
 <section class="h-sec" aria-labelledby="h-sel">
-  <div class="h-head"><h2 id="h-sel">Sélections</h2></div>
+  <div class="h-head"><div><p class="kicker">Pratique</p><h2 id="h-sel">Sélections</h2></div></div>
   <ul class="sels">{sels}</ul>
 </section>
 
-<section class="h-sec" aria-labelledby="h-where">
-  <div class="h-head"><h2 id="h-where">Par quartier</h2><a class="h-more" href="{base}halal/">Toutes les villes →</a></div>
-  <h3 class="h-h3">Paris</h3>{paris}
-  <h3 class="h-h3">Petite couronne</h3>{villes}
-</section>
-
-<section class="h-sec why" aria-labelledby="h-why">
-  <h2 id="h-why" class="sr-only">Pourquoi Tayyib</h2>
-  <ul class="why-list">
-    <li><strong>Mis à jour chaque semaine</strong><span>La liste vient d’OpenStreetMap, la carte collaborative, et se met à jour tous les lundis.</span></li>
-    <li><strong>Halal, en toute transparence</strong><span>Chaque fiche indique si le halal est certifié, déclaré ou à vérifier. Rien n’est caché.</span></li>
-    <li><strong>Gratuit, sans inscription</strong><span>Pas de compte, pas de pub envahissante. Sur ordinateur, sur mobile, et en appli Android.</span></li>
+<section class="h-sec halal-info" aria-labelledby="h-halal">
+  <div class="h-head"><div><p class="kicker">Transparence</p><h2 id="h-halal">L’information halal, expliquée</h2></div></div>
+  <ul class="hi-list">
+    <li><span class="lvl lvl-certifie">Halal certifié</span><p>Un organisme de certification est indiqué pour ce restaurant. Son nom figure sur la fiche.</p></li>
+    <li><span class="lvl lvl-declare">Halal signalé</span><p>Le restaurant se présente comme halal, ou des contributeurs l’ont signalé. Aucun certificat n’est connu : demandez sur place si c’est important pour vous.</p></li>
+    <li><span class="lvl lvl-non_verifie">Halal à confirmer</span><p>L’information est incomplète. Vérifiez avant de commander.</p></li>
   </ul>
+  <p class="h-intro">Quand un guide ou le restaurant lui-même indique le halal, la source est citée sur la fiche. Tayyib ne certifie rien : il rassemble et cite ce qui est publié.</p>
 </section>
 
 <section class="h-sec cta">
@@ -775,10 +892,13 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
   <div class="cta-btns">{apk}<a class="btn" href="{base}carte/">{map_icon}<span>Ouvrir la carte</span></a></div>
 </section>
 <script id="home-data" type="application/json">{hd}</script>""".format(
-        n=n, base=e(site.base), opts="".join(opts), search_icon=icon("search"), chips="".join(chips), mosaic=mosaic,
-        locate_icon=icon("locate"), tiles="".join(tiles),
-        no_photo=('<div class="h-also"><span>Et aussi :</span>%s</div>' % link_grid(no_photo)) if no_photo else "",
-        sels=sel_cards, paris=link_grid(paris_links), villes=link_grid(ville_links),
+        n=n, base=e(site.base), opts="".join(opts), search_icon=icon("search"), examples=ex_html, hero_imgs=hero_imgs,
+        table_links="".join(table_links), tables=tables_html,
+        monde_tiles=photo_tiles(site, monde_tiles, by_cuisine, cuisine_pages, photos, 300, 360, "t-monde"),
+        monde_rest=('<div class="h-also"><span>Et aussi</span>%s</div>' % text_links(monde_rest)) if monde_rest else "",
+        locate_icon=icon("locate"),
+        street_tiles=photo_tiles(site, street_tiles, by_cuisine, cuisine_pages, photos, 260, 180, "t-street"),
+        paris=text_links(paris_links), villes=text_links(ville_links), sels=sel_cards,
         apk=('<a class="btn btn-primary" href="%s">%s<span>Appli Android</span></a>' % (e(apk), icon("download"))) if apk else "",
         map_icon=icon("map"), hd=json.dumps(hd, ensure_ascii=False).replace("</", "<\\/"))
 
@@ -789,9 +909,9 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
                '<script src="%shours.js"></script>\n<script src="%shome.js"></script>\n') % (site.base, e(site.base), e(site.base))
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "Tayyib", "url": site.abs(""),
            "description": "Restaurants halal à Paris et en petite couronne", "inLanguage": "fr-FR"}]
-    return page(site, "", "Tayyib — Restaurants halal à Paris et en petite couronne : carte et horaires",
-                "Trouvez un restaurant halal à Paris, dans le 92, le 93 et le 94 : %d adresses avec horaires, terrasse, livraison "
-                "et niveau halal. Ouverts maintenant, par quartier et par cuisine." % n,
+    return page(site, "", "Tayyib — Les bonnes tables halal de Paris et de la petite couronne",
+                "Restaurants halal à Paris et en petite couronne : tables gastronomiques, cuisines du monde (marocaine, libanaise, "
+                "indienne…) et street food. %d adresses avec horaires et information halal claire." % n,
                 body, None, ld, wide=True, scripts=scripts, foot_extra=foot)
 
 
@@ -910,7 +1030,7 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
         chips = [(CUISINES[c][2].replace(" halal", ""), site.href(cl_pages[(key, c)]), len(cl_items[(key, c)]))
                  for c in sorted(cuisine_pages, key=lambda c: -len(cl_items.get((key, c), []))) if (key, c) in cl_pages]
         body = ('<header class="p-head"><h1>Restaurants halal %s</h1><p class="p-lead">%s signalés halal %s%s. '
-                'Adresse, horaires, terrasse, vente à emporter et niveau halal pour chaque adresse.</p></header>%s'
+                'Adresse, horaires, services et information halal pour chaque adresse.</p></header>%s'
                 '<section class="p-sec">%s</section>'
                 '<section class="p-sec"><h2>Autres villes %s</h2>%s</section>') % (
             e(a_loc(name)), e(count_txt(len(its))), e(a_loc(name)),
@@ -964,7 +1084,7 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
             ('<nav class="p-sec" aria-label="Par ville"><h2>Par ville</h2>%s</nav>' % link_grid(in_locs)) if in_locs else "",
             "".join(sections))
         title = "%s à Paris et en petite couronne (%d adresses) | Tayyib" % (label, len(its))
-        desc = "%s à Paris, dans le 92, le 93 et le 94 : %s avec adresse, horaires et niveau halal." % (label, count_txt(len(its)))
+        desc = "%s à Paris, dans le 92, le 93 et le 94 : %s avec adresse, horaires et information halal." % (label, count_txt(len(its)))
         files[path] = page(site, path, title, desc, body, [("Tayyib", ""), ("Cuisines", "halal/"), (CUISINES[c][1], path)],
                            [list_ld(site, its)])
         sitemap.append((path, True))
@@ -986,7 +1106,7 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
                 '<nav class="p-sec" aria-label="Autres sélections"><h2>Autres sélections</h2>%s</nav>') % (
             e(label), e(count_txt(len(its))), "".join(sections), link_grid(others))
         files[path] = page(site, path, "%s à Paris et en petite couronne (%d) | Tayyib" % (label, len(its)),
-                           "%s à Paris et en petite couronne : %s avec adresse, horaires et niveau halal." % (label, count_txt(len(its))),
+                           "%s à Paris et en petite couronne : %s avec adresse, horaires et information halal." % (label, count_txt(len(its))),
                            body, [("Tayyib", ""), ("Sélections", "halal/"), (short, path)], [list_ld(site, its)])
         sitemap.append((path, True))
 

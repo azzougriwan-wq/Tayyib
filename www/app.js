@@ -496,12 +496,14 @@
       '<div class="sheet-body">' +
         '<div class="sec"><div class="d-sub">' + esc(it.cuisines.map(function (c) { return t('cuisine.' + c); }).join(', ')) +
           (it._d != null && state.userPos ? ' · ' + fmtDist(it._d) : '') + '</div>' +
+          (it.note ? '<p class="d-note">' + esc(it.note) + '</p>' : '') +
           statusHtml(st) +
           '<p class="addr">' + icon('pin') + '<span>' + esc(addr) + '</span></p></div>' +
         '<div class="d-actions">' + actions + '</div>' +
         (configured(CFG.googlePlacesKey) ? '<div class="google" id="gRating">' + esc(t('detail.googleLoading')) + '</div>' : '') +
         '<div class="sec"><h3>' + esc(t('detail.halal')) + '</h3><div class="halal-box"><span class="lvl lvl-' + it.halal + '">' + esc(t('level.' + it.halal)) + '</span>' +
-          (it.halalOnly ? '<strong>' + esc(t('halalOnly')) + '</strong>' : '') + '<p>' + esc(levelHelp) + '</p></div></div>' +
+          (it.halalOnly ? '<strong>' + esc(t('halalOnly')) + '</strong>' : '') + '<p>' + esc(levelHelp) + '</p>' +
+          (it.src ? '<p>' + esc(t('detail.src')) + ' ' + extLink(it.src, it.srcName || it.src, null, 'src-link') + '</p>' : '') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('detail.info')) + '</h3><dl class="attrs">' +
           '<div><dt>' + esc(t('detail.price')) + '</dt><dd class="' + (it.price ? '' : 'v-unknown') + '">' + esc(price) + '</dd></div>' +
           attrs.map(function (a) { return '<div><dt>' + esc(t(a[0])) + '</dt><dd class="' + a[1].cls + '">' + esc(a[1].txt) + '</dd></div>'; }).join('') +

@@ -45,29 +45,63 @@ out center tags;
 # Paris est à la fois commune et département : on ajoute la commune par sécurité.
 EXTRA_AREA = {"75": 'area["boundary"="administrative"]["ref:INSEE"="75056"];'}
 
-# Valeurs OSM « cuisine » -> catégories de l'appli
+# Valeurs OSM « cuisine » -> catégories de l'appli. Les cuisines du monde sont classées par pays ;
+# une valeur trop vague pour désigner un pays (« oriental », « arab ») reste dans « autre ».
 CUISINE_MAP = {
+    # Street food
     "kebab": ["kebab", "doner", "döner", "gyros", "shawarma"],
-    "turque": ["turkish", "anatolian"],
-    "libanaise": ["lebanese"],
-    "maghreb": ["moroccan", "algerian", "tunisian", "north_african", "maghreb", "couscous", "berber"],
-    "moyen_orient": ["middle_eastern", "syrian", "iraqi", "iranian", "persian", "afghan", "kurdish",
-                     "arab", "arabic", "yemeni", "palestinian", "jordanian", "egyptian", "saudi"],
-    "indo_pak": ["indian", "pakistani", "bangladeshi", "sri_lankan", "tandoori", "curry", "nepalese", "biryani"],
     "burger": ["burger", "hamburger", "smash_burger"],
-    "poulet": ["chicken", "fried_chicken", "wings", "rotisserie", "rotisserie_chicken"],
+    "poulet": ["chicken", "fried_chicken", "wings", "rotisserie", "rotisserie_chicken", "crousty"],
     "pizza": ["pizza"],
     "tacos": ["tacos", "french_tacos", "mexican", "tex-mex", "burrito"],
-    "sandwich": ["sandwich", "bagel", "panini", "sub", "wrap", "bánh_mì"],
-    "asiatique": ["asian", "chinese", "thai", "japanese", "sushi", "vietnamese", "korean", "indonesian",
-                  "malaysian", "noodle", "ramen", "wok", "uyghur", "dim_sum", "pho"],
-    "africaine": ["african", "senegalese", "ivorian", "ethiopian", "eritrean", "malian", "cameroonian",
-                  "west_african", "congolese", "comorian", "somali", "guinean"],
-    "grillades": ["grill", "barbecue", "bbq", "steak_house", "meat", "brazilian"],
-    "francaise": ["french", "regional", "brasserie", "bistro", "crepe", "galette"],
+    "sandwich": ["sandwich", "bagel", "panini", "sub", "wrap", "bánh_mì", "baguette"],
+    "americaine": ["american", "diner"],
+    # Afrique du Nord
+    "marocaine": ["moroccan", "berber"],
+    "algerienne": ["algerian", "algérienne", "algerienne"],
+    "tunisienne": ["tunisian", "tunesian"],
+    "couscous": ["couscous", "north_african", "maghreb", "maghrebi"],
+    "egyptienne": ["egyptian"],
+    # Proche et Moyen-Orient
+    "libanaise": ["lebanese"],
+    "syrienne": ["syrian"],
+    "palestinienne": ["palestinian", "jordanian"],
+    "irakienne": ["iraqi"],
+    "yemenite": ["yemeni", "saudi"],
+    "turque": ["turkish", "anatolian"],
+    "kurde": ["kurdish"],
+    "iranienne": ["iranian", "persian"],
+    "afghane": ["afghan"],
+    # Asie du Sud
+    "indienne": ["indian", "tandoori", "curry", "biryani"],
+    "pakistanaise": ["pakistani", "pakistanese"],
+    "bangladaise": ["bangladeshi"],
+    "srilankaise": ["sri_lankan"],
+    "nepalaise": ["nepalese", "tibetan"],
+    # Asie de l'Est et du Sud-Est
+    "chinoise": ["chinese", "dim_sum", "dumplings", "uyghur", "cantonese", "sichuan"],
+    "japonaise": ["japanese", "sushi", "ramen"],
+    "coreenne": ["korean"],
+    "thai": ["thai"],
+    "vietnamienne": ["vietnamese", "pho"],
+    "asiatique": ["asian", "indonesian", "malaysian", "noodle", "wok", "cambodian"],
+    # Afrique subsaharienne, océan Indien, Antilles
+    "senegalaise": ["senegalese"],
+    "ivoirienne": ["ivorian"],
+    "malienne": ["malian"],
+    "ethiopienne": ["ethiopian", "eritrean"],
+    "comorienne": ["comorian"],
+    "africaine": ["african", "west_african", "cameroonian", "congolese", "somali", "guinean", "equatorian"],
+    "mauricienne": ["mauritian"],
+    "antillaise": ["caribbean", "guadeloupean", "martinican", "creole"],
+    # Europe
+    "francaise": ["french", "regional", "brasserie", "bistro", "crepe", "crepes", "galette"],
     "italienne": ["italian", "pasta"],
-    "dessert": ["dessert", "ice_cream", "cake", "pastry", "waffle", "coffee_shop", "tea", "juice",
-                "bubble_tea", "cookies", "donut", "chocolate", "oriental_pastry"],
+    "caucasienne": ["caucasian", "georgian", "uzbek", "central_asian"],
+    # Autres
+    "grillades": ["grill", "barbecue", "bbq", "steak_house", "meat", "brazilian"],
+    "dessert": ["dessert", "ice_cream", "cake", "pastry", "waffle", "waffles", "coffee_shop", "tea", "juice",
+                "bubble_tea", "cookies", "donut", "chocolate", "oriental_pastry", "pancake", "brunch"],
 }
 CUISINE_LOOKUP = {v: k for k, vals in CUISINE_MAP.items() for v in vals}
 
@@ -224,7 +258,38 @@ def load_json(path, default):
         return default
 
 
-def apply_overrides(items, overrides):
+def recategorize(it):
+    """Recalcule les catégories de cuisine d'une entrée conservée (la table de correspondance a pu changer)."""
+    if it.get("cuisineRaw") is not None:
+        it = dict(it)
+        it["cuisines"] = cuisines_of({"cuisine": it["cuisineRaw"]}, it.get("type", "restaurant"))
+    return it
+
+
+GEOCODE_URL = "https://data.geopf.fr/geocodage/search"
+
+
+def geocode_address(query, cache):
+    """Coordonnées d'une adresse (Géoplateforme IGN), gardées en cache d'une semaine à l'autre."""
+    if query in cache:
+        return cache[query]
+    try:
+        url = GEOCODE_URL + "?" + urllib.parse.urlencode({"q": query, "limit": 1, "index": "address"})
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            feats = json.load(r).get("features") or []
+        if feats and (feats[0].get("properties") or {}).get("score", 0) >= 0.5:
+            lon, lat = feats[0]["geometry"]["coordinates"]
+            p = feats[0]["properties"]
+            cache[query] = {"lat": round(lat, 6), "lon": round(lon, 6), "cp": p.get("postcode"), "city": p.get("city")}
+            return cache[query]
+    except Exception as e:  # noqa: BLE001
+        print("::warning::Adresse non trouvée (%s) : %s" % (query, e), file=sys.stderr)
+    return None
+
+
+def apply_overrides(items, overrides, geo_cache=None):
+    geo_cache = {} if geo_cache is None else geo_cache
     by_id = {it["id"]: it for it in items}
     for rid in overrides.get("remove", []):
         by_id.pop(rid, None)
@@ -233,11 +298,22 @@ def apply_overrides(items, overrides):
             by_id[rid].update(patch)
             by_id[rid] = {k: v for k, v in by_id[rid].items() if v is not None}
     for extra in overrides.get("add", []):
+        extra = {k: v for k, v in extra.items() if not k.startswith("_")}
+        if extra.get("lat") is None and extra.get("addr"):
+            g = geocode_address(" ".join(x for x in [extra.get("addr"), extra.get("cp"), extra.get("city")] if x), geo_cache)
+            if g:
+                extra["lat"], extra["lon"] = g["lat"], g["lon"]
+                extra.setdefault("cp", g.get("cp"))
+                extra.setdefault("city", g.get("city"))
         if extra.get("id") and extra.get("name") and extra.get("lat") is not None:
             extra.setdefault("halal", "declare")
             extra.setdefault("cuisines", ["autre"])
+            extra.setdefault("dep", str(extra.get("cp") or "75")[:2])
+            extra.setdefault("type", "restaurant")
             extra["manual"] = True
             by_id[extra["id"]] = {k: v for k, v in extra.items() if v is not None}
+        else:
+            print("::warning::Ajout ignoré (position inconnue) : %s" % extra.get("name"), file=sys.stderr)
     return list(by_id.values())
 
 
@@ -275,14 +351,19 @@ def main():
             print("  %d restaurants" % len(got))
             items.extend(got)
         except Exception as e:  # noqa: BLE001
-            kept = [it for it in prev_items if it.get("dep") == dep and it["id"] not in seen]
+            kept = [recategorize(it) for it in prev_items if it.get("dep") == dep and it["id"] not in seen]
             print("::warning::Département %s non mis à jour (%s). %d entrées précédentes conservées."
                   % (dep, e, len(kept)), file=sys.stderr)
             for it in kept:
                 seen.add(it["id"])
             items.extend(kept)
 
-    items = apply_overrides(items, load_json(args.overrides, {}))
+    geo_path = os.path.join(os.path.dirname(os.path.abspath(args.overrides)), "geo_add_cache.json")
+    geo_cache = load_json(geo_path, {})
+    items = apply_overrides(items, load_json(args.overrides, {}), geo_cache)
+    if fixture is None:
+        with open(geo_path, "w", encoding="utf-8") as f:
+            json.dump(geo_cache, f, ensure_ascii=False, indent=1, sort_keys=True)
     items.sort(key=lambda it: (it["name"].lower(), it["id"]))
 
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
