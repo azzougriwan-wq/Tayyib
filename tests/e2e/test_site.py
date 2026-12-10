@@ -400,3 +400,20 @@ def test_map_without_cluster_plugin_keeps_markers(ctx, server):
     p.wait_for_selector("#map .leaflet-marker-pane .pin", timeout=15000)
     assert "leaflet-container" in (p.locator("#map").get_attribute("class") or "")
     assert not ctx._errors, ctx._errors[:3]
+
+
+def test_map_tiles_and_zoom_remain_usable(ctx, server):
+    """V2.2.1 : tuiles visibles, marqueurs présents et zoom opérationnel sans fondu."""
+    p = open_page(ctx, server, "carte/")
+    p.wait_for_selector("#map .leaflet-tile-loaded", timeout=15000)
+    p.wait_for_selector("#map .leaflet-marker-pane .leaflet-marker-icon", timeout=15000)
+    assert p.locator("#map .leaflet-tile-loaded").first.evaluate(
+        "(tile) => tile.complete && tile.naturalWidth > 0 && getComputedStyle(tile).opacity === '1'"
+    )
+    p.locator("#map .leaflet-control-zoom-in").click()
+    p.wait_for_function(
+        "() => [...document.querySelectorAll('#map .leaflet-tile-loaded')].some("
+        "tile => tile.src.includes('/13/') && tile.naturalWidth > 0)",
+        timeout=15000
+    )
+    assert not ctx._errors, ctx._errors[:3]

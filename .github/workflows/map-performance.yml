@@ -1,4 +1,4 @@
-name: Performance carte V2.2 (recette)
+name: Performance carte V2.2.1 (recette)
 
 # Comparaison contrôlée, sans publication et sans interrogation du serveur de tuiles public.
 on:
@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 62de6df134f29fa73443802c91f39c9657ca4e7e
+          ref: 2396132c87efa78fe69a1059f513867b5f41932b
           path: baseline
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -131,6 +131,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: lighthouse-map-v2-2
+          name: lighthouse-map-v2-2-1
           path: ${{ runner.temp }}/map-perf/reports/
           retention-days: 14

@@ -467,6 +467,7 @@
     // doit impérativement suivre Leaflet. Utile aussi lors d'un passage liste → carte.
     var plugin = document.createElement('link');
     plugin.rel = 'preload'; plugin.as = 'script';
+    plugin.setAttribute('fetchpriority', 'low'); // priorité au fond de carte, le plugin reste préchargé
     plugin.href = ROOT + 'vendor/leaflet.markercluster.js';
     if (!document.querySelector('link[rel="preload"][as="script"][href="' + ROOT + 'vendor/leaflet.markercluster.js"]')) {
       document.head.appendChild(plugin);
@@ -497,7 +498,9 @@
     var mapEl = $('#map');
     if (!mapEl.offsetWidth) return;
     var tiles = CFG.tiles || {};
-    var map = L.map(mapEl, { zoomControl: false, attributionControl: true }).setView([48.8566, 2.3522], 12);
+    // Une tuile chargée est affichée immédiatement : pas d'attente de fondu
+    // lors du premier affichage (ni lors des déplacements). Le zoom reste actif.
+    var map = L.map(mapEl, { zoomControl: false, attributionControl: true, fadeAnimation: false }).setView([48.8566, 2.3522], 12);
     map.attributionControl.setPrefix('');
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     var tileErrors = 0;
