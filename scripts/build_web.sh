@@ -7,6 +7,7 @@ set -euo pipefail
 
 OUT="${1:-dist}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+python3 "$ROOT/scripts/check_services.py" "$ROOT/www"
 rm -rf "$OUT"
 mkdir -p "$OUT"
 cp -R "$ROOT/www/." "$OUT/"

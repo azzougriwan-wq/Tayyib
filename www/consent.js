@@ -3,7 +3,8 @@
    - Aucun service non configuré n'est appelé (ce fichier n'est même pas chargé si rien n'est configuré).
    - Publicité : le script Google n'est chargé qu'après un « Accepter » explicite. Refuser est aussi simple
      qu'accepter (deux boutons de même poids). Le choix se retire à tout moment via « Gérer les cookies ».
-   - Statistiques GoatCounter : sans cookie ; chargées seulement si configurées et si la personne n'a pas choisi
+   - Prototype de recette uniquement en V2.5 : la configuration de production bloque AdSense et GoatCounter.
+   - Statistiques GoatCounter : chargées seulement si configurées et si la personne n'a pas choisi
      « Ne pas compter mes visites ». L'exemption de consentement est À VÉRIFIER par le propriétaire (CNIL).
    Configuration : <script type="application/json" id="consent-cfg">{"ads":"ca-pub-…","gc":"code"}</script> */
 (function () {
@@ -17,7 +18,13 @@
 
   function choice() {
     var c = S ? S.get('consent', null) : null;
-    return c && c.v === VERSION && (c.ads === true || c.ads === false) ? c : null;
+    if (!c || c.v !== VERSION || typeof c.ads !== 'boolean' || typeof c.date !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(c.date)) return null;
+    var day = Date.parse(c.date + 'T00:00:00Z'), now = Date.now();
+    // Un ancien choix, une date impossible ou une valeur injectée ne vaut pas consentement.
+    if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== c.date ||
+        day > now || now - day >= 180 * 86400000) return null;
+    return c;
   }
   function save(ads) { return S ? S.set('consent', { v: VERSION, ads: !!ads, date: new Date().toISOString().slice(0, 10) }) : false; }
   function noCount() { return S ? S.get('nocount', false) === true : false; }

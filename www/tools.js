@@ -1086,7 +1086,9 @@
         var er = $('#alertErr'); if (er) er.textContent = 'Choisissez un quartier ou une ville pour enregistrer ce réglage.';
         return;
       }
-      if (s.zone === 'near') p = locate().then(function (h) { s.lat = h.lat; s.lon = h.lon; }, function () {
+      // Ne pas conserver une position devenue inutile, ni demander la localisation pour désactiver le suivi.
+      if (!s.on || s.zone !== 'near') { s.lat = null; s.lon = null; }
+      if (s.on && s.zone === 'near') p = locate().then(function (h) { s.lat = h.lat; s.lon = h.lon; }, function () {
         // Position refusée : rien n'est enregistré, la zone précédente est conservée (jamais élargie)
         form.zone.value = prev.zone || 'loc'; sync();
         var err = $('#alertErr'); if (err) err.textContent = 'Position refusée ou indisponible : réglages non modifiés. Choisissez une ville, ou autorisez la position puis réessayez.';

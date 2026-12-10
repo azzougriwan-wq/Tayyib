@@ -39,6 +39,9 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Vérifier les décisions juridiques et services avant toute publication APK
+        run: python3 scripts/check_services.py www --legal
+
       - name: Mettre à jour la liste embarquée
         run: python3 scripts/fetch_osm.py --out www/data/restaurants.json --overrides data/overrides.json || echo "::warning::Liste non mise à jour, l'appli la téléchargera au démarrage"
 

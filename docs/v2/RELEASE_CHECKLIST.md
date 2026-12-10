@@ -44,3 +44,12 @@ Rien n'est publié tant que le propriétaire n'a pas coché cette liste et fusio
 
 - Core Web Vitals de terrain dans la Search Console après 28 jours de trafic (les mesures Lighthouse du rapport sont des mesures de laboratoire).
 - Relire chaque lundi les avertissements du workflow (départements non mis à jour, chute refusée).
+
+
+## Verrou V2.5 — avant tout lancement web OU APK de production
+
+- Publicité, mesure d'audience, Google Places, dons et formulaire externe : champs vides obligatoires dans config.js. Le build et check_site refusent une activation par simple changement de configuration. Toute ouverture demandera une modification contrôlée du garde-fou et une validation adaptée.
+- Compléter **les deux** pages juridiques, confirmer le statut d'éditeur, les coordonnées applicables, le contact (adresse existante à vérifier), les bases légales, les durées, les transferts et les garanties. Le workflow APK de production possède également ce verrou ; la compilation debug reste possible.
+- PayPal : l'ancien lien contenant une adresse personnelle a été retiré de la configuration de cette branche. Il peut rester dans l'historique Git ou une version déjà publiée. Ne pas réécrire l'historique sans décision spécifique.
+- Google : CMP certifiée intégrée TCF avant annonces personnalisées dans les zones concernées. CNIL : pas d'exemption GoatCounter présumée, vérifier la configuration et les critères ou prévoir un consentement distinct. Le prototype consent.js n'est pas une CMP certifiée. Décisions et activation reportées à V3.0.
+- Vérifier le domaine et le régime d'hébergement avant monétisation ; aucun domaine activé dans cette intervention.

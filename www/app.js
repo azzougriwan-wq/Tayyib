@@ -396,7 +396,10 @@
     return '';
   }
   // Publicité : seulement sur le site, configurée ET acceptée dans le bandeau de consentement (consent.js)
-  function adsConsent() { var c = store.get('consent', null); return !!(c && c.v === 1 && c.ads === true); }
+  function adsConsent() {
+    var c = window.TayyibConsent && window.TayyibConsent.choice();
+    return !!(c && c.ads === true);
+  }
   function adsOn() { return !IS_NATIVE && CFG.ads && configured(CFG.ads.adsenseClient) && configured(CFG.ads.listSlot) && adsConsent(); }
   function adHtml() {
     return '<div class="ad-slot"><small>' + esc(t('ad.label')) + '</small><ins class="adsbygoogle" style="display:block" data-ad-client="' +

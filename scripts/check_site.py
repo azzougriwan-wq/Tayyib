@@ -22,6 +22,7 @@ import os
 import re
 import sys
 import urllib.parse
+from check_services import service_errors, legal_errors
 
 SECRET = re.compile(r"(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|"
                     r"AIza[0-9A-Za-z_\-]{35}|xox[baprs]-[A-Za-z0-9-]{10,}|sk_live_[A-Za-z0-9]{20,})")
@@ -72,12 +73,9 @@ def main(dist, recette=False):
             errors.append("dossier interne publié : %s/" % bad)
     if "admin" in robots:
         errors.append("robots.txt mentionne une page d'administration (elle ne doit plus exister)")
-    if re.search(r"googlePlacesKey:\s*'[^']+'", cfg):
-        errors.append("config.js : googlePlacesKey renseignée — une clé dans un site statique est publique ; ne pas l'activer")
-
-    ml = os.path.join(dist, "mentions-legales.html")
-    if os.path.exists(ml) and re.search(r'class="todo"|\[Nom et prénom', open(ml, encoding="utf-8").read()):
-        (warnings if recette else errors).append("mentions-legales.html : informations de l'éditeur à compléter par le propriétaire")
+    errors.extend(service_errors(cfg))
+    # La recette ne lève que le verrou documentaire ; jamais celui des services tiers.
+    (warnings if recette else errors).extend(legal_errors(dist))
 
     # 2. Données non vides
     try:
