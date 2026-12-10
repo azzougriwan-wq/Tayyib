@@ -6,7 +6,7 @@
 
 html, body { height: auto; }
 body.page { overscroll-behavior: auto; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); font-size: 16px; line-height: 1.55; }
-.page h1, .page h2, .page .tc-name, .page .wordmark { font-family: var(--font-display); font-weight: 600; letter-spacing: -.01em; }
+.page h1, .page h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.01em; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--open); flex: none; vertical-align: middle; }
 
@@ -22,7 +22,7 @@ body.page { overscroll-behavior: auto; min-height: 100vh; display: flex; flex-di
    (Règle placée ici, après .p-bar, pour ne pas être annulée par l'ordre des feuilles de style.) */
 @media (max-width: 899px) { .p-bar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); } }
 .p-bar .brand { min-width: 0; }
-.p-bar .wordmark { font-size: 24px; }
+.p-bar .brand-wordmark { width: 92px; }
 .p-bar .tagline { letter-spacing: .02em; }
 .skip { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 10px 14px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 .skip:focus { top: 8px; }
@@ -62,8 +62,8 @@ body.page { overscroll-behavior: auto; min-height: 100vh; display: flex; flex-di
 
 /* Listes de restaurants */
 .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; min-width: 0; }
-.card-name { font-family: var(--font-display); font-weight: 600; font-size: 19px; line-height: 1.25; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px 18px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.card-name { font-family: var(--font-ui); font-weight: 700; font-size: 19px; line-height: 1.25; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
 .card-name:hover { color: var(--accent); }
 .card-meta { margin: 0; color: var(--gold); font-size: 13px; letter-spacing: .02em; }
 .card-note { margin: 0; font-size: 14.5px; color: var(--ink); }
@@ -151,7 +151,7 @@ body.page { overscroll-behavior: auto; min-height: 100vh; display: flex; flex-di
 .tcard a { display: grid; gap: 8px; height: 100%; padding: 22px 22px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color .2s, box-shadow .2s; align-content: start; }
 .tcard a:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: var(--shadow-soft); }
 .tc-kicker { font-size: 11.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
-.tc-name { font-size: 24px; line-height: 1.2; }
+.tc-name { font-family: var(--font-ui); font-weight: 700; font-size: 24px; line-height: 1.2; }
 .tc-meta { font-size: 14px; color: var(--muted); }
 .tc-note { font-size: 15px; color: var(--ink); }
 .tc-more { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--accent); }
@@ -310,7 +310,7 @@ button.chip { cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 55
 .page .empty { padding: 22px; border-radius: 16px; background: var(--surface-2); text-align: left; justify-items: start; }
 .page .empty p { max-width: 70ch; }
 .cards.one { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
-.rcard h3 { margin: 0; font-size: 19px; font-family: var(--font-display); }
+.rcard h3 { margin: 0; font-size: 19px; font-family: var(--font-ui); font-weight: 700; }
 .r-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .r-acts .btn { height: 38px; font-size: 14px; border-radius: 999px; padding: 0 14px; }
 .r-acts .btn[aria-pressed="true"], .d-actions .act[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }

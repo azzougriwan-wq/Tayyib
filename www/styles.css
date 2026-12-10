@@ -3,6 +3,13 @@
 /* ---------- Système graphique commun (carte, appli et pages du site) ----------
    Couleurs vérifiées pour le contraste WCAG 2.2 AA : textes ≥ 4,5:1 sur --bg, --surface et --surface-2. */
 :root {
+  /* Identité officielle V2.3. Les couleurs de vérification halal restent distinctes. */
+  --brand-green: #015025;
+  --brand-gold: #F5B644;
+  --brand-ink: #015025;
+  --brand-primary: #015025;
+  --brand-on-primary: #FFFFFF;
+  --brand-wordmark-filter: none;
   --bg: #FAF7F2;          /* ivoire */
   --surface: #FFFFFF;
   --surface-2: #F2EDE4;
@@ -40,6 +47,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --brand-ink: #B5E5C5; --brand-primary: #A0D7B3; --brand-on-primary: #10261A; --brand-wordmark-filter: brightness(0) invert(1);
     --bg: #12110F; --surface: #1A1917; --surface-2: #23211E; --ink: #EDE8DF; --muted: #B0A99D; --line: #2F2C27; --line-strong: #6F695F;
     --accent: #5BB89A; --accent-ink: #0B1F18; --accent-soft: #17302A; --gold: #D2AE6D; --gold-soft: #2B2418;
     --saffron: #F0B23E; --saffron-soft: #3A2B0D; --saffron-ink: #F6CB73;
@@ -52,6 +60,7 @@
   }
 }
 :root[data-theme="dark"] {
+  --brand-ink: #B5E5C5; --brand-primary: #A0D7B3; --brand-on-primary: #10261A; --brand-wordmark-filter: brightness(0) invert(1);
   --bg: #12110F; --surface: #1A1917; --surface-2: #23211E; --ink: #EDE8DF; --muted: #B0A99D; --line: #2F2C27; --line-strong: #6F695F;
   --accent: #5BB89A; --accent-ink: #0B1F18; --accent-soft: #17302A; --gold: #D2AE6D; --gold-soft: #2B2418;
   --saffron: #F0B23E; --saffron-soft: #3A2B0D; --saffron-ink: #F6CB73;
@@ -103,7 +112,9 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 }
 .bar-row { display: flex; align-items: center; gap: 10px; padding-top: 10px; min-width: 0; }
 .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); min-width: 0; margin-right: auto; }
-.logo { width: 30px; height: 30px; fill: var(--accent); stroke: none; }
+.logo { width: 34px; height: 34px; flex: none; object-fit: contain; padding: 2px; background: #FFFFFF; border-radius: 9px; }
+.brand-wordmark { display: block; width: 82px; height: auto; max-width: 100%; filter: var(--brand-wordmark-filter); }
+@media (max-width: 380px) { .brand { gap: 6px; } .logo { width: 30px; height: 30px; } .brand-wordmark { width: 72px; } }
 .brand-text { display: grid; line-height: 1.1; min-width: 0; }
 .wordmark { font-weight: 820; font-size: 21px; letter-spacing: -.03em; }
 .tagline { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -195,7 +206,7 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 }
 .row-main:hover { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
 .row-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.row-name { font-weight: 680; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+.row-name { font-weight: 700; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
 .row-meta { color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }
 .row-dist { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .status { display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
@@ -239,7 +250,7 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px;
   border-radius: var(--r-ctl); border: 1px solid var(--line); background: var(--surface); font-weight: 650; text-decoration: none; color: var(--ink);
 }
-.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn-primary { background: var(--brand-primary); border-color: var(--brand-primary); color: var(--brand-on-primary); }
 .btn-saffron { background: var(--saffron); border-color: var(--saffron); color: #2A1A00; }
 
 /* Encart don / installation */
@@ -384,15 +395,15 @@ dialog.sheet:focus { outline: none; }
 /* Menu */
 .menu-hero {
   position: relative; overflow: hidden; padding: 22px max(20px, env(safe-area-inset-right, 0px)) 18px max(20px, env(safe-area-inset-left, 0px));
-  background: var(--accent); color: var(--accent-ink); display: grid; gap: 4px;
+  background: var(--brand-green); color: #FFFFFF; display: grid; gap: 8px;
 }
 .menu-hero::before {
-  content: ""; position: absolute; inset: 0; background: var(--accent-ink); opacity: .13;
+  content: ""; position: absolute; inset: 0; background: var(--brand-gold); opacity: .09;
   -webkit-mask: var(--zellige) 0 0 / 46px 46px repeat; mask: var(--zellige) 0 0 / 46px 46px repeat;
 }
 .menu-hero > * { position: relative; }
-.menu-hero .wordmark { font-size: 26px; }
-.menu-hero .icon-btn { position: absolute; top: 10px; right: max(10px, env(safe-area-inset-right, 0px)); color: var(--accent-ink); }
+.menu-hero .menu-wordmark { width: 108px; height: auto; filter: brightness(0) invert(1); }
+.menu-hero .icon-btn { position: absolute; top: 10px; right: max(10px, env(safe-area-inset-right, 0px)); color: #FFFFFF; }
 .menu-hero .icon-btn:hover { background: rgba(255, 255, 255, .12); }
 :root { --zellige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6'%3E%3Crect x='13.5' y='13.5' width='19' height='19'/%3E%3Crect x='13.5' y='13.5' width='19' height='19' transform='rotate(45 23 23)'/%3E%3Cpath d='M0 6.5 6.5 0M39.5 0 46 6.5M0 39.5 6.5 46M46 39.5 39.5 46'/%3E%3C/g%3E%3C/svg%3E"); }
 .copy-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }

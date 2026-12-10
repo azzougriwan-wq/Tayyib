@@ -513,7 +513,7 @@ class Site:
 
 
 ICONS = """<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol id="i-logo" viewBox="0 0 32 32"><rect x="7" y="7" width="18" height="18" rx="1"/><rect x="7" y="7" width="18" height="18" rx="1" transform="rotate(45 16 16)"/><circle cx="16" cy="16" r="3" style="fill:var(--surface)"/></symbol>
+
 <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6.2v13.6l6-2.2 6 2.2 6-2.2V4l-6 2.2L9 4zM9 4v13.6M15 6.2v13.6"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.6 4.4-2 1.3a10.5 10.5 0 0 0 5.7 5.7l1.3-2 4.4 1.6v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></symbol>
@@ -668,8 +668,8 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wi
 {icons}
 <header class="p-bar">
   <a class="brand" href="{base}">
-    <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
-    <span class="brand-text"><span class="wordmark">Tayyib</span><span class="tagline">Restos halal · Paris &amp; petite couronne</span></span>
+    <img class="logo" src="{base}icons/brand-pin.svg" alt="" width="34" height="34">
+    <span class="brand-text"><img class="wordmark brand-wordmark" src="{base}icons/brand-wordmark.svg" alt="Tayyib" width="82" height="28"><span class="tagline">Restos halal · Paris &amp; petite couronne</span></span>
   </a>
   {nav}
 </header>

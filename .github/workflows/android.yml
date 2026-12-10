@@ -55,7 +55,7 @@ jobs:
           npx cap add android
           python3 scripts/patch_android.py android
           npx @capacitor/assets generate --android --assetPath resources \
-            --iconBackgroundColor "#0B6B5A" --splashBackgroundColor "#F3F6F5" --splashBackgroundColorDark "#0C1412" \
+            --iconBackgroundColor "#FAF7F2" --splashBackgroundColor "#FAF7F2" --splashBackgroundColorDark "#12110F" \
             || echo "::warning::Icônes non générées, icônes par défaut utilisées"
           npx cap sync android
 

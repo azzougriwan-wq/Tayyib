@@ -417,3 +417,22 @@ def test_map_tiles_and_zoom_remain_usable(ctx, server):
         timeout=15000
     )
     assert not ctx._errors, ctx._errors[:3]
+
+
+# ---------------------------------------------------------------- identité visuelle V2.3
+
+def test_brand_assets_load_on_home_and_map(ctx, server):
+    """Le vrai pictogramme et le lettrage restent lisibles en thème sombre."""
+    ctx.add_init_script("try { localStorage.setItem('tayyib.theme', '\"dark\"'); } catch (e) {}")
+    for path in ("", "carte/?vue=liste"):
+        p = open_page(ctx, server, path)
+        for selector in (".brand .logo", ".brand .brand-wordmark"):
+            img = p.locator(selector).first
+            assert img.is_visible()
+            assert img.evaluate("(i) => i.complete && i.naturalWidth > 0"), img.get_attribute("src")
+        assert p.locator(".brand .brand-wordmark").first.get_attribute("alt") == "Tayyib"
+        assert p.locator(".brand .brand-wordmark").first.evaluate(
+            "(i) => getComputedStyle(i).filter !== 'none'"
+        )
+        p.close()
+    assert not ctx._errors, ctx._errors[:3]

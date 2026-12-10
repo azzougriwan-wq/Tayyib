@@ -814,7 +814,7 @@
       if (parts.length) install = '<div class="sec"><h3>' + esc(t('menu.install')) + '</h3><div class="copy-row">' + parts.join('') + '</div></div>';
     }
     dlg.innerHTML =
-      '<div class="menu-hero"><span class="wordmark">Tayyib</span><span>' + esc(t('app.tagline')) + '</span>' +
+      '<div class="menu-hero"><img class="menu-wordmark" src="' + ROOT + 'icons/brand-wordmark.svg" alt="Tayyib" width="108" height="36"><span>' + esc(t('app.tagline')) + '</span>' +
         '<button type="button" class="icon-btn" data-close aria-label="' + esc(t('aria.close')) + '">' + icon('close') + '</button></div>' +
       '<div class="sheet-body">' +
         (configured(CFG.paypalDonateUrl) ? '<div class="sec"><h3>' + esc(t('menu.donate')) + '</h3><p>' + esc(t('menu.donateText')) + '</p>' +
