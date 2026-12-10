@@ -29,6 +29,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write   # enregistrer la liste mise à jour et le cache de géocodage
@@ -37,6 +38,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Vérifier les décisions juridiques avant toute collecte ou publication
+        run: python3 scripts/check_services.py www --legal
 
       - name: Tests (règles halal, horaires, recherche, outils, données, garde-fous)
         run: npm test

@@ -476,7 +476,32 @@ def test_compare_scroll_inside_panel_at_320(ctx, server):
     panel.wait_for(state="visible", timeout=10000)
     assert panel.get_attribute("tabindex") == "0"
     assert panel.evaluate("(e) => e.scrollWidth > e.clientWidth")
+    assert p.locator("#cmpKeep").is_visible()
+    assert p.locator("#cmpKeep").evaluate("(e) => e.getBoundingClientRect().right <= innerWidth + 1")
+    def check_reflow():
+        result = p.evaluate("""() => ({
+            viewport: innerWidth, actual: document.documentElement.scrollWidth,
+            offenders: [...document.querySelectorAll('body *')].filter(e => {
+              const r = e.getBoundingClientRect();
+              return r.width > 0 && r.right > innerWidth + 1
+                && !e.closest('.cmp-wrap, .sr, .sr-only, .skip');
+            }).slice(0,12).map(e => ({tag: e.tagName, id:e.id, className:String(e.className), right:e.getBoundingClientRect().right}))
+        })""")
+        assert result["actual"] <= result["viewport"] + 1, result
+    check_reflow()
     panel.evaluate("(e) => e.scrollLeft = e.scrollWidth")
     assert panel.evaluate("(e) => e.scrollLeft > 0")
-    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    check_reflow()
+    assert not ctx._errors, ctx._errors[:3]
+
+
+def test_invalid_or_expired_ad_consent_requires_new_choice(ctx, server):
+    """Le prototype isolé ne doit pas interpréter une valeur ancienne ou invalide comme un accord."""
+    p = open_page(ctx, server, "recette-consentement/")
+    for date in ("2020-01-01", "2099-01-01", "2026-02-30", "<img src=x onerror=alert(1)>"):
+        p.evaluate("(d) => localStorage.setItem('tayyib.consent', JSON.stringify({v:1, ads:true, date:d}))", date)
+        p.reload(wait_until="networkidle")
+        assert p.locator("#consent").is_visible(), date
+        assert p.evaluate("window.TayyibConsent.choice()") is None
+        assert not [u for u in ctx._external if "googlesyndication" in u], date
     assert not ctx._errors, ctx._errors[:3]

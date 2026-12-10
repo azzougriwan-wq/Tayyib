@@ -482,3 +482,11 @@ a.chip { text-decoration: none; color: var(--ink); }
   .cmp-tray .btn { padding-inline: 12px; }
   .page .t-toast { max-width: calc(100% - 24px); }
 }
+
+/* V2.6 : la notice de comparaison partagée contient un bouton long.
+   Le tableau garde son défilement propre ; aucun masquage horizontal de la page. */
+#cmpResult { grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
+#cmpResult .notice { min-inline-size: 0; }
+#cmpKeep { display: inline-block; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start; min-height: 24px; }
+#cmpResult .cmp-wrap { position: relative; inline-size: 100%; min-inline-size: 0; contain: inline-size; }
+#cmpResult .cmp .lvl { white-space: normal; overflow-wrap: anywhere; }

@@ -26,9 +26,12 @@ concurrency:
 
 jobs:
   apk:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -77,18 +80,17 @@ jobs:
           IN=android/app/build/outputs/apk/release/app-release-unsigned.apk
           "$BT/zipalign" -p -f 4 "$IN" aligned.apk
           KS=signing.p12
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
-            echo "$KS_B64" | tr -d ' \n\r' | base64 -d > "$KS"
-          else
-            echo "::warning::Secrets ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD absents : APK signé avec une clé temporaire. Les mises à jour demanderont de désinstaller l'appli."
-            KS=temp.p12; KS_PASS=temporaire-$RANDOM$RANDOM
-            keytool -genkeypair -keystore "$KS" -storetype PKCS12 -storepass "$KS_PASS" -keypass "$KS_PASS" \
-              -alias tayyib -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Tayyib"
+          trap 'rm -f "$KS"' EXIT
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::Signature de production absente : configurer le keystore pérenne avant publication."
+            exit 1
           fi
+          umask 077
+          echo "$KS_B64" | tr -d ' \n\r' | base64 -d > "$KS"
           "$BT/apksigner" sign --ks "$KS" --ks-type PKCS12 --ks-key-alias tayyib \
             --ks-pass env:KS_PASS --key-pass env:KS_PASS --out tayyib.apk aligned.apk
           "$BT/apksigner" verify tayyib.apk
-          rm -f signing.p12 temp.p12
+          rm -f signing.p12
           ls -la tayyib.apk
 
       - name: Publier l'APK
