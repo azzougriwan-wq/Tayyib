@@ -418,6 +418,8 @@
     if (ads) loadAds();
   }
   function loadAds() {
+    // consent.js a peut-être déjà chargé le script après « Accepter » : jamais deux fois
+    if (!state.adsLoaded && document.querySelector('script[src*="adsbygoogle.js"]')) state.adsLoaded = true;
     if (!state.adsLoaded) {
       var s = document.createElement('script');
       s.async = true;
@@ -472,7 +474,8 @@
     map.on('dragend zoomend', function (e) { if (state.mapReady && !state.programMove) $('#zoneBtn').hidden = false; state.programMove = false; });
     setTimeout(function () { state.mapReady = true; }, 800);
     state.cluster = L.markerClusterGroup ? L.markerClusterGroup({
-      showCoverageOnHover: false, maxClusterRadius: 48, chunkedLoading: true, spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false, maxClusterRadius: 64, // ≥ taille d’icône + marge : cibles qui ne se chevauchent pas (WCAG 2.5.8)
+      chunkedLoading: true, spiderfyOnMaxZoom: true,
       iconCreateFunction: function (c) {
         var n = c.getChildCount(), size = n < 10 ? 34 : n < 100 ? 40 : 46;
         return L.divIcon({ html: '<span>' + n + '</span>', className: 'cluster', iconSize: [size, size] });
@@ -792,7 +795,9 @@
         '<div class="sec"><h3>' + esc(t('menu.data')) + '</h3><p>' + esc(updated) + '</p><p class="hint">' + esc(t('menu.license')) + '</p></div>' +
         '<div class="legal-links">' + extLink(siteBase() + 'halal/', t('menu.browse'), null, 'src-link') +
           extLink(siteBase() + 'mentions-legales.html', t('menu.legal'), null, 'src-link') +
-          extLink(siteBase() + 'confidentialite.html', t('menu.privacy'), null, 'src-link') + '</div>' +
+          extLink(siteBase() + 'confidentialite.html', t('menu.privacy'), null, 'src-link') +
+          // Retrait du consentement aussi simple que l'acceptation : accessible depuis la carte
+          (!IS_NATIVE && CFG.ads && configured(CFG.ads.adsenseClient) ? '<button type="button" class="src-link linkbtn" data-consent-open>' + esc(t('menu.cookies')) + '</button>' : '') + '</div>' +
       '</div>';
   }
   function siteBase() { return IS_NATIVE && configured(CFG.siteUrl) ? CFG.siteUrl : ''; }
@@ -901,6 +906,7 @@
     });
 
     // Menu : langue et thème
+    $('#menu').addEventListener('click', function (e) { if (e.target.closest('[data-consent-open]')) $('#menu').close(); });
     $('#menu').addEventListener('change', function (e) {
       if (e.target.name === 'lang') {
         state.lang = e.target.value; store.set('lang', state.lang);
@@ -942,7 +948,8 @@
     if (p.get('statut') === 'verifie') VERIFIED.forEach(function (l) { f.levels.add(l); }); else set('statut', 'levels', LEVELS);
     set('prix', 'prices', PRICES); set('cuisine', 'cuisines'); set('type', 'kinds', KINDS); set('famille', 'fam', FAMILY);
     if (['noconf', 'no', 'yes'].indexOf(p.get('alcool')) !== -1) f.alcohol = p.get('alcool');
-    if (p.get('tri') && $('#sort').querySelector('option[value="' + p.get('tri') + '"]:not([disabled])')) { state.sort = p.get('tri'); $('#sort').value = state.sort; }
+    // Valeur comparée aux options, jamais insérée dans un sélecteur (une adresse piégée ne casse plus la page)
+    if (p.get('tri') && Array.prototype.some.call($('#sort').options, function (o) { return o.value === p.get('tri') && !o.disabled; })) { state.sort = p.get('tri'); $('#sort').value = state.sort; }
     applyFilters();
     if (p.get('ouvert') && !state.filters.openNow) toggleChip('openNow');
     if (p.get('vue') === 'liste' || q) setView('list');

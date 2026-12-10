@@ -11,8 +11,11 @@ Erreurs :
 - JSON-LD illisible ;
 - lien javascript:, data: ou vbscript: ;
 - secret probable (clé d'API, jeton GitHub, clé privée) ou clé Google Places renseignée (elle serait publique) ;
-- appel à un service tiers (AdSense, GoatCounter) inscrit en dur dans une page au lieu de passer par consent.js.
+- appel à un service tiers (AdSense, GoatCounter) inscrit en dur dans une page au lieu de passer par consent.js ;
+- mentions légales encore à compléter (champs entre crochets) : obligation légale, jamais remplie à la place du propriétaire.
+  --recette lève ce seul blocage pour un site de test qui ne sera pas publié.
 """
+import gzip
 import html.parser
 import json
 import os
@@ -52,7 +55,7 @@ class Links(html.parser.HTMLParser):
             self._ld = None
 
 
-def main(dist):
+def main(dist, recette=False):
     errors, warnings = [], []
     cfg = open(os.path.join(dist, "config.js"), encoding="utf-8").read() if os.path.exists(os.path.join(dist, "config.js")) else ""
     robots = open(os.path.join(dist, "robots.txt"), encoding="utf-8").read() if os.path.exists(os.path.join(dist, "robots.txt")) else ""
@@ -71,6 +74,10 @@ def main(dist):
         errors.append("robots.txt mentionne une page d'administration (elle ne doit plus exister)")
     if re.search(r"googlePlacesKey:\s*'[^']+'", cfg):
         errors.append("config.js : googlePlacesKey renseignée — une clé dans un site statique est publique ; ne pas l'activer")
+
+    ml = os.path.join(dist, "mentions-legales.html")
+    if os.path.exists(ml) and re.search(r'class="todo"|\[Nom et prénom', open(ml, encoding="utf-8").read()):
+        (warnings if recette else errors).append("mentions-legales.html : informations de l'éditeur à compléter par le propriétaire")
 
     # 2. Données non vides
     try:
@@ -106,6 +113,8 @@ def main(dist):
                     json.loads(raw)
                 except ValueError as ex:
                     errors.append("%s : JSON-LD illisible (%s)" % (rel, ex))
+            if "images.pexels.com" in txt:
+                errors.append("%s : photo chargée depuis Pexels (doit être copiée dans le site)" % rel)
             if "pagead2.googlesyndication.com" in txt or "gc.zgo.at" in txt:
                 errors.append("%s : script publicitaire ou statistique inscrit en dur (doit passer par consent.js)" % rel)
             for tag, k, v in pr.refs:
@@ -129,7 +138,21 @@ def main(dist):
                 if not (os.path.isfile(fp) or os.path.isfile(os.path.join(fp, "index.html"))):
                     errors.append("%s : lien cassé %s" % (rel, v))
 
-    # 4. Sitemap
+    # 4. Budgets de poids (octets compressés gzip, comme servis par GitHub Pages ; voir docs/v2/PERFORMANCE_REPORT.md)
+    BUDGETS = {"tools.js": 30000, "app.js": 20000, "search.js": 12000, "i18n.js": 9000, "styles.css": 10000, "pages.css": 10000,
+               "storage.js": 2500, "halal.js": 2500, "hours.js": 3000, "consent.js": 3000, "data/restaurants.json": 120000, "data/meta.json": 10000}
+    for f, limit in BUDGETS.items():
+        fp = os.path.join(dist, f)
+        if os.path.exists(fp):
+            n = len(gzip.compress(open(fp, "rb").read(), 9))
+            if n > limit:
+                errors.append("budget de poids dépassé : %s %d o compressés (limite %d)" % (f, n, limit))
+    for rel in pages:
+        n = len(gzip.compress(open(os.path.join(dist, rel), "rb").read(), 9))
+        if n > 40000:
+            errors.append("budget de poids dépassé : %s %d o compressés (limite 40 000 par page HTML)" % (rel, n))
+
+    # 5. Sitemap
     sm = open(os.path.join(dist, "sitemap.xml"), encoding="utf-8").read() if os.path.exists(os.path.join(dist, "sitemap.xml")) else ""
     locs = re.findall(r"<loc>([^<]+)</loc>", sm)
     if not locs:
@@ -159,4 +182,5 @@ def main(dist):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "dist"))
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    sys.exit(main(args[0] if args else "dist", recette="--recette" in sys.argv))

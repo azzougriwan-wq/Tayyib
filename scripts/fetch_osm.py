@@ -374,6 +374,7 @@ def apply_overrides(items, overrides, geo_cache=None, online=True):
         by_id.pop(rid, None)
     for rid, patch in (overrides.get("edit") or {}).items():
         if rid in by_id:
+            patch = {k: v for k, v in patch.items() if not k.startswith("_")}  # notes internes : jamais publiées
             for k, v in patch.items():  # family et passport : complétés champ par champ
                 if k in ("family", "passport") and isinstance(v, dict) and isinstance(by_id[rid].get(k), dict):
                     by_id[rid][k] = dict(by_id[rid][k], **v)
@@ -413,6 +414,19 @@ def prune_offers(it, today=None):
     return it
 
 
+DERIVED = ("halalDeclared", "halalExpires", "halalExpired", "halalMissing")
+
+
+def reset_derived(it):
+    """Remet une entrée dans son état « saisi » : statut d'origine, sans les champs calculés à la publication précédente."""
+    it = dict(it)
+    if it.get("halalDeclared"):
+        it["halal"] = it["halalDeclared"]
+    for k in DERIVED:
+        it.pop(k, None)
+    return it
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
@@ -421,14 +435,26 @@ def main():
     ap.add_argument("--min-per-dep", type=int, default=5)
     ap.add_argument("--refresh", action="store_true",
                     help="sans OpenStreetMap : réapplique corrections, échéances halal et offres à la liste existante (passage quotidien léger)")
+    ap.add_argument("--raw", default=None,
+                    help="instantané OpenStreetMap brut, avant corrections (défaut : osm-brut.json à côté de --overrides)")
     ap.add_argument("--max-drop", type=float, default=0.2,
                     help="baisse maximale admise du nombre de lieux par rapport à la liste précédente (0.2 = 20 %%)")
     args = ap.parse_args()
 
     previous = load_json(args.out, {"items": []})
+    # Base sans corrections : l'instantané OSM brut. Sans lui (premier passage), la liste publiée remise à l'état saisi ;
+    # une correction supprimée d'overrides.json n'y est alors annulée qu'au prochain passage complet.
+    args.raw_explicit = bool(args.raw)
+    args.raw = args.raw or os.path.join(os.path.dirname(os.path.abspath(args.overrides)), "osm-brut.json")
+    raw = load_json(args.raw, None) if (args.raw_explicit or not args.fixture) else None
+    if raw is not None:
+        prev_items = [reset_derived(i) for i in raw.get("items", [])]
+    else:
+        if previous.get("items"):
+            print("::warning::Instantané brut absent (%s) : base = liste publiée" % args.raw, file=sys.stderr)
+        prev_items = [reset_derived(i) for i in previous.get("items", []) if not i.get("manual")]
     if args.refresh:
-        return write_list(args, previous, [i for i in previous.get("items", []) if not i.get("manual")], online=False)
-    prev_items = [i for i in previous.get("items", []) if not i.get("manual")]
+        return write_list(args, previous, prev_items, online=False)
     fixture = load_json(args.fixture, None) if args.fixture else None
 
     items, seen = [], set()
@@ -473,6 +499,8 @@ def check_volume(new_count, prev_count, max_drop):
 
 
 def write_list(args, previous, items, online):
+    items = [reset_derived(i) for i in items]
+    raw_items = [dict(i) for i in items]
     geo_path = os.path.join(os.path.dirname(os.path.abspath(args.overrides)), "geo_add_cache.json")
     geo_cache = load_json(geo_path, {})
     # Pas de géocodage en ligne au passage quotidien : un ajout manuel sans position garde sa position précédente
@@ -490,6 +518,10 @@ def write_list(args, previous, items, online):
     if problem:
         print("::error::Liste NON écrite (%s). La dernière liste valide est conservée et le site n'est pas republié." % problem, file=sys.stderr)
         sys.exit(2)
+    if not args.refresh and (not args.fixture or args.raw_explicit):
+        # Instantané brut écrit avec la liste (mêmes garde-fous) : base des passages légers suivants
+        with open(args.raw, "w", encoding="utf-8") as f:
+            json.dump({"updated": dt.date.today().isoformat(), "items": raw_items}, f, ensure_ascii=False, separators=(",", ":"))
     if online and not args.fixture:
         with open(geo_path, "w", encoding="utf-8") as f:
             json.dump(geo_cache, f, ensure_ascii=False, indent=1, sort_keys=True)

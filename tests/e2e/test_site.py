@@ -194,6 +194,9 @@ def test_expiry_passed_after_build_is_degraded_on_display(ctx, server, pages):
     assert badge.count() == 1
     assert re.search(r"[Nn]on vérifié|échu", badge.inner_text()), badge.inner_text()
     assert p.locator("[data-expiry-note]").first.is_visible()
+    # aucune mention « vérifié » restante visible pour cette fiche
+    shown = p.evaluate("Array.from(document.querySelectorAll('[data-verified-until]')).filter(el => !el.hidden && /vérifi/i.test(el.textContent) && !/échue/.test(el.textContent)).length")
+    assert shown == 0, shown
 
 
 def test_unsourced_price_not_displayed(ctx, server, pages):
@@ -327,3 +330,43 @@ def test_do_not_count_me(ctx, server):
     before = len([u for u in ctx._external if "gc.zgo.at" in u])
     p.goto(server + "recette-consentement/", wait_until="networkidle")
     assert len([u for u in ctx._external if "gc.zgo.at" in u]) == before
+
+
+# ---------------------------------------------------------------- contre-audit (régressions)
+
+def test_wrong_type_storage_on_map(ctx, server):
+    """CA-05 : {} au lieu d'une liste ne vide plus la carte ; signalé comme illisible."""
+    ctx.add_init_script("try { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', '1'); localStorage.setItem('tayyib.favs', '{}'); } } catch (e) {}")
+    p = open_page(ctx, server, "carte/?vue=liste")
+    p.wait_for_selector("#list .card, #list li", timeout=10000)
+    assert "illisible" in p.locator("#storeNotice").inner_text()
+    assert not ctx._errors, ctx._errors[:2]
+
+
+def test_alerts_area_without_place_is_not_saved(ctx, server):
+    """CA-06 : « quartier ou ville » sans choix n'enregistre rien et ne couvre pas toute la zone."""
+    p = open_page(ctx, server, "nouveautes/")
+    p.locator("#alerts [name=on]").check()
+    p.wait_for_timeout(300)
+    p.select_option("#alerts [name=zone]", "loc")
+    p.wait_for_timeout(300)
+    s = p.evaluate("JSON.parse(localStorage.getItem('tayyib.alerts') || 'null')")
+    assert s is None or s.get("zone") != "loc" or s.get("loc"), s
+
+
+def test_hostile_url_values(ctx, server):
+    """CA-09 / CA-10 : valeurs d'adresse piégées sans effet de bord."""
+    p = open_page(ctx, server, 'carte/?tri="&vue=liste')
+    assert not ctx._errors, ctx._errors[:2]
+    p.wait_for_selector("#list .card, #list li", timeout=10000)
+    p = open_page(ctx, server, 'proposer/?type="&nom=Test')
+    p.fill("#propose [name=message]", "secret")
+    p.fill("#propose [name=adresse]", "1 rue Test, 75011 Paris")
+    p.locator("#propose [type=submit]").click()
+    p.wait_for_timeout(300)
+    # le script tourne malgré la valeur piégée : validation affichée (adresse requise), rien envoyé dans l'adresse
+    assert "secret" not in p.url
+    assert "secret" in p.locator("#proposeText").input_value()
+    p = open_page(ctx, server, "favoris/?ids=constructor,toString,__proto__")
+    txt = p.locator("main").inner_text()
+    assert "toString" not in txt and "Object" not in txt.split("\n")[0:40].__str__()

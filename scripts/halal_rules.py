@@ -3,6 +3,7 @@
     effective(item, "AAAA-MM-JJ") -> {"level", "declared", "expired", "expiresOn", "missing"}
 """
 import datetime as dt
+import re
 import json
 import os
 
@@ -28,9 +29,12 @@ def by_of(x):
 
 
 def is_date(s):
+    """AAAA-MM-JJ strict, date réelle (même règle que halal.js : pas de « 2026-W49-2 » ni de 30 février)."""
+    if not isinstance(s, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+        return False
     try:
-        dt.date.fromisoformat(str(s))
-        return len(str(s)) == 10
+        dt.date.fromisoformat(s)
+        return True
     except ValueError:
         return False
 

@@ -23,17 +23,29 @@
     var raw;
     try { raw = ls().getItem(PREFIX + k); } catch (e) { return d; }
     if (raw == null) return d;
-    try { return JSON.parse(raw); } catch (e) {
+    var v, ok = true;
+    try { v = JSON.parse(raw); } catch (e) { ok = false; }
+    // Valeur lisible mais du mauvais type (ex. {} au lieu d'une liste) : traitée comme illisible
+    if (ok && d != null && kind(v) !== kind(d)) ok = false;
+    if (!ok) {
       try { ls().removeItem(PREFIX + k); } catch (e2) { /* ignoré */ }
       if (state.corrupted.indexOf(k) === -1) state.corrupted.push(k);
       notify('corrupted', k);
       return d;
     }
+    return v;
   }
+  function kind(x) { return x === null ? 'null' : Array.isArray(x) ? 'array' : typeof x; }
   function set(k, v) {
     if (!persistent()) { mem[k] = v; notify('memory', k); return false; }
     try { ls().setItem(PREFIX + k, JSON.stringify(v)); delete mem[k]; return true; } catch (e) {
-      mem[k] = v; state.available = false; notify('memory', k); return false;
+      mem[k] = v;
+      // Valeur trop grosse (quota) : seule cette clé passe en mémoire ; stockage réellement refusé : tout passe en mémoire
+      var still = false;
+      try { ls().setItem(PREFIX + '__t', '1'); ls().removeItem(PREFIX + '__t'); still = true; } catch (e2) { /* refusé */ }
+      if (!still) state.available = false;
+      notify(still ? 'quota' : 'memory', k);
+      return false;
     }
   }
   function del(k) { delete mem[k]; if (state.available) { try { ls().removeItem(PREFIX + k); } catch (e) { /* ignoré */ } } }

@@ -1,5 +1,5 @@
 """Garde-fous de scripts/fetch_osm.py : liste vide refusée, chute anormale refusée, passage quotidien sans réseau."""
-import json, os, subprocess, sys, tempfile, shutil
+import datetime as dt, json, os, subprocess, sys, tempfile, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FETCH = [sys.executable, os.path.join(ROOT, "scripts", "fetch_osm.py")]
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -48,6 +48,26 @@ try:
     r = subprocess.run(FETCH + ["--refresh", "--out", out, "--overrides", ov], capture_output=True, text=True)
     got = next(x for x in json.load(open(out))["items"] if x["id"] == it["id"])
     assert got.get("halalDeclared") == "fournisseurs", got
+    # 6. CA-01 : une correction d'overrides l'emporte sur un statut rétrogradé auparavant
+    raw = os.path.join(tmp, "brut.json")
+    r = subprocess.run(FETCH + ["--fixture", os.path.join(ROOT, "tests", "fixture_overpass.json"), "--out", out, "--overrides", ov,
+                                "--min-per-dep", "1", "--raw", raw], capture_output=True, text=True)
+    assert r.returncode == 0 and os.path.exists(raw), r.stderr[-300:]
+    rid = json.load(open(raw))["items"][0]["id"]
+    json.dump({"edit": {rid: {"halal": "certification", "certBody": "Org", "verifie": "2000-01-01", "src": "certificat",
+                               "passport": {"certRef": "R1", "perimetre": "integral"}, "_note": "interne"}}}, open(ov, "w"))
+    r = subprocess.run(FETCH + ["--refresh", "--out", out, "--overrides", ov, "--raw", raw], capture_output=True, text=True)
+    got = next(x for x in json.load(open(out))["items"] if x["id"] == rid)
+    assert got["halal"] == "non_verifie" and got["halalDeclared"] == "certification" and "_note" not in got, got
+    json.dump({"edit": {rid: {"halal": "fournisseurs", "docs": ["factures"], "verifie": dt.date.today().isoformat(), "src": "factures vues"}}}, open(ov, "w"))
+    r = subprocess.run(FETCH + ["--refresh", "--out", out, "--overrides", ov, "--raw", raw], capture_output=True, text=True)
+    got = next(x for x in json.load(open(out))["items"] if x["id"] == rid)
+    assert got["halal"] == "fournisseurs" and not got.get("halalDeclared"), got
+    # 7. CA-02 : une correction supprimée est annulée dès le passage léger suivant (base = instantané brut)
+    json.dump({}, open(ov, "w"))
+    r = subprocess.run(FETCH + ["--refresh", "--out", out, "--overrides", ov, "--raw", raw], capture_output=True, text=True)
+    got = next(x for x in json.load(open(out))["items"] if x["id"] == rid)
+    assert got["halal"] != "fournisseurs" and "src" not in got or got.get("src") != "factures vues", got
 finally:
     shutil.rmtree(tmp)
 print("fetch_osm : liste vide refusée, panne Overpass sans perte, chute anormale bloquée, passage quotidien OK")

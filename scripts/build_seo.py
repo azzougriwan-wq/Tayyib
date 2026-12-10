@@ -141,14 +141,22 @@ def family_ok(it):
     return any(fval(fam.get(k)) is True for k in ("chaiseHaute", "menuEnfant", "jeux", "tableLanger", "poussette"))
 
 
+PRICE_BY = ("tayyib", "restaurateur")
+
+
+def menu_ok(it):
+    """Prix de la carte : affichés seulement si le relevé est daté et sourcé."""
+    return bool(it.get("menuDate") and (it.get("menuSrc") or it.get("menuBy") in PRICE_BY))
+
+
 def price_info(it):
     """(texte, vérifié ?, date) : prix vérifiés (prixMoyen, carte) d'abord, fourchette estimée sinon."""
     pm = it.get("prixMoyen")
     by_, src_, date = fmeta(pm) if pm is not None else (None, None, None)
-    # Prix moyen affiché seulement s'il est daté et sourcé (src ou by)
-    if pm is not None and isinstance(fval(pm), (int, float)) and date and (src_ or by_):
+    # Prix moyen affiché seulement s'il est daté et sourcé (lien/document, ou relevé Tayyib / restaurateur)
+    if pm is not None and isinstance(fval(pm), (int, float)) and date and (src_ or by_ in PRICE_BY):
         return "Environ %s € par personne" % fmt_eur(fval(pm)), True, date
-    prices = [d["price"] for d in it.get("dishes") or [] if isinstance(d.get("price"), (int, float))]
+    prices = [d["price"] for d in it.get("dishes") or [] if isinstance(d.get("price"), (int, float))] if menu_ok(it) else []
     if prices:
         lo, hi = min(prices), max(prices)
         txt = ("Plats à %s €" % fmt_eur(lo)) if lo == hi else ("Plats de %s à %s €" % (fmt_eur(lo), fmt_eur(hi)))
@@ -591,7 +599,12 @@ def tools_script(site, tool=""):
     hours = '<script src="%shours.js" defer></script>\n' % e(site.base) if tool in ("eat", "budget", "plats", "comparer", "alertes", "home", "recherche", "favoris", "decouvrir") else ""
     search = '<script src="%ssearch.js" defer></script>\n' % e(site.base) if tool in ("home", "recherche", "decouvrir") else ""
     return ('<script id="tool-cfg" type="application/json">%s</script>\n%s<script src="%sstorage.js" defer></script>\n<script src="%shalal.js" defer></script>\n<script src="%stools.js" defer></script>\n%s' % (
-        json.dumps({"base": site.base, "tool": tool}), hours, e(site.base), e(site.base), e(site.base), search))
+        json_script({"base": site.base, "tool": tool}), hours, e(site.base), e(site.base), e(site.base), search))
+
+
+def json_script(x):
+    """JSON sûr dans un <script> : « < », « > » et « & » échappés (ni </script>, ni <!--, ni balise injectée)."""
+    return json.dumps(x, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
 def consent_script(site):
@@ -604,7 +617,7 @@ def consent_script(site):
     if site.analytics:
         cfg["gc"] = site.analytics
     return '<script id="consent-cfg" type="application/json">%s</script>\n<script src="%sconsent.js" defer></script>\n' % (
-        json.dumps(cfg), e(site.base))
+        json_script(cfg), e(site.base))
 
 
 def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wide=False, scripts="", foot_extra="", tool=""):
@@ -619,7 +632,7 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wi
             "<li>%s</li>" % ('<a href="%s">%s</a>' % (e(site.href(p)), e(label)) if p is not None and i < len(crumbs) - 1
                              else '<span aria-current="page">%s</span>' % e(label))
             for i, (label, p) in enumerate(crumbs)) + "</ol></nav>"
-    ld_html = "".join('<script type="application/ld+json">%s</script>\n' % json.dumps(x, ensure_ascii=False).replace("</", "<\\/")
+    ld_html = "".join('<script type="application/ld+json">%s</script>\n' % json_script(x)
                       for x in lds)
     donate = ('<a class="btn btn-saffron" href="%s" target="_blank" rel="noopener">%s<span>Soutenir Tayyib</span></a>'
               % (e(site.donate), icon("heart"))) if site.donate else ""
@@ -723,12 +736,26 @@ def level_badge(it, long=False):
     return '<span class="lvl lvl-%s"%s>%s</span>' % (e(lv), exp, e((LEVEL_LONG if long else LEVEL)[lv]))
 
 
+def vu(it, expired_text=None):
+    """Attribut posé sur toute mention « vérifié » : tools.js la masque (ou la remplace) le jour où la vérification expire,
+    même si la page n'a pas été regénérée depuis."""
+    if not it.get("halalExpires"):
+        return ""
+    return ' data-verified-until="%s"%s' % (e(it["halalExpires"]), (' data-expired-text="%s"' % e(expired_text)) if expired_text else "")
+
+
+def all_halal_tag(it, tag="span", cls="tag tag-strong"):
+    ah = halal_rules.all_halal(it)
+    if ah not in ALL_HALAL:
+        return ""
+    return '<%s%s%s>%s</%s>' % (tag, (' class="%s"' % cls) if cls else "", vu(it) if ah == "verifie" else "", ALL_HALAL[ah], tag)
+
+
 def badges(it):
     lv = it["halal"] if it.get("halal") in LEVELS else "non_verifie"
     b = [level_badge(it)]
-    ah = halal_rules.all_halal(it)
-    if ah in ALL_HALAL:
-        b.append('<span class="tag tag-strong">%s</span>' % ALL_HALAL[ah])
+    if all_halal_tag(it):
+        b.append(all_halal_tag(it))
     for key, label in (("terrace", "Terrasse"), ("takeaway", "À emporter"), ("delivery", "Livraison")):
         if it.get(key) is True:
             b.append('<span class="tag">%s</span>' % label)
@@ -936,9 +963,13 @@ def dishes_html(it):
     ds = it.get("dishes") or []
     if not ds:
         return ""
+    ok = menu_ok(it)  # prix montrés seulement si le relevé est daté et sourcé ; sinon « Non renseigné »
     rows = "".join('<tr><td>%s</td><td>%s</td></tr>' % (
-        e(d.get("name", "")), e(("%s €" % fmt_eur(d["price"])) if isinstance(d.get("price"), (int, float)) else "—")) for d in ds)
-    src = src_html(it.get("menuBy") or "restaurateur", it.get("menuSrc"), it.get("menuDate"))
+        e(d.get("name", "")), e(("%s €" % fmt_eur(d["price"])) if ok and isinstance(d.get("price"), (int, float)) else "Non renseigné")) for d in ds)
+    if not ok:
+        return ('<section class="p-sec" id="carte-plats"><h2>À la carte</h2><table class="dishes"><tbody>%s</tbody></table>'
+                '<p class="hint">Prix non affichés : relevé sans date ou sans source.</p></section>') % rows
+    src = src_html(it.get("menuBy"), it.get("menuSrc"), it.get("menuDate"))
     return ('<section class="p-sec" id="carte-plats"><h2>À la carte</h2><table class="dishes"><tbody>%s</tbody></table>'
             '<p class="hint">Prix relevés%s. Ils peuvent avoir changé : vérifiez sur place.</p></section>') % (
         rows, (" : " + src) if src else "")
@@ -1066,17 +1097,17 @@ def restaurant_page(site, it, nearby, ctx):
 </article>""".format(
         level_badge_short=level_badge(it), lat=it["lat"], lon=it["lon"], euro=icon("euro"),
         budget=e(price_txt if ptxt else "Budget non renseigné"),
-        only_tag=('<span class="tag tag-strong">%s</span>' % ALL_HALAL[halal_rules.all_halal(it)]) if halal_rules.all_halal(it) in ALL_HALAL else "",
-        upd=(", vérifiée par Tayyib le %s" % short_date(it["verifie"])) if it.get("verifie") and it.get("halal") in VERIFIED else "",
+        only_tag=all_halal_tag(it),
+        upd=('<span%s>, vérifiée par Tayyib le %s</span>' % (vu(it), short_date(it["verifie"]))) if it.get("verifie") and it.get("halal") in VERIFIED else "",
         name=e(it["name"]), kind=e(kind_of(it).capitalize()), where_a=e(where_a),
         cuis=e(" · " + ", ".join(kinds)) if kinds and kinds != ["Autre"] else "",
         pin=icon("pin"), addr=e(addr or "Adresse non renseignée (%s) : voir la position sur la carte" % where_name),
         badges=badges(it), actions="".join(actions), level=e(level), level_txt=e(LEVEL_LONG.get(level, level)),
-        only=('<strong>%s</strong>' % ALL_HALAL[halal_rules.all_halal(it)]) if halal_rules.all_halal(it) in ALL_HALAL else "", help=e(help_txt),
+        only=all_halal_tag(it, "strong", ""), help=e(help_txt),
         level_badge=level_badge(it, long=True),
         note=('<p class="p-note">%s</p>' % e(it["note"])) if it.get("note") else "",
         hsrc=('<p>Source de l’information halal : %s</p>' % src_html(None, it["src"], None, it.get("srcName"))) if it.get("src") else "",
-        passport=passport_html(site, it, level), report_halal=e(report_href(site, it, "erreur")),
+        passport=passport_html(site, it, level).replace(e(BY["tayyib"]), '<span%s>%s</span>' % (vu(it, "Vérification échue"), e(BY["tayyib"]))) if it.get("halalExpires") else passport_html(site, it, level), report_halal=e(report_href(site, it, "erreur")),
         transp=e(site.href("transparence/")), offers=offers_html(it), dishes=dishes_html(it),
         family=family_html(site, it) if it.get("kind") not in KINDS else "",
         attrs="".join('<div><dt>%s</dt><dd class="%s">%s</dd></div>' % (e(a), e(c), e(v)) for a, (c, v) in attrs),
@@ -1378,7 +1409,7 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
         recent=('<section class="h-sec" aria-labelledby="h-new"><div class="h-head"><div><p class="kicker">Nouveautés</p><h2 id="h-new">Récemment</h2></div><a class="lnk" href="%s">Mes nouveautés</a></div><ul class="alist">%s</ul></section>' % (
             e(site.href("nouveautes/")), "".join(change_line(c, by_id_, site) for c in recent))) if recent else "",
         levels="".join('<li><span class="lvl lvl-%s">%s</span></li>' % (lv, e(LEVEL_LONG[lv])) for lv in LEVELS),
-        hd=json.dumps(hd, ensure_ascii=False).replace("</", "<\\/"))
+        hd=json_script(hd))
 
     credits = sorted({ph.get("author") for ph in photos.values() if ph.get("author") and ph.get("author") != "Pexels"})
     foot = '<p>Photos d’illustration : <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>%s. Elles ne représentent pas les restaurants listés.</p>\n  ' % (
@@ -1572,11 +1603,11 @@ def proposer_page(site):
   var FORM = {form}, MAIL = {mail}, DRAFT = 'tayyib.proposer';
   var q = new URLSearchParams(location.search);
   // Brouillon de l'onglet (sessionStorage) : les champs survivent à un aller-retour vers la messagerie ou le formulaire externe
-  try {{ var dr = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); if (dr) Object.keys(dr).forEach(function (k) {{
+  try {{ var dr = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); if (dr) Object.keys(dr).filter(function (k) {{ return /^[a-z_]+$/.test(k) && Array.isArray(dr[k]); }}).forEach(function (k) {{
     var els = f.querySelectorAll('[name="' + k + '"]');
     Array.prototype.forEach.call(els, function (el) {{ if (el.type === 'checkbox') el.checked = dr[k].indexOf(el.value) !== -1; else el.value = dr[k][0] || ''; }});
   }}); }} catch (e) {{ /* stockage indisponible : pas de brouillon */ }}
-  if (q.get('type') && sel.querySelector('option[value="' + q.get('type') + '"]')) sel.value = q.get('type');
+  if (Array.prototype.some.call(sel.options, function (o) {{ return o.value === q.get('type'); }})) sel.value = q.get('type');
   if (q.get('nom')) f.nom.value = q.get('nom');
   if (q.get('id')) f.ref.value = q.get('id');
   if (sel.value === 'justificatifs' || sel.value === 'menu' || sel.value === 'offre') f.qui.value = 'Restaurateur';
@@ -1647,7 +1678,7 @@ def proposer_page(site):
     else location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Tayyib [' + sel.value + '] ' + f.nom.value.trim()) + '&body=' + encodeURIComponent(txt.value);
   }});
 }})();
-</script>""".format(form=json.dumps(site.form), mail=json.dumps(site.contact), fam=fam, offer_types=offer_types, how=e(how), send_btn=send_btn)
+</script>""".format(form=json_script(site.form), mail=json_script(site.contact), fam=fam, offer_types=offer_types, how=e(how), send_btn=send_btn)
     return page(site, "proposer/", "Proposer un restaurant halal ou signaler une erreur | Tayyib",
                 "Ajoutez un restaurant halal à Tayyib, signalez une information fausse ou dépassée. Restaurateurs : justificatifs, carte et prix, offres.",
                 body, [("Tayyib", ""), ("Proposer", "proposer/")])
@@ -2770,7 +2801,7 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification, admin_o
     files["nouveautes/feed.xml"] = feed_xml(site, changes, by_id)
     sitemap.append(("nouveautes/", True))
     # Tableau de bord interne : JAMAIS dans dist (le site publié est public, même en noindex).
-    # Écrit à part (--admin-out), autonome, et joint comme artefact privé de la CI.
+    # Écrit à part (--admin-out), autonome, à ouvrir en local. Pas d’artefact CI : ceux d’un dépôt public sont lisibles par tous.
     if admin_out:
         write_admin_report(admin_out, admin_page(site, all_items, changes), dist)
 

@@ -177,6 +177,40 @@
    "expired": false,
    "expiresOn": "2027-06-30",
    "missing": []
+  },
+  {
+   "name": "date au format semaine ISO : refusée des deux côtés (JS et Python identiques)",
+   "item": {
+    "halal": "fournisseurs",
+    "docs": [
+     "factures"
+    ],
+    "verifie": "2026-W49-2",
+    "src": "factures"
+   },
+   "level": "non_verifie",
+   "expired": false,
+   "expiresOn": null,
+   "missing": [
+    "verifie"
+   ]
+  },
+  {
+   "name": "30 février : date invalide des deux côtés",
+   "item": {
+    "halal": "fournisseurs",
+    "docs": [
+     "factures"
+    ],
+    "verifie": "2026-02-30",
+    "src": "factures"
+   },
+   "level": "non_verifie",
+   "expired": false,
+   "expiresOn": null,
+   "missing": [
+    "verifie"
+   ]
   }
  ],
  "allHalal": [

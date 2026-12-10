@@ -40,7 +40,16 @@ def server():
     os.symlink(os.path.abspath(DIST), os.path.join(root, "Tayyib"))
     handler = functools.partial(Quiet, directory=root)
     socketserver.TCPServer.allow_reuse_address = True
-    httpd = socketserver.ThreadingTCPServer(("127.0.0.1", PORT), handler)
+    try:
+        httpd = socketserver.ThreadingTCPServer(("127.0.0.1", PORT), handler)
+    except OSError:
+        # Port déjà servi (aperçu local lancé à la main) : on l'utilise s'il sert bien le même site de recette
+        import urllib.request
+        with urllib.request.urlopen(BASE + "data/restaurants.json", timeout=5) as r:
+            if json.load(r).get("count") != json.load(open(os.path.join(DIST, "data", "restaurants.json"), encoding="utf-8")).get("count"):
+                pytest.exit("le port %d sert un autre site" % PORT, 2)
+        yield BASE
+        return
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
     t.start()
     yield BASE

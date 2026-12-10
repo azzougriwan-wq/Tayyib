@@ -77,7 +77,7 @@
   function loadAll() {
     return Promise.all([getJSON('data/restaurants.json'), getJSON('data/meta.json')]).then(function (res) {
       var items = (res[0].items || []).map(prepare);
-      return { items: items, meta: res[1], byId: items.reduce(function (m, it) { m[it.id] = it; return m; }, {}) };
+      return { items: items, meta: res[1], byId: items.reduce(function (m, it) { m[it.id] = it; return m; }, Object.create(null)) }; // sans prototype : « constructor », « toString »… ne sont pas des fiches
     });
   }
   function prepare(it) {
@@ -95,13 +95,17 @@
      - prix d'un plat (carte) : un plat à 8 € ne dit pas qu'un repas coûte moins de 10 €. */
   var BUCKETS = { lt15: [0, 15], '15-30': [15, 30], gt30: [30, Infinity] };
   var MEAL_OFFERS = ['menu', 'iftar', 'suhoor', 'buffet'];
-  function verifiedAvg(it) { var v = val(it.prixMoyen), m = meta(it.prixMoyen); return isNum(v) && m.date && (m.src || m.by) ? v : null; }
+  // Prix « vérifié » : daté ET sourcé (lien ou document, ou relevé par Tayyib / donné par le restaurateur).
+  // Mêmes règles que price_info (build_seo.py) et check_data.py.
+  var PRICE_BY = { tayyib: 1, restaurateur: 1 };
+  function verifiedAvg(it) { var v = val(it.prixMoyen), m = meta(it.prixMoyen); return isNum(v) && m.date && (m.src || PRICE_BY[m.by]) ? v : null; }
+  function menuOk(it) { return !!(it.menuDate && (it.menuSrc || PRICE_BY[it.menuBy])); }
   function priceOf(it) {
     // Prix moyen « vérifié » seulement s'il est daté ET sourcé (src ou by) ; sinon il est ignoré
     var pm = verifiedAvg(it);
     if (pm != null) return { kind: 'moyen', lo: pm, hi: pm, ver: true, date: meta(it.prixMoyen).date, src: meta(it.prixMoyen).src, txt: 'Environ ' + eur(pm) + ' par personne' };
     var b = BUCKETS[it.price];
-    var ps = (it.dishes || []).map(function (d) { return d.price; }).filter(isNum);
+    var ps = menuOk(it) ? (it.dishes || []).map(function (d) { return d.price; }).filter(isNum) : [];
     if (ps.length) {
       var lo = Math.min.apply(null, ps), hi = Math.max.apply(null, ps);
       return { kind: 'plats', lo: lo, hi: hi, ver: true, date: it.menuDate, src: it.menuSrc, est: b || null,
@@ -125,7 +129,7 @@
     return null;
   }
   function dishesIn(it, lo, hi) {
-    return (it.dishes || []).filter(function (d) { return isNum(d.price) && d.price >= lo && d.price <= hi; });
+    return menuOk(it) ? (it.dishes || []).filter(function (d) { return isNum(d.price) && d.price >= lo && d.price <= hi; }) : [];
   }
   /* Saisie d'un budget : nombres positifs, minimum ≤ maximum. Renvoie {lo, hi} ou {error} */
   function parseBudget(minTxt, maxTxt) {
@@ -401,7 +405,7 @@
       if (p.halal) form.halal.value = p.halal;
       if (p.radius) form.radius.value = String(p.radius);
       if (p.noalc) form.noalc.checked = true;
-      (p.fam || []).forEach(function (k) { var c = form.querySelector('[name=fam][value="' + k + '"]'); if (c) c.checked = true; });
+      (Array.isArray(p.fam) ? p.fam : []).forEach(function (k) { var c = form.querySelector('[name=fam][value="' + String(k).replace(/[^\w-]/g, '') + '"]'); if (c) c.checked = true; });
       $('#eatPrefsNote').hidden = false;
     }
     function syncRadius() { radiusRow.hidden = form.where.value !== 'near'; }
@@ -643,7 +647,7 @@
   function dishMatches(it, key, M) {
     var d = M.plats[key], forms = dishForms(d), res = [];
     function hit(name) { var n = norm(name); return forms.some(function (f) { return (' ' + n + ' ').indexOf(' ' + f + ' ') !== -1; }); }
-    (it.dishes || []).forEach(function (x) { if (hit(x.name)) res.push({ src: 'carte', name: x.name, price: x.price }); });
+    (it.dishes || []).forEach(function (x) { if (hit(x.name)) res.push({ src: 'carte', name: x.name, price: menuOk(it) ? x.price : null }); });
     (it.plats || []).forEach(function (p) { if (hit(p)) res.push({ src: 'specialite', name: p }); });
     var raw = String(it.cuisineRaw || '').toLowerCase().split(/[;,]\s*/);
     (d.osm || []).forEach(function (o) { if (raw.indexOf(o) !== -1) res.push({ src: 'osm', name: 'cuisine=' + o }); });
@@ -655,7 +659,7 @@
     (it.dishes || []).concat((it.plats || []).map(function (p) { return { name: p, _spec: true }; })).forEach(function (x) {
       var n = norm(x.name).split(' ');
       var ok = words.every(function (w) { return n.some(function (t) { return t === w || (t.length >= 4 && lev(w, t, tol(t)) <= tol(t)); }); });
-      if (ok) res.push({ src: x._spec ? 'specialite' : 'carte', name: x.name, price: x.price });
+      if (ok) res.push({ src: x._spec ? 'specialite' : 'carte', name: x.name, price: !x._spec && menuOk(it) ? x.price : null });
     });
     return res;
   }
@@ -1008,7 +1012,8 @@
       if (!type || s.types.indexOf(type) === -1) return;
       // « Autour de moi » sans position connue : aucune nouveauté (jamais d'élargissement silencieux à toute la zone)
       if (s.zone === 'near' && (s.lat == null || km({ lat: s.lat, lon: s.lon }, c) > s.radius)) return;
-      if (s.zone === 'loc' && s.loc && c.loc !== s.loc) return;
+      // Quartier ou ville non choisi : aucune nouveauté (jamais d'élargissement à toute la zone)
+      if (s.zone === 'loc' && (!s.loc || c.loc !== s.loc)) return;
       if (s.cats.length && !(c.cuisines || []).concat(c.kind ? ['kind:' + c.kind] : []).some(function (x) { return s.cats.indexOf(x) !== -1; })) return;
       out.push(c);
     });
@@ -1077,6 +1082,10 @@
         cats: $all('[name=cat]:checked', form).map(function (c) { return c.value; })
       });
       var p = Promise.resolve();
+      if (s.zone === 'loc' && !s.loc) {
+        var er = $('#alertErr'); if (er) er.textContent = 'Choisissez un quartier ou une ville pour enregistrer ce réglage.';
+        return;
+      }
       if (s.zone === 'near') p = locate().then(function (h) { s.lat = h.lat; s.lon = h.lon; }, function () {
         // Position refusée : rien n'est enregistré, la zone précédente est conservée (jamais élargie)
         form.zone.value = prev.zone || 'loc'; sync();
@@ -1121,6 +1130,9 @@
         el.textContent = el.getAttribute('data-expired-label') || 'Non vérifié';
         el.title = 'Vérification arrivée à échéance le ' + frDate(el.getAttribute('data-halal-expires'));
       }
+    });
+    $all('[data-verified-until]').forEach(function (el) {
+      if (d > el.getAttribute('data-verified-until')) { var t = el.getAttribute('data-expired-text'); if (t) el.textContent = t; else el.hidden = true; }
     });
     $all('[data-expiry-note]').forEach(function (el) { if (d > el.getAttribute('data-expiry-note')) el.hidden = false; });
     $all('[data-to]').forEach(function (el) { if (el.getAttribute('data-to') && el.getAttribute('data-to') < d && el.classList.contains('offer')) el.hidden = true; });

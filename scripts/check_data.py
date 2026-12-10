@@ -36,8 +36,11 @@ def safe_url(u):
 
 
 def is_date(s):
+    """AAAA-MM-JJ strict, date réelle (même règle que halal.js : pas de « 2026-W49-2 » ni de 30 février)."""
+    if not isinstance(s, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+        return False
     try:
-        dt.date.fromisoformat(str(s))
+        dt.date.fromisoformat(s)
         return True
     except ValueError:
         return False
@@ -92,13 +95,15 @@ def check_item(name, it, errors, warnings, today):
             errors.append("%s : prix du plat « %s » non numérique" % (name, d.get("name")))
     if it.get("dishes") and not is_date(it.get("menuDate")):
         errors.append("%s : carte sans date de relevé (menuDate)" % name)
+    if it.get("dishes") and not (it.get("menuSrc") or it.get("menuBy") in ("tayyib", "restaurateur")):
+        errors.append("%s : carte sans source (menuSrc, ou menuBy « tayyib » / « restaurateur ») — prix non affichés" % name)
     pm = it.get("prixMoyen")
     if pm is not None:
         check_field("%s / prixMoyen" % name, pm, errors)
         v = pm.get("v") if isinstance(pm, dict) else pm
         if not isinstance(v, (int, float)):
             errors.append("%s : prixMoyen doit être un nombre" % name)
-        if not (isinstance(pm, dict) and is_date(pm.get("date")) and (pm.get("src") or pm.get("by"))):
+        if not (isinstance(pm, dict) and is_date(pm.get("date")) and (pm.get("src") or pm.get("by") in ("tayyib", "restaurateur"))):
             errors.append("%s : prixMoyen sans date ni source ({\"v\": 18, \"date\": \"AAAA-MM-JJ\", \"src\" ou \"by\"}) — il ne serait pas affiché" % name)
     if it.get("price") is not None and it["price"] not in PRICES:
         errors.append("%s : price doit être %s" % (name, ", ".join(sorted(PRICES))))

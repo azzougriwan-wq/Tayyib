@@ -22,7 +22,11 @@ const ver = { prixMoyen: { v: 25, date: '2026-12-01', by: 'tayyib' } }; ver._pri
 assert.strictEqual(T.priceOf({ prixMoyen: 25 }), null);
 assert.strictEqual(T.priceOf({ prixMoyen: { v: 25, date: '2026-12-01' } }), null);
 assert.strictEqual(T.priceOf({ prixMoyen: { v: 25, src: 'https://exemple.fr' }, price: 'lt15' }).kind, 'estime');
-const menu = { dishes: [{ name: 'Couscous royal', price: 18 }, { name: 'Thé', price: 3 }], menuDate: '2026-12-01' }; menu._price = T.priceOf(menu);
+const menu = { dishes: [{ name: 'Couscous royal', price: 18 }, { name: 'Thé', price: 3 }], menuDate: '2026-12-01', menuBy: 'tayyib' }; menu._price = T.priceOf(menu);
+// Carte sans source, ou prix moyen « communautaire » sans lien : jamais présentés comme vérifiés
+assert.strictEqual(T.priceOf({ dishes: [{ name: 'Couscous', price: 18 }], menuDate: '2026-12-01' }), null);
+assert.strictEqual(T.priceOf({ prixMoyen: { v: 20, date: '2026-12-01', by: 'communaute' } }), null);
+assert.strictEqual(T.priceOf({ prixMoyen: { v: 20, date: '2026-12-01', by: 'communaute', src: 'https://exemple.fr/avis' } }).kind, 'moyen');
 assert.strictEqual(T.budgetFit(est, 0, 10), 'estime');
 assert.strictEqual(T.budgetFit(est, 20, 30), null);
 assert.strictEqual(T.budgetFit(ver, 20, 30), 'moyen');

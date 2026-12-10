@@ -13,7 +13,7 @@ else
 fi
 python3 "$ROOT/tests/e2e/fixture.py" "$OUT"
 python3 "$ROOT/scripts/build_seo.py" --dist "$OUT" --site "http://127.0.0.1:8799/Tayyib/" --no-geocode --admin-out "$OUT.admin.html" | tail -1
-python3 "$ROOT/scripts/check_site.py" "$OUT" | tail -1
+python3 "$ROOT/scripts/check_site.py" "$OUT" --recette | tail -2
 
 # Page de recette du consentement : publicité et statistiques « configurées » avec des identifiants factices.
 # Les requêtes vers Google et GoatCounter sont interceptées par les tests : rien ne sort.
