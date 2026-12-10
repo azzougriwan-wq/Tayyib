@@ -1,0 +1,32 @@
+{
+ "decouvrir/": [],
+ "favoris/": [],
+ "plus/": [],
+ "reglages/": [],
+ "recherche/?q=couscous": [],
+ "selection/100-halal/": [],
+ "": [],
+ "carte/": [
+  {
+   "id": "target-size",
+   "impact": "serious",
+   "n": 207,
+   "ex": [
+    "div[title=\"Al Assil\"] ::   Target has insufficient size because it is partially obscured (smallest space is 14px by 19px, should be at least 24px by 24px)",
+    "div[title=\"Ali Baba\"] ::   Target has insufficient size because it is partially obscured (smallest space is 26px by 10px, should be at least 24px by 24px)"
+   ]
+  }
+ ],
+ "restaurant/le-confidentiel-paris-8e/": [],
+ "halal/paris-11e/": [],
+ "on-mange-quoi/": [],
+ "budget/": [],
+ "plats/?q=couscous": [],
+ "comparer/": [],
+ "alertes/": [],
+ "transparence/": [],
+ "proposer/": [],
+ "ramadan/": [],
+ "nouveautes/": [],
+ "guides/": []
+}

@@ -26,9 +26,13 @@ concurrency:
 
 jobs:
   apk:
+    # Indépendant de la publication web et de toute monétisation.
+    if: github.ref == 'refs/heads/main' && vars.TAYYIB_ANDROID_RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -38,6 +42,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+
+      - name: Vérifier les décisions juridiques et services avant toute publication APK
+        run: python3 scripts/check_services.py www --legal
 
       - name: Mettre à jour la liste embarquée
         run: python3 scripts/fetch_osm.py --out www/data/restaurants.json --overrides data/overrides.json || echo "::warning::Liste non mise à jour, l'appli la téléchargera au démarrage"
@@ -55,7 +62,7 @@ jobs:
           npx cap add android
           python3 scripts/patch_android.py android
           npx @capacitor/assets generate --android --assetPath resources \
-            --iconBackgroundColor "#0B6B5A" --splashBackgroundColor "#F3F6F5" --splashBackgroundColorDark "#0C1412" \
+            --iconBackgroundColor "#FAF7F2" --splashBackgroundColor "#FAF7F2" --splashBackgroundColorDark "#12110F" \
             || echo "::warning::Icônes non générées, icônes par défaut utilisées"
           npx cap sync android
 
@@ -74,18 +81,17 @@ jobs:
           IN=android/app/build/outputs/apk/release/app-release-unsigned.apk
           "$BT/zipalign" -p -f 4 "$IN" aligned.apk
           KS=signing.p12
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
-            echo "$KS_B64" | tr -d ' \n\r' | base64 -d > "$KS"
-          else
-            echo "::warning::Secrets ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD absents : APK signé avec une clé temporaire. Les mises à jour demanderont de désinstaller l'appli."
-            KS=temp.p12; KS_PASS=temporaire-$RANDOM$RANDOM
-            keytool -genkeypair -keystore "$KS" -storetype PKCS12 -storepass "$KS_PASS" -keypass "$KS_PASS" \
-              -alias tayyib -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Tayyib"
+          trap 'rm -f "$KS"' EXIT
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::Signature de production absente : configurer le keystore pérenne avant publication."
+            exit 1
           fi
+          umask 077
+          echo "$KS_B64" | tr -d ' \n\r' | base64 -d > "$KS"
           "$BT/apksigner" sign --ks "$KS" --ks-type PKCS12 --ks-key-alias tayyib \
             --ks-pass env:KS_PASS --key-pass env:KS_PASS --out tayyib.apk aligned.apk
           "$BT/apksigner" verify tayyib.apk
-          rm -f signing.p12 temp.p12
+          rm -f signing.p12
           ls -la tayyib.apk
 
       - name: Publier l'APK

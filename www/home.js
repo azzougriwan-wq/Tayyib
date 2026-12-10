@@ -24,87 +24,15 @@
   var dataPromise = null;
   function loadData() {
     if (!dataPromise) {
-      dataPromise = fetch(BASE + 'data/restaurants.json', { cache: 'no-cache' })
-        .then(function (r) { return r.json(); })
+      // Même requête que les outils du site (tools.js) : le fichier n'est téléchargé qu'une fois
+      dataPromise = (window.Tayyib ? window.Tayyib.getJSON('data/restaurants.json') : fetch(BASE + 'data/restaurants.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }))
         .then(function (j) { items = j.items || []; return items; })
         .catch(function () { items = []; return items; });
     }
     return dataPromise;
   }
 
-  /* ---------- Recherche ---------- */
-  var q = $('hq'), where = $('ho'), sugg = $('hsugg'), form = $('hsearch');
-  var chosen = null;
-
-  function cuisineFor(text) {
-    var t = norm(text);
-    if (!t) return null;
-    for (var i = 0; i < D.cuisines.length; i++) {
-      var c = D.cuisines[i];
-      var words = [c.label].concat(c.syn || []);
-      for (var j = 0; j < words.length; j++) {
-        var w = norm(words[j]);
-        if (w === t || w.indexOf(t) === 0 || (t.length > 3 && t.indexOf(w) >= 0)) return c;
-      }
-    }
-    return null;
-  }
-
-  function renderSugg() {
-    var t = norm(q.value);
-    chosen = null;
-    if (t.length < 2) { sugg.hidden = true; sugg.innerHTML = ''; return; }
-    var out = [];
-    D.cuisines.forEach(function (c) {
-      var words = [c.label].concat(c.syn || []);
-      if (words.some(function (w) { return norm(w).indexOf(t) >= 0; })) out.push({ type: 'c', c: c, label: c.label });
-    });
-    out = out.slice(0, 3);
-    (items || []).forEach(function (it) {
-      if (out.length < 8 && norm(it.name).indexOf(t) >= 0) out.push({ type: 'r', it: it, label: it.name });
-    });
-    if (t.length >= 3) out.push({ type: 'p', label: q.value.trim() });
-    if (!out.length) { sugg.hidden = true; sugg.innerHTML = ''; return; }
-    sugg.innerHTML = out.map(function (o, i) {
-      var sub = o.type === 'c' ? 'Type de cuisine' : o.type === 'p' ? 'Chercher ce plat sur les cartes' : esc(o.it.loc || '');
-      return '<li role="option"><button type="button" data-i="' + i + '"><strong>' + esc(o.label) + '</strong><small>' + sub + '</small></button></li>';
-    }).join('');
-    sugg._opts = out;
-    sugg.hidden = false;
-  }
-
-  function route() {
-    var o = chosen;
-    var nq = norm(q.value);
-    if (!o && nq.indexOf('gastro') === 0 && D.sel && D.sel['tables-gastronomiques']) { go(D.sel['tables-gastronomiques']); return; }
-    if (o && o.type === 'r' && o.it.page) { go(o.it.page); return; }
-    if (o && o.type === 'p') { go('plats/?q=' + encodeURIComponent(o.label)); return; }
-    var c = o && o.type === 'c' ? o.c : cuisineFor(q.value);
-    var w = where.value, lk = w.indexOf('l:') === 0 ? w.slice(2) : '', dk = w.indexOf('d:') === 0 ? w.slice(2) : '';
-    if (c && lk) { go(D.cl[lk + '|' + c.k] || D.locs[lk]); return; }
-    if (c) { go(c.page); return; }
-    if (lk && D.locs[lk]) { go(D.locs[lk]); return; }
-    if (dk && D.deps[dk]) { go(D.deps[dk]); return; }
-    var text = q.value.trim();
-    go('carte/' + (text ? '?q=' + encodeURIComponent(text) : ''));
-  }
-
-  if (form && q && where && sugg) {
-    q.addEventListener('focus', loadData);
-    q.addEventListener('input', function () { loadData().then(renderSugg); });
-    sugg.addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-i]');
-      if (!b) return;
-      chosen = sugg._opts[+b.getAttribute('data-i')];
-      q.value = chosen.label;
-      sugg.hidden = true;
-      if (chosen.type === 'r' || chosen.type === 'p') route();
-      else where.focus();
-    });
-    document.addEventListener('click', function (e) { if (!form.contains(e.target)) sugg.hidden = true; });
-    q.addEventListener('keydown', function (e) { if (e.key === 'Escape') sugg.hidden = true; });
-    form.addEventListener('submit', function (e) { e.preventDefault(); route(); });
-  }
+  /* La recherche de l'accueil est la recherche universelle (search.js). */
 
   /* ---------- Ouverts maintenant ---------- */
   var list = $('openList'), count = $('openCount'), nearBtn = $('near');
@@ -134,10 +62,16 @@
     var meta = (it.cuisines || []).filter(function (c) { return c !== 'autre'; })
       .map(function (c) { return D.short[c] || c; }).join(', ');
     var where = it.addr ? it.addr + (it.loc ? ', ' + it.loc : '') : (it.loc || '');
+    var levels = { certification: 'Halal certifié', fournisseurs: 'Halal signalé', declare: 'Halal déclaré', partiel: 'Halal partiel', non_verifie: 'Halal signalé', contradictoire: 'Informations contradictoires' };
+    var lv = window.TayyibHalal ? window.TayyibHalal.current(it, window.TayyibHalal.todayParis()) : 'non_verifie';
+    if (!levels[lv]) lv = 'non_verifie';
+    var census = it.recensementDate ? 'Source consultée le ' + it.recensementDate.split('-').reverse().join('/') : 'Recensement documentaire non renseigné';
     return '<li class="card"><a class="card-name" href="' + esc(BASE + it.page) + '">' + esc(it.name) + '</a>' +
       (meta ? '<p class="card-meta">' + esc(meta) + '</p>' : '') +
       '<p class="card-line"><span>' + esc(where) + (o.d != null ? ' · <strong>' + fmtDist(o.d) + '</strong>' : '') + '</span></p>' +
-      '<p class="card-open"><span class="dot"></span>' + esc(until) + '</p></li>';
+      '<p class="card-open"><span class="dot"></span>' + esc(until) + ' · selon les horaires renseignés</p>' +
+      '<div class="tags"><span class="lvl lvl-' + esc(lv) + '">' + esc(levels[lv]) + '</span></div>' +
+      '<p class="card-census">' + esc(census) + '</p></li>';
   }
 
   function renderOpen() {

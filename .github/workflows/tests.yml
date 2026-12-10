@@ -1,0 +1,52 @@
+name: Tests (demandes de fusion)
+
+# À chaque demande de fusion : tests unitaires, contrôle des données, site de recette, contrôle du site,
+# tests de bout en bout sur Chromium, Firefox et WebKit. Rien n'est publié, rien n'est fusionné automatiquement.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests unitaires et contrôle des données
+        run: npm test
+      - name: Secrets dans le dépôt (motifs courants)
+        run: |
+          if git grep -nE '(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[0-9A-Za-z_-]{35}|sk_live_[A-Za-z0-9]{20,})' -- . ':!*.lock'; then
+            echo "::error::Secret probable dans le dépôt"; exit 1
+          fi
+
+  e2e:
+    needs: unit
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Playwright
+        run: |
+          pip install pytest==8.3.4 playwright==1.49.1
+          python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Site de recette (données de test, jamais publié)
+        run: bash tests/e2e/build.sh /tmp/tayyib-e2e
+      - name: Tests de bout en bout (${{ matrix.browser }}, 7 largeurs d'écran)
+        env:
+          E2E_DIST: /tmp/tayyib-e2e
+          E2E_BROWSERS: ${{ matrix.browser }}
+        run: python -m pytest tests/e2e -q -rA --junitxml=e2e-${{ matrix.browser }}.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-${{ matrix.browser }}
+          path: e2e-${{ matrix.browser }}.xml

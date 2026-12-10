@@ -12,12 +12,17 @@ import fetch_osm as F  # noqa: E402
 
 today = dt.date(2027, 2, 10)
 # Un statut vérifié expire après 12 mois, ou quand le certificat arrive à échéance
-ok = F.effective_level({"halal": "certification", "verifie": "2026-12-01", "passport": {"certUntil": "2027-06-30"}}, today)
-assert ok["halal"] == "certification", ok
-old = F.effective_level({"halal": "fournisseurs", "verifie": "2025-12-01"}, today)
-assert old["halal"] == "non_verifie" and old["halalExpired"], old
-gone = F.effective_level({"halal": "certification", "verifie": "2026-12-01", "passport": {"certUntil": {"v": "2027-01-31"}}}, today)
+CERT = {"certBody": "O", "verifie": "2026-12-01", "src": "x", "passport": {"certRef": "r", "perimetre": "integral"}}
+ok = F.effective_level(dict(CERT, halal="certification", passport=dict(CERT["passport"], certUntil="2027-06-30")), today)
+assert ok["halal"] == "certification" and ok["halalExpires"] == "2027-06-30", ok
+old = F.effective_level({"halal": "fournisseurs", "verifie": "2025-12-01", "src": "x", "passport": {"docs": ["f"]}}, today)
+assert old["halal"] == "non_verifie" and old["halalExpired"] and old["halalDeclared"] == "fournisseurs", old
+gone = F.effective_level(dict(CERT, halal="certification", passport=dict(CERT["passport"], certUntil={"v": "2027-01-31"})), today)
 assert gone["halal"] == "non_verifie", gone
+weak = F.effective_level({"halal": "fournisseurs", "verifie": "2026-12-01", "src": "x", "passport": {"supplier": "X"}}, today)
+assert weak["halal"] == "non_verifie" and weak["halalMissing"] == ["docs"], weak
+# Alcool : un comptoir ne dit rien de l'alcool
+assert F.alcohol_of({"bar": "yes"}) is None and F.alcohol_of({"drink:wine": "yes"}) is True
 assert F.effective_level({"halal": "inconnu"}, today)["halal"] == "non_verifie"
 assert F.effective_level({"halal": "contradictoire"}, today)["halal"] == "contradictoire"
 # Offres arrivées à échéance retirées

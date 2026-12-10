@@ -1,0 +1,159 @@
+{
+ "": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 33,
+   "ex": [
+    ".eyebrow ::   Element has insufficient color contrast of 3.55 (foreground color: #a47c3b, background color: #faf7f2, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    "section[aria-labelledby=\"h-tools\"] > .h-head > div > .kicker ::   Element has insufficient color contrast of 3.55 (foreground color: #a47c3b, background color: #faf7f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "carte/": [
+  {
+   "id": "button-name",
+   "impact": "critical",
+   "n": 1,
+   "ex": [
+    "#filtersBtn ::   Element does not have inner text that is visible to screen readers"
+   ]
+  },
+  {
+   "id": "target-size",
+   "impact": "serious",
+   "n": 1,
+   "ex": [
+    "div[title=\"Falafel Salle au 1er Étage\"] ::   Target has insufficient size (22px by 22px, should be at least 24px by 24px)"
+   ]
+  }
+ ],
+ "restaurant/le-confidentiel-paris-8e/": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 6,
+   "ex": [
+    ".attrs > div:nth-child(2) > .v-unknown ::   Element has insufficient color contrast of 3.68 (foreground color: #7b8883, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+    ".attrs > div:nth-child(3) > .v-unknown ::   Element has insufficient color contrast of 3.68 (foreground color: #7b8883, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "halal/paris-11e/": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 14,
+   "ex": [
+    ".card:nth-child(1) > .card-meta ::   Element has insufficient color contrast of 3.8 (foreground color: #a47c3b, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+    ".card:nth-child(2) > .card-meta ::   Element has insufficient color contrast of 3.8 (foreground color: #a47c3b, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "on-mange-quoi/": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 1,
+   "ex": [
+    ".kicker ::   Element has insufficient color contrast of 3.55 (foreground color: #a47c3b, background color: #faf7f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "budget/": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 25,
+   "ex": [
+    ".kicker ::   Element has insufficient color contrast of 3.55 (foreground color: #a47c3b, background color: #faf7f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+    ".card.rcard:nth-child(1) > .card-meta ::   Element has insufficient color contrast of 3.8 (foreground color: #a47c3b, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "plats/?q=couscous": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 6,
+   "ex": [
+    ".kicker ::   Element has insufficient color contrast of 3.55 (foreground color: #a47c3b, background color: #faf7f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+    ".card.rcard:nth-child(1) > .card-meta ::   Element has insufficient color contrast of 3.8 (foreground color: #a47c3b, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "comparer/": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 1,
+   "ex": [
+    ".kicker ::   Element has insufficient color contrast of 3.55 (foreground color: #a47c3b, background color: #faf7f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "alertes/": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 60,
+   "ex": [
+    ".kicker ::   Element has insufficient color contrast of 3.55 (foreground color: #a47c3b, background color: #faf7f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+    ".tf-grid > label:nth-child(1) ::   Element has insufficient color contrast of 2.85 (foreground color: #999998, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "transparence/": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 2,
+   "ex": [
+    ".kicker ::   Element has insufficient color contrast of 3.55 (foreground color: #a47c3b, background color: #faf7f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+    ".lvl-certification ::   Element has insufficient color contrast of 3.26 (foreground color: #a47c3b, background color: #f5eddf, font size: 9.8pt (13px), font weight: bold). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "proposer/": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 1,
+   "ex": [
+    ".kicker ::   Element has insufficient color contrast of 3.55 (foreground color: #a47c3b, background color: #faf7f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "ramadan/": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 15,
+   "ex": [
+    ".kicker ::   Element has insufficient color contrast of 3.55 (foreground color: #a47c3b, background color: #faf7f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+    "section:nth-child(6) > ul > .card:nth-child(1) > .card-meta ::   Element has insufficient color contrast of 3.8 (foreground color: #a47c3b, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "nouveautes/": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 1,
+   "ex": [
+    ".kicker ::   Element has insufficient color contrast of 3.55 (foreground color: #a47c3b, background color: #faf7f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ],
+ "guides/": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "n": 4,
+   "ex": [
+    ".kicker ::   Element has insufficient color contrast of 3.55 (foreground color: #a47c3b, background color: #faf7f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+    "li:nth-child(1) > .gcard > .gc-txt > .tc-kicker ::   Element has insufficient color contrast of 3.8 (foreground color: #a47c3b, background color: #ffffff, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+   ]
+  }
+ ]
+}

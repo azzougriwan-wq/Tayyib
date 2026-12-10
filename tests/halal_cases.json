@@ -1,0 +1,313 @@
+{
+ "_aide": "Cas communs aux deux implémentations des règles halal (www/halal.js et scripts/halal_rules.py).",
+ "today": "2027-02-10",
+ "cases": [
+  {
+   "name": "certification complète et valide",
+   "item": {
+    "halal": "certification",
+    "certBody": "Organisme",
+    "verifie": "2026-12-01",
+    "src": "certificat reçu par e-mail",
+    "passport": {
+     "certRef": "N° 1234",
+     "perimetre": "integral",
+     "certUntil": "2027-06-30"
+    }
+   },
+   "level": "certification",
+   "expired": false,
+   "expiresOn": "2027-06-30",
+   "missing": []
+  },
+  {
+   "name": "certification sans preuve ni périmètre : jamais vérifiée",
+   "item": {
+    "halal": "certification",
+    "certBody": "Organisme",
+    "verifie": "2026-12-01",
+    "src": "x"
+   },
+   "level": "non_verifie",
+   "expired": false,
+   "expiresOn": null,
+   "missing": [
+    "certRef",
+    "perimetre"
+   ]
+  },
+  {
+   "name": "certificat échu avant les 12 mois",
+   "item": {
+    "halal": "certification",
+    "certBody": "O",
+    "verifie": "2026-12-01",
+    "src": "x",
+    "passport": {
+     "certRef": "r",
+     "perimetre": "integral",
+     "certUntil": {
+      "v": "2027-01-31",
+      "by": "tayyib"
+     }
+    }
+   },
+   "level": "non_verifie",
+   "expired": true,
+   "expiresOn": "2027-01-31",
+   "missing": []
+  },
+  {
+   "name": "vérification de plus de 12 mois",
+   "item": {
+    "halal": "fournisseurs",
+    "verifie": "2026-01-15",
+    "src": "x",
+    "passport": {
+     "docs": [
+      "factures"
+     ]
+    }
+   },
+   "level": "non_verifie",
+   "expired": true,
+   "expiresOn": "2027-01-15",
+   "missing": []
+  },
+  {
+   "name": "fournisseurs avec le seul nom du fournisseur : refusé",
+   "item": {
+    "halal": "fournisseurs",
+    "verifie": "2026-12-01",
+    "src": "x",
+    "passport": {
+     "supplier": "Abattoir X"
+    }
+   },
+   "level": "non_verifie",
+   "expired": false,
+   "expiresOn": null,
+   "missing": [
+    "docs"
+   ]
+  },
+  {
+   "name": "fournisseurs avec justificatifs consultés",
+   "item": {
+    "halal": "fournisseurs",
+    "verifie": "2026-12-01",
+    "src": "x",
+    "passport": {
+     "docs": [
+      "factures 2026"
+     ],
+     "supplier": "X"
+    }
+   },
+   "level": "fournisseurs",
+   "expired": false,
+   "expiresOn": "2027-12-01",
+   "missing": []
+  },
+  {
+   "name": "date de vérification mal écrite",
+   "item": {
+    "halal": "fournisseurs",
+    "verifie": "01/12/2026",
+    "src": "x",
+    "passport": {
+     "docs": [
+      "f"
+     ]
+    }
+   },
+   "level": "non_verifie",
+   "expired": false,
+   "expiresOn": null,
+   "missing": [
+    "verifie"
+   ]
+  },
+  {
+   "name": "statut inconnu",
+   "item": {
+    "halal": "certifie"
+   },
+   "level": "non_verifie",
+   "expired": false,
+   "expiresOn": null,
+   "missing": []
+  },
+  {
+   "name": "déclaré reste déclaré",
+   "item": {
+    "halal": "declare",
+    "src": "https://x"
+   },
+   "level": "declare",
+   "expired": false,
+   "expiresOn": null,
+   "missing": []
+  },
+  {
+   "name": "contradictoire",
+   "item": {
+    "halal": "contradictoire"
+   },
+   "level": "contradictoire",
+   "expired": false,
+   "expiresOn": null,
+   "missing": []
+  },
+  {
+   "name": "déjà rétrogradé à une mise à jour précédente : le statut saisi est réévalué, jamais perdu",
+   "item": {
+    "halal": "non_verifie",
+    "halalDeclared": "certification",
+    "certBody": "Organisme",
+    "verifie": "2026-12-01",
+    "src": "certificat reçu par e-mail",
+    "passport": {
+     "certRef": "N° 1234",
+     "perimetre": "integral",
+     "certUntil": "2027-06-30"
+    }
+   },
+   "level": "certification",
+   "expired": false,
+   "expiresOn": "2027-06-30",
+   "missing": []
+  },
+  {
+   "name": "date au format semaine ISO : refusée des deux côtés (JS et Python identiques)",
+   "item": {
+    "halal": "fournisseurs",
+    "docs": [
+     "factures"
+    ],
+    "verifie": "2026-W49-2",
+    "src": "factures"
+   },
+   "level": "non_verifie",
+   "expired": false,
+   "expiresOn": null,
+   "missing": [
+    "verifie"
+   ]
+  },
+  {
+   "name": "30 février : date invalide des deux côtés",
+   "item": {
+    "halal": "fournisseurs",
+    "docs": [
+     "factures"
+    ],
+    "verifie": "2026-02-30",
+    "src": "factures"
+   },
+   "level": "non_verifie",
+   "expired": false,
+   "expiresOn": null,
+   "missing": [
+    "verifie"
+   ]
+  }
+ ],
+ "allHalal": [
+  {
+   "item": {
+    "halalOnly": true
+   },
+   "expect": "communautaire"
+  },
+  {
+   "item": {
+    "src": "https://x",
+    "passport": {
+     "perimetre": "integral"
+    }
+   },
+   "expect": "declare"
+  },
+  {
+   "item": {
+    "passport": {
+     "perimetre": "integral"
+    }
+   },
+   "expect": "communautaire"
+  },
+  {
+   "item": {
+    "halal": "certification",
+    "certBody": "O",
+    "verifie": "2026-12-01",
+    "src": "x",
+    "passport": {
+     "certRef": "r",
+     "perimetre": {
+      "v": "integral",
+      "by": "tayyib"
+     }
+    }
+   },
+   "expect": "verifie"
+  },
+  {
+   "item": {
+    "passport": {
+     "perimetre": "partiel"
+    }
+   },
+   "expect": null
+  },
+  {
+   "item": {},
+   "expect": null
+  }
+ ],
+ "alcohol": [
+  {
+   "item": {
+    "alcohol": false
+   },
+   "expect": {
+    "value": false,
+    "nature": "communautaire"
+   }
+  },
+  {
+   "item": {
+    "passport": {
+     "alcohol": false
+    }
+   },
+   "expect": {
+    "value": false,
+    "nature": "declare"
+   }
+  },
+  {
+   "item": {
+    "passport": {
+     "alcohol": {
+      "v": false,
+      "by": "tayyib"
+     }
+    },
+    "alcohol": true
+   },
+   "expect": {
+    "value": false,
+    "nature": "verifie"
+   }
+  },
+  {
+   "item": {},
+   "expect": {
+    "value": null,
+    "nature": null
+   }
+  }
+ ]
+}

@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Tayyib — Restaurants halal à Paris et en petite couronne</title>
 <meta name="description" content="Restaurants halal à Paris et en petite couronne : carte, horaires, terrasse, vente à emporter, alcool et niveau halal.">
 <link rel="canonical" href="__SITE_URL__">
-<meta name="theme-color" content="#0B6B5A" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C1412" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110F" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Tayyib — restaurants halal à Paris et en petite couronne">
 <meta property="og:description" content="Carte et liste des restaurants halal : horaires, terrasse, vente à emporter, alcool, niveau halal.">
 <meta property="og:image" content="__SITE_URL__icons/og.png">
@@ -17,8 +18,54 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="vendor/MarkerCluster.css">
+<!-- V2.8 : démarrage parallèle des données et des ressources locales de carte.
+     La base relative vient du manifeste, réécrit par le générateur pour /carte/. -->
+<script>
+  (function () {
+    var manifest = document.querySelector('link[rel="manifest"]');
+    var base = new URL('.', manifest.href);
+    var boot = { dataUrl: new URL('data/restaurants.json', base).href };
+    // Une seule requête, consommée ensuite par app.js. Aucun appel à un tiers.
+    boot.data = fetch(boot.dataUrl, { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+    boot.loadCore = function () {
+      if (boot.core) return boot.core;
+      function resource(tag, url) {
+        return new Promise(function (ok, ko) {
+          var el = document.createElement(tag);
+          el.onload = ok; el.onerror = ko;
+          if (tag === 'link') {
+            el.rel = 'stylesheet'; el.href = url;
+          } else {
+            el.async = true; el.src = url;
+          }
+          document.head.appendChild(el);
+        });
+      }
+      boot.core = Promise.all([
+        resource('script', new URL('vendor/leaflet.js', base).href),
+        resource('link', new URL('vendor/leaflet.css', base).href)
+      ]);
+      // Un échec avant le démarrage de l'appli ne devient pas un rejet non traité.
+      // La promesse d'origine reste rejetée pour le repli liste de l'application.
+      boot.core.catch(function () {});
+      return boot.core;
+    };
+    window.TayyibMapBoot = boot;
+    var view = 'map';
+    try {
+      if (localStorage.getItem('tayyib.nostore') !== '1') {
+        view = JSON.parse(localStorage.getItem('tayyib.view') || '"map"');
+      }
+    } catch (e) {}
+    var p = new URLSearchParams(location.search);
+    if (window.matchMedia('(min-width: 960px)').matches ||
+        (view !== 'list' && p.get('vue') !== 'liste' && !p.get('q'))) {
+      boot.loadCore();
+    }
+  })();
+</script>
 <link rel="stylesheet" href="styles.css">
 <script>
   try { var th = JSON.parse(localStorage.getItem('tayyib.theme') || '"auto"');
@@ -27,7 +74,7 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-logo" viewBox="0 0 32 32"><rect x="7" y="7" width="18" height="18" rx="1"/><rect x="7" y="7" width="18" height="18" rx="1" transform="rotate(45 16 16)"/><circle cx="16" cy="16" r="3" style="fill:var(--surface)"/></symbol>
+  
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6.2v13.6l6-2.2 6 2.2 6-2.2V4l-6 2.2L9 4zM9 4v13.6M15 6.2v13.6"/></symbol>
@@ -53,23 +100,23 @@
 <div class="app">
   <header class="bar">
     <div class="bar-row">
-      <a class="brand" href="./" aria-label="Tayyib">
-        <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
+      <a class="brand" href="./">
+        <img class="logo" src="icons/brand-pin.svg" alt="" width="34" height="34">
         <span class="brand-text">
-          <span class="wordmark">Tayyib</span>
+          <img class="wordmark brand-wordmark" src="icons/brand-wordmark.svg" alt="Tayyib" width="82" height="28">
           <span class="tagline" data-i18n="app.tagline">Restos halal · Paris &amp; petite couronne</span>
         </span>
       </a>
       <div class="seg" role="group">
-        <button type="button" id="viewMap" data-view="map" aria-pressed="true"><svg aria-hidden="true"><use href="#i-map"/></svg><span data-i18n="view.map">Carte</span></button>
-        <button type="button" id="viewList" data-view="list" aria-pressed="false"><svg aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="view.list">Liste</span></button>
+        <button type="button" id="viewMap" data-view="map" aria-pressed="true" aria-controls="mapPane"><svg aria-hidden="true"><use href="#i-map"/></svg><span data-i18n="view.map">Carte</span></button>
+        <button type="button" id="viewList" data-view="list" aria-pressed="false" aria-controls="listPane"><svg aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="view.list">Liste</span></button>
       </div>
       <button type="button" class="icon-btn" id="menuBtn" data-i18n-aria="aria.menu" aria-label="Menu"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
     </div>
     <div class="search-row">
       <label class="search">
         <svg aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-i18n-ph="search.ph" placeholder="Nom, cuisine, ville…">
+        <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-i18n-ph="search.ph" data-i18n-aria="search.label" aria-label="Rechercher un restaurant, une cuisine ou une ville" placeholder="Nom, cuisine, ville…">
         <button type="button" id="qClear" class="q-clear" hidden data-i18n-aria="aria.clear" aria-label="Effacer"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
       </label>
       <button type="button" class="btn-filter" id="filtersBtn">
@@ -85,9 +132,10 @@
       <button type="button" class="chip" data-chip="terrace" aria-pressed="false"><span data-i18n="chip.terrace">Terrasse</span></button>
       <button type="button" class="chip" data-chip="takeaway" aria-pressed="false"><span data-i18n="chip.takeaway">À emporter</span></button>
       <button type="button" class="chip" data-chip="delivery" aria-pressed="false"><span data-i18n="chip.delivery">Livraison</span></button>
-      <button type="button" class="chip" data-chip="noAlcohol" aria-pressed="false"><span data-i18n="chip.noalcohol">Sans alcool</span></button>
+      <button type="button" class="chip" data-chip="noAlcohol" aria-pressed="false"><span data-i18n="chip.noalcohol">Sans alcool confirmé</span></button>
       <button type="button" class="chip" data-chip="favOnly" aria-pressed="false"><svg aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="chip.favs">Favoris</span></button>
     </div>
+    <ul class="active-f" id="activeF" aria-label="Filtres actifs" hidden></ul>
   </header>
 
   <main class="panes" id="panes" data-view="map">
@@ -99,6 +147,9 @@
             <option value="name" data-i18n="sort.name">Nom</option>
             <option value="open" data-i18n="sort.open">Ouverts d’abord</option>
             <option value="distance" data-i18n="sort.distance" disabled>Distance</option>
+            <option value="price" data-i18n="sort.price">Prix (si connu)</option>
+            <option value="fresh" data-i18n="sort.fresh">Information la plus récente</option>
+            <option value="halal" data-i18n="sort.halal">Niveau de vérification halal</option>
           </select>
         </label>
       </div>
@@ -106,7 +157,11 @@
       <a class="seo-link" id="seoLink" href="halal/" data-i18n="list.browse">Tous les restaurants halal par ville, arrondissement et cuisine</a>
     </section>
     <section class="pane-map" id="mapPane">
-      <div id="map" role="region" aria-label="Carte"></div>
+      <h1 class="sr" data-i18n="app.h1">Carte des restaurants halal à Paris et en petite couronne</h1>
+      <p id="mapHelp" class="sr" data-i18n="map.help">La vue Liste permet de consulter les mêmes résultats sans manipuler les marqueurs.</p>
+      <div id="map" role="region" aria-label="Carte" data-i18n-aria="view.map" aria-describedby="mapHelp"></div>
+      <button type="button" class="zone-btn" id="zoneBtn" hidden data-i18n="map.zone">Rechercher dans cette zone</button>
+      <p class="map-fail" id="mapFail" role="status" hidden></p>
       <p class="map-count" id="mapCount" aria-hidden="true"></p>
       <button type="button" class="map-locate" id="mapLocate" data-i18n-aria="btn.near" aria-label="Autour de moi"><svg aria-hidden="true"><use href="#i-locate"/></svg></button>
     </section>
@@ -118,11 +173,11 @@
 <dialog id="menu" class="sheet" tabindex="-1"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="vendor/leaflet.js"></script>
-<script src="vendor/leaflet.markercluster.js"></script>
 <script src="config.js"></script>
-<script src="i18n.js"></script>
-<script src="hours.js"></script>
-<script src="app.js"></script>
+<script src="i18n.js" defer></script>
+<script src="hours.js" defer></script>
+<script src="storage.js" defer></script>
+<script src="halal.js" defer></script>
+<script src="app.js" defer></script>
 </body>
 </html>

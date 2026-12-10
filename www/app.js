@@ -25,14 +25,13 @@
   function configured(v) { return typeof v === 'string' && v.length > 0 && v.indexOf('__') < 0; }
 
   /* ---------- Stockage local (favoris, préférences) ---------- */
-  var store = {
-    get: function (k, d) { try { var v = localStorage.getItem('tayyib.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem('tayyib.' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
-  };
+  // Module commun www/storage.js : mode temporaire si l'appareil refuse d'enregistrer
+  var store = window.TayyibStore;
 
+  var HAL = window.TayyibHalal;
   function defaultFilters() {
-    return { q: '', cuisines: new Set(), prices: new Set(), deps: new Set(), levels: new Set(), kinds: new Set(),
-      openNow: false, terrace: false, takeaway: false, delivery: false, reservation: false, wheelchair: false, family: false,
+    return { q: '', cuisines: new Set(), prices: new Set(), deps: new Set(), levels: new Set(), kinds: new Set(), fam: new Set(),
+      openNow: false, terrace: false, takeaway: false, delivery: false, reservation: false, wheelchair: false,
       alcohol: 'any', favOnly: false };
   }
 
@@ -91,6 +90,12 @@
   }
 
   var toastTimer;
+  // Bandeau unique quand l'appareil n'enregistre rien ou qu'une donnée locale était illisible
+  function storageNotice(kind) {
+    var id = 'storeNotice', el = document.getElementById(id);
+    if (!el) { el = document.createElement('p'); el.id = id; el.className = 'store-notice'; el.setAttribute('role', 'status'); document.body.insertBefore(el, document.body.firstChild); }
+    el.textContent = t(kind === 'corrupted' ? 'store.corrupted' : kind === 'nostore' ? 'store.nostore' : 'store.memory');
+  }
   function toast(msg) {
     var el = $('#toast');
     el.textContent = msg;
@@ -100,7 +105,11 @@
   }
 
   /* Liens externes : nouvel onglet sur le site, navigateur du téléphone dans l'APK */
+  // Liens externes : http(s) seulement (jamais javascript:, data:…), sinon rien n'est affiché
+  function safeUrl(u) { return typeof u === 'string' && /^https?:\/\/[^\s"'<>`]+\.[^\s"'<>`]+$/i.test(u.trim()) ? u.trim() : null; }
   function extLink(href, label, iconId, cls) {
+    href = safeUrl(href);
+    if (!href) return '';
     return '<a class="' + (cls || 'act') + '" href="' + esc(href) + '" target="_blank" rel="noopener" data-ext>' +
       (iconId ? icon(iconId) : '') + '<span>' + esc(label) + '</span></a>';
   }
@@ -120,14 +129,21 @@
     $all('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     $all('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
     $all('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+    ['In', 'Out'].forEach(function (dir) {
+      var z = $('.leaflet-control-zoom-' + dir.toLowerCase());
+      if (z) { z.title = t('map.zoom' + dir); z.setAttribute('aria-label', z.title); }
+    });
   }
 
   /* ---------- Données ---------- */
   function prepare(data) {
     var items = (data && data.items) || [];
+    // Une seule date de référence par lot, sans cache au-delà de cette opération.
+    var today = HAL.todayParis();
     items.forEach(function (it) {
       it._week = H.parse(it.oh);
       it.kind = KINDS.indexOf(it.kind) >= 0 ? it.kind : 'restaurant';
+      it.halal = HAL.current(it, today);
       if (LEVELS.indexOf(it.halal) < 0) it.halal = 'non_verifie';
       it.cuisines = it.kind !== 'restaurant' ? [] : (it.cuisines && it.cuisines.length ? it.cuisines : ['autre']);
       it._s = norm([it.name, it.city, it.cp, it.addr, it.cuisineRaw, I18N.fr['kind.' + it.kind], (I18N.en || {})['kind.' + it.kind]].concat(it.cuisines.map(function (c) {
@@ -147,10 +163,13 @@
   function newer(a, b) { return a && a.updated && (!b || !b.updated || a.updated > b.updated); }
 
   function loadData() {
-    return fetch(ROOT + 'data/restaurants.json', { cache: 'no-cache' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; })
-      .then(function (local) {
+    var boot = window.TayyibMapBoot;
+    var localUrl = new URL(ROOT + 'data/restaurants.json', location.href).href;
+    var pending = boot && boot.dataUrl === localUrl && boot.data ? boot.data :
+      fetch(localUrl, { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    return pending.then(function (local) {
         var data = local;
         if (IS_NATIVE) {
           var cached = store.get('remoteData', null);
@@ -199,16 +218,17 @@
 
   /* ---------- Filtres ---------- */
   function activeFilterCount() {
-    var f = state.filters, n = f.cuisines.size + f.prices.size + f.deps.size + f.levels.size + f.kinds.size;
-    ['openNow', 'terrace', 'takeaway', 'delivery', 'reservation', 'wheelchair', 'family', 'favOnly'].forEach(function (k) { if (f[k]) n++; });
+    var f = state.filters, n = f.cuisines.size + f.prices.size + f.deps.size + f.levels.size + f.kinds.size + f.fam.size;
+    ['openNow', 'terrace', 'takeaway', 'delivery', 'reservation', 'wheelchair', 'favOnly'].forEach(function (k) { if (f[k]) n++; });
     if (f.alcohol !== 'any') n++;
     return n;
   }
-  function familyOk(it) {
-    var fam = it.family || {};
-    return ['chaiseHaute', 'menuEnfant', 'jeux', 'tableLanger', 'poussette'].some(function (k) {
-      var v = fam[k]; return (v && typeof v === 'object' ? v.v : v) === true;
-    });
+  /* Familles : chaque équipement se filtre séparément ; un seul ne rend pas un lieu « adapté aux familles » */
+  var FAMILY = ['chaiseHaute', 'menuEnfant', 'tableLanger', 'poussette', 'jeux', 'grandesTables', 'parking', 'calme', 'groupes', 'pmr'];
+  function famOk(it, k) {
+    var x = (it.family || {})[k], v = x && typeof x === 'object' ? x.v : x;
+    if (k === 'pmr' && v == null) return it.wheelchair === 'yes';
+    return k === 'calme' ? v === 'calme' : v === true;
   }
   function matches(it, f, q, now) {
     if (q && it._s.indexOf(q) < 0) return false;
@@ -222,10 +242,15 @@
     if (f.delivery && it.delivery !== true) return false;
     if (f.reservation && it.reservation !== true) return false;
     if (f.wheelchair && it.wheelchair !== 'yes') return false;
-    if (f.family && !familyOk(it)) return false;
-    if (f.alcohol === 'no' && it.alcohol !== false) return false;
-    if (f.alcohol === 'yes' && it.alcohol !== true) return false;
+    if (f.fam.size && !Array.from(f.fam).every(function (k) { return famOk(it, k); })) return false;
+    // noconf : sans alcool vérifié par Tayyib ou déclaré par le restaurateur ; no : toutes sources (OpenStreetMap compris)
+    if (f.alcohol !== 'any') {
+      var ai = HAL.alcohol(it);
+      if (f.alcohol === 'noconf') { if (!(ai.value === false && (ai.nature === 'verifie' || ai.nature === 'declare'))) return false; }
+      else if (f.alcohol === 'no' ? ai.value !== false : ai.value !== true) return false;
+    }
     if (f.favOnly && !state.favs.has(it.id)) return false;
+    if (f.zone && !(it.lat >= f.zone[0] && it.lat <= f.zone[2] && it.lon >= f.zone[1] && it.lon <= f.zone[3])) return false;
     if (f.openNow) { var s = H.status(it._week, now); if (!s || !s.open) return false; }
     return true;
   }
@@ -237,8 +262,15 @@
     var res = filterItems(state.filters);
     var now = H.parisNow();
     if (state.userPos) res.forEach(function (it) { it._d = distance(state.userPos, it); });
-    var byName = function (a, b) { return a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }); };
+    var collator = new Intl.Collator('fr', { sensitivity: 'base' });
+    var byName = function (a, b) { return collator.compare(a.name, b.name); };
+    var RANK = LEVELS;
     if (state.sort === 'distance' && state.userPos) res.sort(function (a, b) { return a._d - b._d; });
+    else if (state.sort === 'price') {
+      var pv = function (it) { var m = it.prixMoyen && typeof it.prixMoyen === 'object' ? it.prixMoyen : {}; var pm = m.date && (m.src || m.by === 'tayyib' || m.by === 'restaurateur') ? m.v : null; return typeof pm === 'number' ? pm : { lt15: 10, '15-30': 22, gt30: 40 }[it.price] || 999; };
+      res.sort(function (a, b) { return pv(a) - pv(b) || byName(a, b); });
+    } else if (state.sort === 'fresh') res.sort(function (a, b) { return String(b.verifie || b.menuDate || '').localeCompare(String(a.verifie || a.menuDate || '')) || byName(a, b); });
+    else if (state.sort === 'halal') res.sort(function (a, b) { return RANK.indexOf(a.halal) - RANK.indexOf(b.halal) || byName(a, b); });
     else if (state.sort === 'open') {
       res.forEach(function (it) { var s = H.status(it._week, now); it._o = s ? (s.open ? 0 : 1) : 2; });
       res.sort(function (a, b) { return a._o - b._o || (state.userPos ? a._d - b._d : byName(a, b)); });
@@ -246,6 +278,8 @@
     state.results = res;
     state.shown = PAGE;
     syncChips();
+    renderActive();
+    writeUrl();
     renderList();
     renderMarkers();
   }
@@ -253,16 +287,55 @@
   function syncChips() {
     var f = state.filters;
     var map = { openNow: f.openNow, terrace: f.terrace, takeaway: f.takeaway, delivery: f.delivery,
-      noAlcohol: f.alcohol === 'no', certified: f.levels.size === VERIFIED.length && VERIFIED.every(function (l) { return f.levels.has(l); }), favOnly: f.favOnly };
+      noAlcohol: f.alcohol === 'noconf', certified: f.levels.size === VERIFIED.length && VERIFIED.every(function (l) { return f.levels.has(l); }), favOnly: f.favOnly };
     $all('[data-chip]').forEach(function (b) { b.setAttribute('aria-pressed', map[b.getAttribute('data-chip')] ? 'true' : 'false'); });
     var n = activeFilterCount(), badge = $('#fCount');
     badge.hidden = n === 0;
     badge.textContent = n;
     $('#nearChip').classList.toggle('is-on', !!state.userPos);
   }
+  /* Filtres actifs, chacun supprimable */
+  function renderActive() {
+    var f = state.filters, out = [];
+    function add(label, fn) { out.push({ label: label, fn: fn }); }
+    if (f.q) add('« ' + f.q + ' »', function () { f.q = ''; $('#q').value = ''; $('#qClear').hidden = true; });
+    f.kinds.forEach(function (k) { add(t('kind.' + k), function () { f.kinds.delete(k); }); });
+    f.cuisines.forEach(function (c) { add(t('cuisine.' + c), function () { f.cuisines.delete(c); }); });
+    f.prices.forEach(function (p) { add(t('price.' + p), function () { f.prices.delete(p); }); });
+    f.levels.forEach(function (l) { add(t('level.' + l), function () { f.levels.delete(l); }); });
+    f.deps.forEach(function (d) { add(t('dep.' + d), function () { f.deps.delete(d); }); });
+    f.fam.forEach(function (k) { add(t('fam.' + k), function () { f.fam.delete(k); }); });
+    ['openNow', 'terrace', 'takeaway', 'delivery', 'reservation', 'wheelchair', 'favOnly'].forEach(function (k) {
+      if (f[k]) add(t({ openNow: 'chip.open', favOnly: 'chip.favs' }[k] || 'attr.' + k), function () { f[k] = false; });
+    });
+    if (f.alcohol !== 'any') add(t('alcohol.' + f.alcohol), function () { f.alcohol = 'any'; });
+    if (f.zone) add(t('map.zoneOn'), function () { f.zone = null; });
+    var ul = $('#activeF');
+    ul.hidden = !out.length;
+    ul.innerHTML = out.map(function (o, i) {
+      return '<li><span>' + esc(o.label) + '</span><button type="button" data-rm="' + i + '" aria-label="' + esc(t('filters.remove', { x: o.label })) + '">×</button></li>';
+    }).join('') + (out.length > 1 ? '<li class="af-reset"><button type="button" data-rm="all">' + esc(t('filters.reset')) + '</button></li>' : '');
+    ul._fns = out.map(function (o) { return o.fn; });
+  }
+  /* L'adresse de la page reflète les filtres : elle se partage telle quelle */
+  function writeUrl() {
+    if (IS_NATIVE || !history.replaceState || !state.urlRead) return;
+    var f = state.filters, p = new URLSearchParams();
+    if (f.q) p.set('q', f.q);
+    if (f.openNow) p.set('ouvert', '1');
+    if (f.cuisines.size) p.set('cuisine', Array.from(f.cuisines).join(','));
+    if (f.prices.size) p.set('prix', Array.from(f.prices).join(','));
+    if (f.levels.size) p.set('statut', Array.from(f.levels).join(','));
+    if (f.kinds.size) p.set('type', Array.from(f.kinds).join(','));
+    if (f.fam.size) p.set('famille', Array.from(f.fam).join(','));
+    if (f.alcohol !== 'any') p.set('alcool', f.alcohol);
+    if (state.sort !== 'name') p.set('tri', state.sort);
+    var qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }
   function toggleChip(name) {
     var f = state.filters;
-    if (name === 'noAlcohol') f.alcohol = f.alcohol === 'no' ? 'any' : 'no';
+    if (name === 'noAlcohol') f.alcohol = f.alcohol === 'noconf' ? 'any' : 'noconf';
     else if (name === 'certified') {
       var on = f.levels.size === VERIFIED.length && VERIFIED.every(function (l) { return f.levels.has(l); });
       f.levels = on ? new Set() : new Set(VERIFIED);
@@ -286,18 +359,20 @@
     }
     return it.city || t('dep.' + it.dep);
   }
-  function tagsOf(it) {
+  function tagsOf(it, today) {
     var out = [];
-    if (it.halalOnly) out.push(t('halalOnly'));
+    var ah = HAL.allHalal(it, today, null);
+    if (ah === 'verifie' || ah === 'declare') out.push(t('allHalal.' + ah));
     if (it.terrace) out.push(t('chip.terrace'));
     if (it.takeaway) out.push(t('chip.takeaway'));
     if (it.delivery) out.push(t('chip.delivery'));
-    if (it.alcohol === false) out.push(t('chip.noalcohol'));
+    var al = HAL.alcohol(it);
+    if (al.value === false && (al.nature === 'verifie' || al.nature === 'declare')) out.push(t('chip.noalcohol') + ' · ' + t('nature.' + al.nature));
     return out;
   }
-  function rowHtml(it, now) {
+  function rowHtml(it, now, today) {
     var fav = state.favs.has(it.id);
-    var tags = tagsOf(it);
+    var tags = tagsOf(it, today);
     return '<article class="row" data-id="' + esc(it.id) + '">' +
       '<button type="button" class="row-main" data-open="' + esc(it.id) + '">' +
         '<span class="row-top"><span class="row-name">' + esc(it.name) + '</span>' +
@@ -323,7 +398,12 @@
     }
     return '';
   }
-  function adsOn() { return !IS_NATIVE && CFG.ads && configured(CFG.ads.adsenseClient) && configured(CFG.ads.listSlot); }
+  // Publicité : seulement sur le site, configurée ET acceptée dans le bandeau de consentement (consent.js)
+  function adsConsent() {
+    var c = window.TayyibConsent && window.TayyibConsent.choice();
+    return !!(c && c.ads === true);
+  }
+  function adsOn() { return !IS_NATIVE && CFG.ads && configured(CFG.ads.adsenseClient) && configured(CFG.ads.listSlot) && adsConsent(); }
   function adHtml() {
     return '<div class="ad-slot"><small>' + esc(t('ad.label')) + '</small><ins class="adsbygoogle" style="display:block" data-ad-client="' +
       esc(CFG.ads.adsenseClient) + '" data-ad-slot="' + esc(CFG.ads.listSlot) + '" data-ad-format="auto" data-full-width-responsive="true"></ins></div>';
@@ -332,6 +412,12 @@
     var list = $('#list'), res = state.results, now = H.parisNow();
     $('#count').textContent = countLabel(res.length);
     $('#mapCount').textContent = countLabel(res.length);
+    // Sur mobile, une liste invisible n'a pas à construire 40 fiches et leurs
+    // états d'ouverture à chaque filtre. Les résultats restent intégralement en mémoire.
+    if (state.view === 'map' && !window.matchMedia('(min-width: 960px)').matches) {
+      if (list.firstChild) list.textContent = '';
+      return;
+    }
     if (!state.loaded) { list.innerHTML = '<div class="empty"><p>' + esc(t('list.loading')) + '</p></div>'; return; }
     if (!state.items.length) {
       list.innerHTML = '<div class="empty">' + icon('clock') + '<p>' + esc(t('empty.noData')) + '</p></div>';
@@ -342,8 +428,9 @@
       return;
     }
     var every = (CFG.ads && CFG.ads.every) || 12, html = [promoHtml()], ads = adsOn();
+    var today = HAL.todayParis();
     res.slice(0, state.shown).forEach(function (it, i) {
-      html.push(rowHtml(it, now));
+      html.push(rowHtml(it, now, today));
       if (ads && (i + 1) % every === 0) html.push(adHtml());
     });
     if (res.length > state.shown) html.push('<button type="button" class="more" data-more>' + esc(t('list.more')) + ' (' + (res.length - state.shown) + ')</button>');
@@ -351,6 +438,8 @@
     if (ads) loadAds();
   }
   function loadAds() {
+    // consent.js a peut-être déjà chargé le script après « Accepter » : jamais deux fois
+    if (!state.adsLoaded && document.querySelector('script[src*="adsbygoogle.js"]')) state.adsLoaded = true;
     if (!state.adsLoaded) {
       var s = document.createElement('script');
       s.async = true;
@@ -365,28 +454,110 @@
   }
 
   /* ---------- Carte ---------- */
-  function hasLeaflet() { return typeof window.L !== 'undefined' && window.L.map; }
+  var leafletReady = false;
+  function hasLeaflet() { return leafletReady && typeof window.L !== 'undefined' && window.L.map; }
+  // Deux étapes : le fond de carte démarre dès Leaflet + son CSS ; les marqueurs
+  // groupés arrivent dès que le plugin est prêt, sans bloquer la première tuile.
+  var leafletPromise = null, clusterPromise = null;
+  function loadLeaflet() {
+    if (leafletPromise) return leafletPromise;
+    function css(href) {
+      return new Promise(function (ok, ko) {
+        var l = document.createElement('link');
+        l.rel = 'stylesheet'; l.href = href; l.onload = ok; l.onerror = ko;
+        document.head.appendChild(l);
+      });
+    }
+    function js(src) {
+      return new Promise(function (ok, ko) {
+        var t = document.createElement('script');
+        t.src = src; t.onload = ok; t.onerror = ko;
+        document.body.appendChild(t);
+      });
+    }
+    // Le démarrage HTML fournit une promesse partagée JS + CSS ; en vue liste
+    // mobile elle n'est créée qu'au moment où la carte devient visible.
+    var boot = window.TayyibMapBoot;
+    var core = boot && boot.loadCore ? boot.loadCore() :
+      Promise.all([typeof window.L !== 'undefined' && window.L.map ?
+        Promise.resolve() : js(ROOT + 'vendor/leaflet.js'), css(ROOT + 'vendor/leaflet.css')]);
+    var clusterStyle = css(ROOT + 'vendor/MarkerCluster.css');
+    // Le préchargement du plugin peut commencer en parallèle, mais son exécution
+    // doit impérativement suivre Leaflet. Utile aussi lors d'un passage liste → carte.
+    var plugin = document.createElement('link');
+    plugin.rel = 'preload'; plugin.as = 'script';
+    plugin.setAttribute('fetchpriority', 'low'); // priorité au fond de carte, le plugin reste préchargé
+    plugin.href = ROOT + 'vendor/leaflet.markercluster.js';
+    if (!document.querySelector('link[rel="preload"][as="script"][href="' + ROOT + 'vendor/leaflet.markercluster.js"]')) {
+      document.head.appendChild(plugin);
+    }
+    leafletPromise = core.then(function () {
+      if (!window.L || !window.L.map) throw new Error('Leaflet indisponible');
+      leafletReady = true;
+    });
+    clusterPromise = Promise.all([core, clusterStyle]).then(function () {
+      if (window.L && window.L.markerClusterGroup) return true;
+      return js(ROOT + 'vendor/leaflet.markercluster.js').then(function () {
+        return !!(window.L && window.L.markerClusterGroup);
+      });
+    }).catch(function () { return false; }); // repli : marqueurs non groupés
+    return leafletPromise;
+  }
+  function mapFailed(msg) {
+    var el = $('#mapFail'); el.textContent = msg; el.hidden = false;
+  }
   function initMap() {
-    if (state.map || !hasLeaflet()) return;
+    if (state.map) return;
+    // visibility:hidden conserve offsetWidth : vérifier aussi la vue réelle.
+    if (state.view !== 'map' && !window.matchMedia('(min-width: 960px)').matches) return;
+    if (!hasLeaflet()) {
+      loadLeaflet().then(initMap, function () {
+        mapFailed(t('map.fail'));
+        if (!window.matchMedia('(min-width: 960px)').matches) {
+          setView('list'); toast(t('map.fail'));
+        }
+      });
+      return;
+    }
     var mapEl = $('#map');
     if (!mapEl.offsetWidth) return;
     var tiles = CFG.tiles || {};
-    var map = L.map(mapEl, { zoomControl: false, attributionControl: true }).setView([48.8566, 2.3522], 12);
+    // Une tuile chargée est affichée immédiatement : pas d'attente de fondu
+    // lors du premier affichage (ni lors des déplacements). Le zoom reste actif.
+    var map = L.map(mapEl, { zoomControl: false, attributionControl: true, fadeAnimation: false }).setView([48.8566, 2.3522], 12);
     map.attributionControl.setPrefix('');
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    L.control.zoom({ position: 'bottomright', zoomInTitle: t('map.zoomIn'), zoomOutTitle: t('map.zoomOut') }).addTo(map);
+    var tileErrors = 0;
     L.tileLayer(tiles.url || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: tiles.maxZoom || 19, attribution: tiles.attribution || '&copy; OpenStreetMap'
-    }).addTo(map);
-    state.cluster = L.markerClusterGroup ? L.markerClusterGroup({
-      showCoverageOnHover: false, maxClusterRadius: 48, chunkedLoading: true, spiderfyOnMaxZoom: true,
-      iconCreateFunction: function (c) {
-        var n = c.getChildCount(), size = n < 10 ? 34 : n < 100 ? 40 : 46;
-        return L.divIcon({ html: '<span>' + n + '</span>', className: 'cluster', iconSize: [size, size] });
-      }
-    }) : L.layerGroup();
-    map.addLayer(state.cluster);
+    }).on('tileerror', function () { if (++tileErrors === 6) mapFailed(t('map.tiles')); }).addTo(map);
+    // « Rechercher dans cette zone » apparaît quand la personne déplace la carte
+    map.on('dragend zoomend', function (e) { if (state.mapReady && !state.programMove) $('#zoneBtn').hidden = false; state.programMove = false; });
+    setTimeout(function () { state.mapReady = true; }, 800);
     state.map = map;
-    renderMarkers();
+    clusterPromise.then(function (grouped) {
+      state.cluster = grouped && L.markerClusterGroup ? L.markerClusterGroup({
+        showCoverageOnHover: false, maxClusterRadius: 76,
+        chunkedLoading: true, spiderfyOnMaxZoom: true,
+        iconCreateFunction: function (c) {
+          var n = c.getChildCount(), size = n < 10 ? 36 : n < 100 ? 42 : 46;
+          var name = t('map.cluster', { n: n });
+          c.options.title = name;
+          var ico = L.divIcon({ html: '<span aria-hidden="true">' + n + '</span>', className: 'cluster', iconSize: [size, size] });
+          var create = ico.createIcon;
+          ico.createIcon = function (oldIcon) {
+            var el = create.call(this, oldIcon);
+            el.setAttribute('aria-label', name);
+            return el;
+          };
+          return ico;
+        }
+      }) : L.layerGroup();
+      map.addLayer(state.cluster);
+      // Les données et filtres ont pu changer durant le téléchargement du plugin :
+      // utiliser les résultats actuels, jamais un instantané périmé.
+      renderMarkers();
+    });
     if (state.userPos) showMe();
   }
   function pinIcon(it) {
@@ -394,15 +565,18 @@
     var cls = VERIFIED.indexOf(it.halal) >= 0 ? 'pin-verified' : (it.kind !== 'restaurant' ? 'pin-shop' : 'pin-resto');
     var fav = state.favs.has(it.id), key = cls + (fav ? '-f' : '');
     if (!state.iconCache[key]) {
-      state.iconCache[key] = L.divIcon({ className: 'pin ' + cls + (fav ? ' is-fav' : ''), iconSize: [22, 22] });
+      state.iconCache[key] = L.divIcon({ className: 'pin ' + cls + (fav ? ' is-fav' : ''), iconSize: [28, 28] });
     }
     return state.iconCache[key];
   }
   function renderMarkers() {
-    if (!state.map) return;
+    if (!state.map || !state.cluster) return;
     state.cluster.clearLayers();
     var markers = state.results.map(function (it) {
       var m = L.marker([it.lat, it.lon], { icon: pinIcon(it), title: it.name, keyboard: true, riseOnHover: true });
+      m.on('add', function () {
+        var el = m.getElement(); if (el) el.setAttribute('aria-label', it.name);
+      });
       m.on('click', function () { openDetail(it.id); });
       return m;
     });
@@ -436,9 +610,10 @@
 
   /* ---------- Favoris ---------- */
   function toggleFav(id) {
-    if (state.favs.has(id)) { state.favs.delete(id); toast(t('toast.favRemoved')); }
-    else { state.favs.add(id); toast(t('toast.favAdded')); }
-    store.set('favs', Array.from(state.favs));
+    var added = !state.favs.has(id);
+    if (added) state.favs.add(id); else state.favs.delete(id);
+    var ok = store.set('favs', Array.from(state.favs));
+    toast(t(added ? 'toast.favAdded' : 'toast.favRemoved') + (ok ? '' : (state.lang === 'fr' && store.why ? ' ' + store.why() : t('toast.notPersisted'))));
     $all('[data-fav="' + CSS.escape(id) + '"]').forEach(function (b) {
       var on = state.favs.has(id);
       b.setAttribute('aria-pressed', on);
@@ -522,10 +697,12 @@
         '<div class="d-actions">' + actions + '</div>' +
         (configured(CFG.googlePlacesKey) ? '<div class="google" id="gRating">' + esc(t('detail.googleLoading')) + '</div>' : '') +
         '<div class="sec"><h3>' + esc(t('detail.halal')) + '</h3><div class="halal-box"><span class="lvl lvl-' + it.halal + '">' + esc(t('level.' + it.halal)) + '</span>' +
-          (it.halalOnly ? '<strong>' + esc(t('halalOnly')) + '</strong>' : '') + '<p>' + esc(levelHelp) + '</p>' +
-          (it.src ? '<p>' + esc(t('detail.src')) + ' ' + extLink(it.src, it.srcName || it.src, null, 'src-link') + '</p>' : '') +
+          '<details class="source-details"><summary>' + esc(t('detail.src')) + '</summary>' +
+          (it.src ? '<p>' + esc(t('detail.src')) + ' ' + (safeUrl(it.src) ? extLink(it.src, it.srcName || it.src, null, 'src-link') : esc(it.src)) + '</p>' : '') +
+          '<p>' + esc(it.recensementDate ? t('detail.censusDate', { d: fmtDate(it.recensementDate) }) : t('detail.censusUnknown')) + '</p>' +
+          (it.recensementNote ? '<p>' + esc(it.recensementNote) + '</p>' : '') +
           (it.page ? '<p>' + (IS_NATIVE ? (configured(CFG.siteUrl) ? extLink(CFG.siteUrl + it.page + '#passeport', t('detail.passport'), null, 'src-link') : '')
-            : '<a class="src-link" href="' + esc(ROOT + it.page) + '#passeport">' + esc(t('detail.passport')) + '</a>') + '</p>' : '') + '</div></div>' +
+            : '<a class="src-link" href="' + esc(ROOT + it.page) + '#passeport">' + esc(t('detail.passport')) + '</a>') + '</p>' : '') + '</details></div></div>' +
         '<div class="sec"><h3>' + esc(t('detail.info')) + '</h3><dl class="attrs">' +
           '<div><dt>' + esc(t('detail.price')) + '</dt><dd class="' + (it.price ? '' : 'v-unknown') + '">' + esc(price) + '</dd></div>' +
           attrs.map(function (a) { return '<div><dt>' + esc(t(a[0])) + '</dt><dd class="' + a[1].cls + '">' + esc(a[1].txt) + '</dd></div>'; }).join('') +
@@ -590,6 +767,7 @@
 
   /* ---------- Feuille des filtres ---------- */
   function optBtn(group, value, label, count) {
+    if (count === 0) return '';
     return '<button type="button" class="opt" data-g="' + group + '" data-v="' + esc(value) + '" aria-pressed="false">' + esc(label) +
       (count != null ? ' <small>' + count + '</small>' : '') + '</button>';
   }
@@ -626,13 +804,15 @@
           PRICES.map(function (p) { return optBtn('prices', p, t('price.' + p), priceCounts[p] || 0); }).join('') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('filters.services')) + '</h3><div class="switches">' +
           switchRow('terrace', t('attr.terrace')) + switchRow('takeaway', t('attr.takeaway')) + switchRow('delivery', t('attr.delivery')) +
-          switchRow('reservation', t('attr.reservation')) + switchRow('wheelchair', t('attr.wheelchair')) + switchRow('family', t('attr.family')) + '</div></div>' +
+          switchRow('reservation', t('attr.reservation')) + switchRow('wheelchair', t('attr.wheelchair')) + '</div></div>' +
+        '<div class="sec"><h3>' + esc(t('filters.family')) + '</h3><p class="hint">' + esc(t('filters.familyHint')) + '</p><div class="opts">' +
+          FAMILY.map(function (k) { return optBtn('fam', k, t('fam.' + k), state.items.filter(function (it) { return famOk(it, k); }).length); }).join('') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('filters.alcohol')) + '</h3><div class="radios" role="radiogroup">' +
-          ['any', 'no', 'yes'].map(function (v) {
+          ['any', 'noconf', 'no', 'yes'].map(function (v) {
             return '<label><input type="radio" name="alcohol" id="alc-' + v + '" value="' + v + '"><span>' + esc(t('alcohol.' + v)) + '</span></label>';
           }).join('') + '</div><p class="hint">' + esc(t('filters.alcoholHint')) + '</p></div>' +
         '<div class="sec"><h3>' + esc(t('filters.level')) + '</h3><div class="opts">' +
-          LEVELS.map(function (l) { return optBtn('levels', l, t('level.' + l), levelCounts[l] || 0); }).join('') + '</div></div>' +
+          LEVELS.filter(function(l) { return levelCounts[l] > 0; }).map(function (l) { return optBtn('levels', l, t('level.' + l), levelCounts[l]); }).join('') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('filters.dep')) + '</h3><div class="opts">' +
           DEPS.map(function (d) { return optBtn('deps', d, d + ' · ' + t('dep.' + d), depCounts[d] || 0); }).join('') + '</div></div>' +
       '</div>' +
@@ -673,7 +853,7 @@
       if (parts.length) install = '<div class="sec"><h3>' + esc(t('menu.install')) + '</h3><div class="copy-row">' + parts.join('') + '</div></div>';
     }
     dlg.innerHTML =
-      '<div class="menu-hero"><span class="wordmark">Tayyib</span><span>' + esc(t('app.tagline')) + '</span>' +
+      '<div class="menu-hero"><img class="menu-wordmark" src="' + ROOT + 'icons/brand-wordmark.svg" alt="Tayyib" width="108" height="36"><span>' + esc(t('app.tagline')) + '</span>' +
         '<button type="button" class="icon-btn" data-close aria-label="' + esc(t('aria.close')) + '">' + icon('close') + '</button></div>' +
       '<div class="sheet-body">' +
         (configured(CFG.paypalDonateUrl) ? '<div class="sec"><h3>' + esc(t('menu.donate')) + '</h3><p>' + esc(t('menu.donateText')) + '</p>' +
@@ -695,7 +875,9 @@
         '<div class="sec"><h3>' + esc(t('menu.data')) + '</h3><p>' + esc(updated) + '</p><p class="hint">' + esc(t('menu.license')) + '</p></div>' +
         '<div class="legal-links">' + extLink(siteBase() + 'halal/', t('menu.browse'), null, 'src-link') +
           extLink(siteBase() + 'mentions-legales.html', t('menu.legal'), null, 'src-link') +
-          extLink(siteBase() + 'confidentialite.html', t('menu.privacy'), null, 'src-link') + '</div>' +
+          extLink(siteBase() + 'confidentialite.html', t('menu.privacy'), null, 'src-link') +
+          // Retrait du consentement aussi simple que l'acceptation : accessible depuis la carte
+          (!IS_NATIVE && CFG.ads && configured(CFG.ads.adsenseClient) ? '<button type="button" class="src-link linkbtn" data-consent-open>' + esc(t('menu.cookies')) + '</button>' : '') + '</div>' +
       '</div>';
   }
   function siteBase() { return IS_NATIVE && configured(CFG.siteUrl) ? CFG.siteUrl : ''; }
@@ -707,6 +889,7 @@
     $('#panes').setAttribute('data-view', v);
     $('#viewMap').setAttribute('aria-pressed', v === 'map');
     $('#viewList').setAttribute('aria-pressed', v === 'list');
+    if (state.loaded) renderList();
     if (v === 'map' || window.matchMedia('(min-width: 960px)').matches) {
       requestAnimationFrame(function () { initMap(); if (state.map) state.map.invalidateSize(); });
     }
@@ -714,6 +897,21 @@
 
   /* ---------- Événements ---------- */
   function bind() {
+    $('#activeF').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rm]'); if (!b) return;
+      var ul = $('#activeF');
+      if (b.getAttribute('data-rm') === 'all') { state.filters = defaultFilters(); $('#q').value = ''; $('#qClear').hidden = true; }
+      else ul._fns[+b.getAttribute('data-rm')]();
+      applyFilters();
+    });
+    $('#zoneBtn').addEventListener('click', function () {
+      if (!state.map) return;
+      var b = state.map.getBounds();
+      state.filters.zone = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()];
+      $('#zoneBtn').hidden = true;
+      state.programMove = true;
+      applyFilters();
+    });
     var q = $('#q'), qClear = $('#qClear');
     var onSearch = debounce(function () { state.filters.q = q.value; applyFilters(); }, 140);
     q.addEventListener('input', function () { qClear.hidden = !q.value; onSearch(); });
@@ -789,6 +987,7 @@
     });
 
     // Menu : langue et thème
+    $('#menu').addEventListener('click', function (e) { if (e.target.closest('[data-consent-open]')) $('#menu').close(); });
     $('#menu').addEventListener('change', function (e) {
       if (e.target.name === 'lang') {
         state.lang = e.target.value; store.set('lang', state.lang);
@@ -799,7 +998,13 @@
     });
 
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); state.installEvt = e; });
-    window.addEventListener('resize', debounce(function () { if (window.matchMedia('(min-width: 960px)').matches) initMap(); if (state.map) state.map.invalidateSize(); }, 200));
+    var wasWide = window.matchMedia('(min-width: 960px)').matches;
+    window.addEventListener('resize', debounce(function () {
+      var wide = window.matchMedia('(min-width: 960px)').matches;
+      if (wide !== wasWide) { wasWide = wide; renderList(); }
+      if (wide) initMap();
+      if (state.map) state.map.invalidateSize();
+    }, 200));
     window.addEventListener('hashchange', openFromHash);
     // Rafraîchir « ouvert maintenant » chaque minute
     setInterval(function () { if (!document.hidden && state.items.length) { var top = $('#listPane').scrollTop; renderList(); $('#listPane').scrollTop = top; } }, 60000);
@@ -813,31 +1018,50 @@
   /* Liens venus de la page d'accueil : ?q=burger, ?ouvert=1, ?pres=1, ?vue=liste */
   function applyUrlParams() {
     var p;
-    try { p = new URLSearchParams(location.search); } catch (e) { return; }
+    try { p = new URLSearchParams(location.search); } catch (e) { state.urlRead = true; return; }
     var q = p.get('q');
     if (q) {
       var input = $('#q');
       input.value = q;
       $('#qClear').hidden = false;
       state.filters.q = q;
-      applyFilters();
     }
-    if (p.get('ouvert') && !state.filters.openNow) toggleChip('openNow');
+    state.urlRead = true;
+    var f = state.filters;
+    function set(param, key, allowed) {
+      (p.get(param) || '').split(',').forEach(function (v) { if (v && (!allowed || allowed.indexOf(v) !== -1)) f[key].add(v); });
+    }
+    if (p.get('statut') === 'verifie') VERIFIED.forEach(function (l) { f.levels.add(l); }); else set('statut', 'levels', LEVELS);
+    set('prix', 'prices', PRICES); set('cuisine', 'cuisines'); set('type', 'kinds', KINDS); set('famille', 'fam', FAMILY);
+    if (['noconf', 'no', 'yes'].indexOf(p.get('alcool')) !== -1) f.alcohol = p.get('alcool');
+    // Valeur comparée aux options, jamais insérée dans un sélecteur (une adresse piégée ne casse plus la page)
+    if (p.get('tri') && Array.prototype.some.call($('#sort').options, function (o) { return o.value === p.get('tri') && !o.disabled; })) { state.sort = p.get('tri'); $('#sort').value = state.sort; }
+    if (p.get('ouvert')) state.filters.openNow = true;
     if (p.get('vue') === 'liste' || q) setView('list');
-    if (p.get('pres')) locate();
+    return !!p.get('pres');
   }
 
   /* ---------- Démarrage ---------- */
   function start() {
     applyTheme();
     applyI18n();
+    var st = store.status();
+    if (st.corrupted.length) storageNotice('corrupted');
+    else if (st.noStore) storageNotice('nostore');
+    else if (!st.available) storageNotice('memory');
+    document.addEventListener('tayyib-consent', function () { renderList(); });
+    store.on(function (type) { if (type === 'corrupted' || (type === 'memory' && !document.getElementById('storeNotice'))) storageNotice(type); });
     bind();
     setView(window.matchMedia('(min-width: 960px)').matches ? 'list' : state.view, true);
+    // Lire tous les critères AVANT les données : un seul premier tri/rendu des résultats.
+    var near = applyUrlParams();
     renderList();
+    // Carte visible : lancement en parallèle des données. Vue liste mobile :
+    // aucun chargement Leaflet avant le passage en carte (setView).
+    initMap();
     loadData().then(function () {
-      initMap();
       openFromHash();
-      applyUrlParams();
+      if (near) locate();
     });
     if ('serviceWorker' in navigator && !IS_NATIVE && location.protocol === 'https:') {
       navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () { /* hors ligne indisponible */ });

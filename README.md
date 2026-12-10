@@ -139,12 +139,14 @@ Les guides se trouvent dans `data/guides.json` (blocs de texte, fiches choisies,
 
 ## 6. Outils du site, alertes, espace Ramadan, administration
 
+**Navigation (V2)** : cinq entrées partout — Accueil, Carte, Découvrir, Favoris, Plus (barre du bas sur mobile). La recherche universelle (`/recherche/`, fichier `www/search.js`) comprend les lieux, plats, cuisines, budgets, moments et critères ; « près de… » utilise le géocodage public de l’IGN. Les règles halal communes sont dans `data/halal-rules.json` (appliquées par `www/halal.js` et `scripts/halal_rules.py`, vérifiées sur les mêmes cas). Mesures et audit : `docs/audit-v2/`.
+
 - **On mange quoi ?** (`/on-mange-quoi/`), **Selon mon budget** (`/budget/`), **Chercher un plat** (`/plats/`), **Comparer** (`/comparer/`), **Alertes** (`/alertes/`) : tout fonctionne dans le navigateur, à partir de la liste publiée. Favoris, comparaison et réglages d’alertes restent sur l’appareil de la personne (aucun compte, aucune donnée personnelle collectée).
 - **Recherche par plat** : un plat n’apparaît que s’il est sur la carte (`dishes`), dans les spécialités citées (`plats`) ou dans l’étiquette `cuisine` d’OpenStreetMap. Le dictionnaire des plats et synonymes est dans `data/plats.json`.
 - **Prix** : « vérifiés » = `dishes` ou `prixMoyen` (avec date) ; « estimés » = `price`. Les deux sont toujours séparés.
 - **Nouveautés et alertes** : chaque lundi, `scripts/changes.py` compare la liste à celle de la semaine précédente et écrit `www/data/changes.json` (nouvelles adresses, statuts halal, certifications, offres, cartes). Page `/nouveautes/`, flux RSS `/nouveautes/feed.xml`, pastille sur « Alertes ». Les alertes par e-mail ou notification push demandent un service externe (voir plus bas).
 - **Espace Ramadan** (`/ramadan/`) : réglé dans `data/guides.json`, `events.ramadan` : `active` = `auto` (visible entre `from` et `to`), `on` ou `off` ; `start` et `end` = premier et dernier jour de jeûne. L’heure de rupture du jeûne est calculée (coucher du soleil à Paris).
-- **Tableau de bord** (`/admin/`, non référencé) : chiffres, statuts, fiches à revoir (vérifications qui expirent, certificats, offres qui se terminent, cartes anciennes), derniers changements et liens pour modifier les fichiers. L’historique des modifications est celui de GitHub.
+- **Tableau de bord interne** : `python3 scripts/build_seo.py --dist dist` écrit `build/admin.html`, à ouvrir sur votre ordinateur (chiffres, statuts, fiches à revoir, offres qui se terminent, derniers changements). Il n’est **jamais** publié : le site GitHub Pages est public, même pour une page non référencée.
 - **Statistiques** : créer un compte gratuit sur goatcounter.com (sans cookie, donc pas de bandeau de consentement) et mettre le code dans `goatcounterCode` de `config.js`. Les pages vues et l’utilisation des outils y apparaissent. Gratuit pour un usage non commercial ; avec de la publicité, prévoir l’offre payante.
 
 ## 7. Plus tard
@@ -191,3 +193,18 @@ tests/                  Tests des horaires et de la conversion des données
 ```
 
 Tester en local : `npm test`, puis `SKIP_VENDOR=1 bash scripts/build_web.sh dist`, `python3 scripts/build_seo.py --dist dist` et ouvrir `dist/` avec un petit serveur web.
+
+
+## Qualité V2 : tests, contrôles, publication
+
+Documents : `docs/v2/` — `AUDIT_INITIAL.md`, `AUDIT_FINAL.md`, `CHANGELOG_V2.md`, `TEST_REPORT.md`, `PERFORMANCE_REPORT.md`, `RELEASE_CHECKLIST.md`.
+
+| Commande | Rôle |
+|---|---|
+| `npm test` | Tests unitaires (horaires, règles halal JS et Python, recherche, outils, données, garde-fous OpenStreetMap, coucher du soleil) |
+| `python3 scripts/check_data.py` | Contrôle des corrections manuelles (`data/overrides.json`) |
+| `python3 scripts/check_site.py dist` | Contrôle du site généré : liens, sitemap, JSON-LD, pages internes, secrets, services tiers, budgets de poids, mentions légales |
+| `bash tests/e2e/build.sh /tmp/e2e` puis `E2E_DIST=/tmp/e2e python3 -m pytest tests/e2e` | Tests de bout en bout Playwright, 7 largeurs d'écran |
+| `python3 scripts/fetch_osm.py --refresh --out www/data/restaurants.json` | Passage léger, sans OpenStreetMap |
+
+Mise à jour automatique : chaque jour (complète le lundi, légère sinon). Une liste vide ou en chute de plus de 20 % n'est jamais écrite ; le site n'est alors pas republié. Avant toute publication, suivre `docs/v2/RELEASE_CHECKLIST.md`.

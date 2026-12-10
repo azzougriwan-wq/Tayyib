@@ -1,17 +1,27 @@
 name: Site et liste des restaurants
 
-# Se lance à chaque modification, chaque lundi matin, ou à la main (onglet Actions > Run workflow)
+# Quand :
+# - à chaque modification de main ;
+# - chaque jour à 4 h 17 UTC : le lundi, mise à jour complète depuis OpenStreetMap ;
+#   les autres jours, passage léger sans OpenStreetMap (échéances halal, offres terminées, corrections manuelles) ;
+# - à la main (onglet Actions > Run workflow), en choisissant « complet » ou « léger ».
+# Garde-fous : tests, contrôle des données, contrôle du site. Une erreur arrête tout : la dernière version publiée reste en ligne.
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 4 * * 1"
+    - cron: "17 4 * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Mise à jour des données"
+        type: choice
+        options: [complet, leger]
+        default: complet
 
+# Droits minimaux par défaut ; chaque tâche demande seulement ce dont elle a besoin
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: pages
@@ -19,57 +29,88 @@ concurrency:
 
 jobs:
   build:
+    # Opt-in du propriétaire après recette du lancement gratuit.
+    if: github.ref == 'refs/heads/main' && vars.TAYYIB_WEB_RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # enregistrer la liste mise à jour et le cache de géocodage
     steps:
+      # Jeton non conservé dans .git : les étapes de génération (npx, téléchargements) ne peuvent pas pousser
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Vérifier les décisions juridiques avant toute collecte ou publication
+        run: python3 scripts/check_services.py www --legal
+
+      - name: Tests (règles halal, horaires, recherche, outils, données, garde-fous)
+        run: npm test
 
       - name: Contrôler les données saisies à la main
         run: python3 scripts/check_data.py
 
-      - name: Mettre à jour la liste depuis OpenStreetMap
+      - name: Choisir la mise à jour (complète le lundi, légère les autres jours)
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then m="${{ inputs.mode }}";
+          elif [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%u)" != "1" ]; then m="leger";
+          else m="complet"; fi
+          echo "mode=$m" >> "$GITHUB_OUTPUT"; echo "Mise à jour : $m"
+
+      # fetch_osm.py refuse d'écrire une liste vide ou en chute anormale (code 2) : le site n'est alors pas republié
+      - name: Mettre à jour la liste
         run: |
           cp www/data/restaurants.json /tmp/avant.json || true
-          python3 scripts/fetch_osm.py --out www/data/restaurants.json --overrides data/overrides.json
+          if [ "${{ steps.mode.outputs.mode }}" = "leger" ]; then
+            python3 scripts/fetch_osm.py --refresh --out www/data/restaurants.json --overrides data/overrides.json
+          else
+            python3 scripts/fetch_osm.py --out www/data/restaurants.json --overrides data/overrides.json
+          fi
 
       # Nouveautés, statuts halal modifiés, offres : pour la page Nouveautés, le flux RSS et les alertes
       - name: Journal des changements
         if: github.event_name != 'push'
         run: python3 scripts/changes.py --old /tmp/avant.json --new www/data/restaurants.json --log www/data/changes.json
 
-      - name: Enregistrer la nouvelle liste dans le dépôt
-        if: github.event_name != 'push'
-        run: |
-          if [ -z "$(git status --porcelain -- www/data/restaurants.json www/data/changes.json)" ]; then
-            echo "Liste inchangée"; exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add www/data/restaurants.json www/data/changes.json
-          git commit -m "Mise à jour de la liste des restaurants"
-          git pull --rebase --autostash && git push || echo "::warning::Liste non enregistrée dans le dépôt (le site est quand même publié)"
-
       - name: Préparer le site
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-        run: bash scripts/build_web.sh dist
+        run: MINIFY=1 bash scripts/build_web.sh dist
 
-      # Une page par restaurant, par ville et par cuisine, plus sitemap.xml, pour Google
+      # Photos d'illustration copiées dans le site (jamais chargées chez Pexels par les visiteurs)
+      - name: Cache des photos d'illustration
+        uses: actions/cache@v4
+        with:
+          path: .cache/photos
+          key: photos-${{ hashFiles('data/photos.json') }}
+          restore-keys: photos-
+
+      # Une page par restaurant, par ville et par cuisine, plus sitemap.xml, pour Google.
+      # Le tableau de bord interne est écrit dans build/ (jamais dans dist/, qui est public).
       - name: Pages pour Google
         env:
           SITE_URL: ${{ vars.SITE_URL }}
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
-        run: python3 scripts/build_seo.py --dist dist
+        run: python3 scripts/build_seo.py --dist dist --admin-out build/admin.html
 
-      - name: Enregistrer les villes retrouvées (cache de géocodage)
+      - name: Contrôler le site (liens, sitemap, JSON-LD, pages internes, secrets, services tiers)
+        run: python3 scripts/check_site.py dist
+
+      # Enregistrement dans le dépôt seulement une fois le site contrôlé
+      - name: Enregistrer la liste et le cache de géocodage
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -z "$(git status --porcelain -- data/geo_cache.json data/geo_add_cache.json)" ]; then
-            echo "Cache inchangé"; exit 0
+          if [ -z "$(git status --porcelain -- www/data/restaurants.json www/data/changes.json data/osm-brut.json data/geo_cache.json data/geo_add_cache.json)" ]; then
+            echo "Rien à enregistrer"; exit 0
           fi
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/geo_cache.json data/geo_add_cache.json
-          git commit -m "Mise à jour du cache de géocodage"
-          git pull --rebase --autostash && git push || echo "::warning::Cache non enregistré (le site est quand même publié)"
+          for f in www/data/restaurants.json www/data/changes.json data/osm-brut.json data/geo_cache.json data/geo_add_cache.json; do [ -e "$f" ] && git add "$f"; done
+          git commit -m "Mise à jour de la liste des restaurants (${{ steps.mode.outputs.mode }})"
+          git pull --rebase --autostash && git push || echo "::warning::Liste non enregistrée dans le dépôt (le site est quand même publié)"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -79,6 +120,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

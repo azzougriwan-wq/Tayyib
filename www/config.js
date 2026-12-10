@@ -6,11 +6,12 @@ window.TAYYIB_CONFIG = {
   // Adresse publique du site et de la liste (remplies automatiquement)
   siteUrl: '__SITE_URL__',
   remoteDataUrl: '__SITE_URL__data/restaurants.json',
-  apkUrl: 'https://github.com/__REPO__/releases/download/android/tayyib.apk',
+  // V2.10 : site web prioritaire ; lien Android retiré de l'interface.
+  apkUrl: '',
 
   // DONS — colle ici ton lien PayPal.Me (ex. 'https://paypal.me/tonpseudo')
-  // ou le lien d'un bouton « Faire un don » PayPal. Vide = bouton masqué.
-  paypalDonateUrl: 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=Jimmy.doobies%40gmail.com&currency_code=EUR&item_name=Soutien%20%C3%A0%20Tayyib',
+  // V2.5 : désactivé jusqu'à validation d'un lien dédié sans adresse personnelle publique.
+  paypalDonateUrl: '',
 
   // CONTACT — adresse affichée dans les mentions légales et pour signaler une erreur.
   // Conseil : crée une adresse dédiée plutôt que ton adresse personnelle.
@@ -28,13 +29,13 @@ window.TAYYIB_CONFIG = {
   },
 
   // STATISTIQUES (site uniquement) — code GoatCounter (ex. 'tayyib' pour tayyib.goatcounter.com) :
-  // pages vues et utilisation des outils, sans cookie ni donnée personnelle. Vide = aucune statistique.
+  // V2.5 : laisser vide jusqu'à validation de la configuration, des données et du régime de consentement.
   goatcounterCode: '',
 
   // NOTE GOOGLE — clé API Google Places (New). Vide = lien « Voir les avis Google » seulement.
   googlePlacesKey: '',
 
   // PUBLICITÉ (site uniquement) — identifiant AdSense 'ca-pub-…' et numéro d'emplacement.
-  // Vide = aucune pub, aucun cookie publicitaire.
+  // V2.5 : laisser vide jusqu'à intégration et validation d'une CMP certifiée. Le build bloque toute activation.
   ads: { adsenseClient: '', listSlot: '', every: 12 }
 };
