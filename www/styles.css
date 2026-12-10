@@ -231,7 +231,7 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 .lvl-certification::before, .lvl-fournisseurs::before { content: "✓" / ""; }
 .lvl-declare::before { content: "≈" / ""; }
 .lvl-partiel::before { content: "½" / ""; }
-.lvl-non_verifie::before { content: "?" / ""; }
+.lvl-non_verifie::before { content: none; }
 .lvl-contradictoire::before { content: "!" / ""; }
 
 .fav {
