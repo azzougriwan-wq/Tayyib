@@ -1,0 +1,52 @@
+name: Android — compilation de recette (PR)
+# APK debug uniquement. Pas de release, pas de signature de production, pas de déploiement.
+on:
+  pull_request:
+    paths:
+      - 'www/**'
+      - 'scripts/build_web.sh'
+      - 'scripts/patch_android.py'
+      - 'resources/**'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/android-recette.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile-debug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Préparer les fichiers statiques embarqués
+        run: bash scripts/build_web.sh dist
+      - name: Installer Capacitor
+        run: npm install --no-audit --no-fund
+      - name: Générer le projet et les icônes
+        run: |
+          npx cap add android
+          python3 scripts/patch_android.py android
+          npx @capacitor/assets generate --android --assetPath resources --iconBackgroundColor "#FAF7F2" --splashBackgroundColor "#FAF7F2" --splashBackgroundColorDark "#12110F"
+          npx cap sync android
+      - name: Compiler l'APK debug
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          test -s app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tayyib-android-recette-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

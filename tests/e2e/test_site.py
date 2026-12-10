@@ -30,7 +30,12 @@ def test_layout(ctx, server, w, h):
         p.goto(server + path, wait_until="networkidle")
         over = p.evaluate("document.documentElement.scrollWidth - window.innerWidth")
         if over > 1:
-            problems.append("%s : débordement de %d px" % (path, over))
+            offenders = p.evaluate("""() => [...document.querySelectorAll('body *')].filter(e => {
+              const r = e.getBoundingClientRect();
+              return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1)
+                && !e.closest('.cmp-wrap, .chips, .leaflet-container, .sr, .sr-only, .skip');
+            }).slice(0, 12).map(e => e.tagName + '#' + e.id + '.' + String(e.className))""")
+            problems.append("%s : débordement de %d px (%s)" % (path, over, offenders))
         if p.locator("h1").count() < 1:
             problems.append("%s : pas de h1" % path)
         nav = p.locator("nav.p-nav")
@@ -435,4 +440,43 @@ def test_brand_assets_load_on_home_and_map(ctx, server):
             "(i) => getComputedStyle(i).filter !== 'none'"
         )
         p.close()
+    assert not ctx._errors, ctx._errors[:3]
+
+
+# ---------------------------------------------------------------- accessibilité V2.4
+
+def test_map_accessible_controls_and_list(ctx, server):
+    """Les groupes ont un nom accessible ; les commandes zoom et la liste sont utilisables au clavier."""
+    p = open_page(ctx, server, "carte/")
+    p.wait_for_selector("#map .cluster[aria-label]", timeout=15000)
+    assert p.locator("#map .cluster[aria-label]").first.get_attribute("aria-label")
+    assert p.locator("#q").get_attribute("aria-label")
+    for selector in (".leaflet-control-zoom-in", ".leaflet-control-zoom-out"):
+        control = p.locator("#map " + selector)
+        rect = control.bounding_box()
+        assert rect["width"] >= 44 and rect["height"] >= 44, rect
+        assert control.get_attribute("aria-label") or control.get_attribute("title")
+    p.locator("#viewList").focus()
+    p.keyboard.press("Enter")
+    assert p.locator("#viewList").get_attribute("aria-pressed") == "true"
+    p.wait_for_selector("#list [data-open]", timeout=10000)
+    row = p.locator("#list [data-open]").first
+    row.focus()
+    p.keyboard.press("Enter")
+    assert p.locator("#detail").is_visible()
+    assert not ctx._errors, ctx._errors[:3]
+
+
+def test_compare_scroll_inside_panel_at_320(ctx, server):
+    """Le tableau reste défilable sans imposer de défilement horizontal à la page."""
+    p = ctx.new_page()
+    p.set_viewport_size({"width": 320, "height": 640})
+    p.goto(server + "comparer/?ids=e2e-nuit,e2e-xss", wait_until="networkidle")
+    panel = p.locator(".cmp-wrap")
+    panel.wait_for(state="visible", timeout=10000)
+    assert panel.get_attribute("tabindex") == "0"
+    assert panel.evaluate("(e) => e.scrollWidth > e.clientWidth")
+    panel.evaluate("(e) => e.scrollLeft = e.scrollWidth")
+    assert panel.evaluate("(e) => e.scrollLeft > 0")
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
     assert not ctx._errors, ctx._errors[:3]

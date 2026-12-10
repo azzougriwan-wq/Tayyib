@@ -53,7 +53,7 @@ def path(k):
 
 def svg(box, title, body):
     view = " ".join(map(str, box))
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view}" role="img" aria-label="{title}"><title>{title}</title>{body}</svg>\n'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view}" width="{box[2]}" height="{box[3]}" role="img" aria-label="{title}"><title>{title}</title>{body}</svg>\n'
 
 
 def main():

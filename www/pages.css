@@ -463,3 +463,22 @@ a.chip { text-decoration: none; color: var(--ink); }
 .p-main { overflow-wrap: anywhere; }
 .tcards > li, .tcard a, .cards > li { min-width: 0; }
 .chip.wrap, .chip.wrap span { white-space: normal; height: auto; text-align: left; }
+
+/* V2.4 : reflow à 320 px, sans masquer le contenu ni bloquer le défilement du tableau. */
+.p-main > *, .h-sec > *, .h-head > *, .omq-card > *, .tool-out > * { min-width: 0; max-width: 100%; }
+.h-sec .lnk { white-space: normal; overflow-wrap: anywhere; }
+.cmp-ctl > * { min-width: 0; max-width: 100%; }
+.cmp-ctl label.chip { white-space: normal; height: auto; min-height: 40px; padding-block: 6px; flex: 0 1 auto; }
+.cmp-ctl label.chip span { min-width: 0; overflow-wrap: anywhere; }
+.tf-search input { min-width: 0; max-width: 100%; }
+.cmp-wrap { min-width: 0; max-width: 100%; }
+@media (max-width: 380px) {
+  .h-head { align-items: flex-start; }
+  .omq-card, .cta, .don { padding: 18px; }
+  .h-sec .btn, .cmp-ctl .btn, .tf-search .btn { max-width: 100%; min-height: 44px; height: auto; padding-block: 8px; white-space: normal; }
+  .p-nav a { min-width: 0; }
+  .p-nav a span { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+  .cmp-tray { max-width: calc(100% - 16px); }
+  .cmp-tray .btn { padding-inline: 12px; }
+  .page .t-toast { max-width: calc(100% - 24px); }
+}

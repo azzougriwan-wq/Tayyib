@@ -13,6 +13,8 @@ import http.server
 import json
 import os
 import socketserver
+import struct
+import zlib
 import tempfile
 import threading
 
@@ -23,8 +25,21 @@ PORT = 8799
 BASE = "http://127.0.0.1:%d/Tayyib/" % PORT
 DIST = os.environ.get("E2E_DIST", "")
 BROWSERS = [b.strip() for b in os.environ.get("E2E_BROWSERS", "chromium").split(",") if b.strip()]
-PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
-                    "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082")
+# Tuile opaque synthétique de 256 px, PNG valide avec longueurs et CRC calculés.
+# L'ancienne chaîne hexadécimale avait un bloc IDAT tronqué et un CRC invalide.
+def fixture_tile():
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+    rows = []
+    for y in range(256):
+        row = bytearray([0])
+        for x in range(256):
+            row.extend((247, 247, 240) if x % 32 < 2 or y % 32 < 2 else (219, 228, 213))
+        rows.append(row)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 256, 256, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(b"".join(rows))) + chunk(b"IEND", b""))
+
+PNG = fixture_tile()
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):

@@ -81,15 +81,15 @@
         </span>
       </a>
       <div class="seg" role="group">
-        <button type="button" id="viewMap" data-view="map" aria-pressed="true"><svg aria-hidden="true"><use href="#i-map"/></svg><span data-i18n="view.map">Carte</span></button>
-        <button type="button" id="viewList" data-view="list" aria-pressed="false"><svg aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="view.list">Liste</span></button>
+        <button type="button" id="viewMap" data-view="map" aria-pressed="true" aria-controls="mapPane"><svg aria-hidden="true"><use href="#i-map"/></svg><span data-i18n="view.map">Carte</span></button>
+        <button type="button" id="viewList" data-view="list" aria-pressed="false" aria-controls="listPane"><svg aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="view.list">Liste</span></button>
       </div>
       <button type="button" class="icon-btn" id="menuBtn" data-i18n-aria="aria.menu" aria-label="Menu"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
     </div>
     <div class="search-row">
       <label class="search">
         <svg aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-i18n-ph="search.ph" placeholder="Nom, cuisine, ville…">
+        <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-i18n-ph="search.ph" data-i18n-aria="search.label" aria-label="Rechercher un restaurant, une cuisine ou une ville" placeholder="Nom, cuisine, ville…">
         <button type="button" id="qClear" class="q-clear" hidden data-i18n-aria="aria.clear" aria-label="Effacer"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
       </label>
       <button type="button" class="btn-filter" id="filtersBtn">
@@ -131,7 +131,8 @@
     </section>
     <section class="pane-map" id="mapPane">
       <h1 class="sr" data-i18n="app.h1">Carte des restaurants halal à Paris et en petite couronne</h1>
-      <div id="map" role="region" aria-label="Carte"></div>
+      <p id="mapHelp" class="sr" data-i18n="map.help">La vue Liste permet de consulter les mêmes résultats sans manipuler les marqueurs.</p>
+      <div id="map" role="region" aria-label="Carte" data-i18n-aria="view.map" aria-describedby="mapHelp"></div>
       <button type="button" class="zone-btn" id="zoneBtn" hidden data-i18n="map.zone">Rechercher dans cette zone</button>
       <p class="map-fail" id="mapFail" role="status" hidden></p>
       <p class="map-count" id="mapCount" aria-hidden="true"></p>

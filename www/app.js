@@ -129,6 +129,10 @@
     $all('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     $all('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
     $all('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+    ['In', 'Out'].forEach(function (dir) {
+      var z = $('.leaflet-control-zoom-' + dir.toLowerCase());
+      if (z) { z.title = t('map.zoom' + dir); z.setAttribute('aria-label', z.title); }
+    });
   }
 
   /* ---------- Données ---------- */
@@ -492,7 +496,12 @@
     // visibility:hidden conserve offsetWidth : vérifier aussi la vue réelle.
     if (state.view !== 'map' && !window.matchMedia('(min-width: 960px)').matches) return;
     if (!hasLeaflet()) {
-      loadLeaflet().then(initMap, function () { mapFailed(t('map.fail')); if (!window.matchMedia('(min-width: 960px)').matches) setView('list'); });
+      loadLeaflet().then(initMap, function () {
+        mapFailed(t('map.fail'));
+        if (!window.matchMedia('(min-width: 960px)').matches) {
+          setView('list'); toast(t('map.fail'));
+        }
+      });
       return;
     }
     var mapEl = $('#map');
@@ -502,7 +511,7 @@
     // lors du premier affichage (ni lors des déplacements). Le zoom reste actif.
     var map = L.map(mapEl, { zoomControl: false, attributionControl: true, fadeAnimation: false }).setView([48.8566, 2.3522], 12);
     map.attributionControl.setPrefix('');
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    L.control.zoom({ position: 'bottomright', zoomInTitle: t('map.zoomIn'), zoomOutTitle: t('map.zoomOut') }).addTo(map);
     var tileErrors = 0;
     L.tileLayer(tiles.url || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: tiles.maxZoom || 19, attribution: tiles.attribution || '&copy; OpenStreetMap'
@@ -513,11 +522,20 @@
     state.map = map;
     clusterPromise.then(function (grouped) {
       state.cluster = grouped && L.markerClusterGroup ? L.markerClusterGroup({
-        showCoverageOnHover: false, maxClusterRadius: 64,
+        showCoverageOnHover: false, maxClusterRadius: 76,
         chunkedLoading: true, spiderfyOnMaxZoom: true,
         iconCreateFunction: function (c) {
-          var n = c.getChildCount(), size = n < 10 ? 34 : n < 100 ? 40 : 46;
-          return L.divIcon({ html: '<span>' + n + '</span>', className: 'cluster', iconSize: [size, size] });
+          var n = c.getChildCount(), size = n < 10 ? 36 : n < 100 ? 42 : 46;
+          var name = t('map.cluster', { n: n });
+          c.options.title = name;
+          var ico = L.divIcon({ html: '<span aria-hidden="true">' + n + '</span>', className: 'cluster', iconSize: [size, size] });
+          var create = ico.createIcon;
+          ico.createIcon = function (oldIcon) {
+            var el = create.call(this, oldIcon);
+            el.setAttribute('aria-label', name);
+            return el;
+          };
+          return ico;
         }
       }) : L.layerGroup();
       map.addLayer(state.cluster);
@@ -532,7 +550,7 @@
     var cls = VERIFIED.indexOf(it.halal) >= 0 ? 'pin-verified' : (it.kind !== 'restaurant' ? 'pin-shop' : 'pin-resto');
     var fav = state.favs.has(it.id), key = cls + (fav ? '-f' : '');
     if (!state.iconCache[key]) {
-      state.iconCache[key] = L.divIcon({ className: 'pin ' + cls + (fav ? ' is-fav' : ''), iconSize: [26, 26] });
+      state.iconCache[key] = L.divIcon({ className: 'pin ' + cls + (fav ? ' is-fav' : ''), iconSize: [28, 28] });
     }
     return state.iconCache[key];
   }
@@ -541,6 +559,9 @@
     state.cluster.clearLayers();
     var markers = state.results.map(function (it) {
       var m = L.marker([it.lat, it.lon], { icon: pinIcon(it), title: it.name, keyboard: true, riseOnHover: true });
+      m.on('add', function () {
+        var el = m.getElement(); if (el) el.setAttribute('aria-label', it.name);
+      });
       m.on('click', function () { openDetail(it.id); });
       return m;
     });

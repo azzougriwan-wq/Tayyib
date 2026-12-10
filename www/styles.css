@@ -470,3 +470,14 @@ dialog.sheet:focus { outline: none; }
 .consent-acts { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .consent-acts .btn { min-height: var(--tap, 44px); justify-content: center; }
 .consent-more { margin: .5rem 0 0 !important; font-size: .85rem !important; }
+
+/* V2.4 : cibles tactiles et focus cartographiques. Les données et couleurs restent inchangées. */
+#map .leaflet-control-zoom a { width: 44px; height: 44px; line-height: 44px; }
+.map-locate { bottom: calc(122px + env(safe-area-inset-bottom, 0px)); }
+#map .leaflet-marker-icon:focus-visible, #map .leaflet-control-zoom a:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--surface);
+}
+.pin { width: 28px !important; height: 28px !important; margin: -14px 0 0 -14px !important; }
+.seg button { min-height: 40px; }
+#viewList:focus-visible, #viewMap:focus-visible { outline-offset: 1px; }
