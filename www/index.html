@@ -18,14 +18,41 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<!-- Les URL de ce modèle sont également réécrites par build_seo.py pour /carte/. -->
-<template id="mapPreloads">
-  <link rel="preload" href="vendor/leaflet.js" as="script">
-  <link rel="preload" href="vendor/leaflet.css" as="style">
-  <link rel="preload" href="vendor/leaflet.markercluster.js" as="script" fetchpriority="low">
-</template>
+<!-- V2.8 : démarrage parallèle des données et des ressources locales de carte.
+     La base relative vient du manifeste, réécrit par le générateur pour /carte/. -->
 <script>
   (function () {
+    var manifest = document.querySelector('link[rel="manifest"]');
+    var base = new URL('.', manifest.href);
+    var boot = { dataUrl: new URL('data/restaurants.json', base).href };
+    // Une seule requête, consommée ensuite par app.js. Aucun appel à un tiers.
+    boot.data = fetch(boot.dataUrl, { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+    boot.loadCore = function () {
+      if (boot.core) return boot.core;
+      function resource(tag, url) {
+        return new Promise(function (ok, ko) {
+          var el = document.createElement(tag);
+          el.onload = ok; el.onerror = ko;
+          if (tag === 'link') {
+            el.rel = 'stylesheet'; el.href = url;
+          } else {
+            el.async = true; el.src = url;
+          }
+          document.head.appendChild(el);
+        });
+      }
+      boot.core = Promise.all([
+        resource('script', new URL('vendor/leaflet.js', base).href),
+        resource('link', new URL('vendor/leaflet.css', base).href)
+      ]);
+      // Un échec avant le démarrage de l'appli ne devient pas un rejet non traité.
+      // La promesse d'origine reste rejetée pour le repli liste de l'application.
+      boot.core.catch(function () {});
+      return boot.core;
+    };
+    window.TayyibMapBoot = boot;
     var view = 'map';
     try {
       if (localStorage.getItem('tayyib.nostore') !== '1') {
@@ -35,8 +62,7 @@
     var p = new URLSearchParams(location.search);
     if (window.matchMedia('(min-width: 960px)').matches ||
         (view !== 'list' && p.get('vue') !== 'liste' && !p.get('q'))) {
-      var preloads = document.getElementById('mapPreloads');
-      document.head.appendChild(preloads.content.cloneNode(true));
+      boot.loadCore();
     }
   })();
 </script>

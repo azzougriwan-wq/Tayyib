@@ -1,4 +1,4 @@
-name: Performance carte V2.2.1 (recette)
+name: Performance carte V2.8 (recette)
 
 # Comparaison contrôlée, sans publication et sans interrogation du serveur de tuiles public.
 on:
@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 2396132c87efa78fe69a1059f513867b5f41932b
+          ref: d9550de8e4d8cb37cc2b0da59d089357404ec296
           path: baseline
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -35,6 +35,10 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/map-perf"/{before,after,serve,reports}
           export MINIFY=1
+          # Mesurer le code, pas la différence de taille/contenu éditorial.
+          # Les deux générateurs reçoivent exactement le même instantané versionné.
+          cp candidate/www/data/restaurants.json baseline/www/data/restaurants.json
+          sha256sum candidate/www/data/restaurants.json baseline/www/data/restaurants.json
           bash baseline/tests/e2e/build.sh "$RUNNER_TEMP/map-perf/before"
           export VENDOR_DIR="$RUNNER_TEMP/map-perf/before/vendor"
           bash candidate/tests/e2e/build.sh "$RUNNER_TEMP/map-perf/after"
@@ -46,7 +50,7 @@ jobs:
           import json, pathlib, random, struct, sys, zlib
           root = pathlib.Path(sys.argv[1])
           before, after = [json.loads((root / v / 'data/restaurants.json').read_text()) for v in ('before', 'after')]
-          assert before == after, 'Les jeux de données doivent être identiques'
+          assert before == after, 'Les jeux de données générés doivent rester identiques : comparaison non valable sinon'
           # Tuile synthétique 256x256, non géographique, identique pour les deux versions.
           # Texture et grille assurent un coût de décodage/transfert non nul.
           rng = random.Random(2026)
@@ -117,6 +121,16 @@ jobs:
                       'cls': metric('cumulative-layout-shift'), 'bytes': metric('total-byte-weight')}
           b, a = scores('before'), scores('after')
           print(json.dumps({'before':b,'after':a}, indent=2))
+          # Diagnostic complémentaire : conserver les détails LCP réellement disponibles.
+          for v in ('before', 'after'):
+              for i in range(1,4):
+                  report = json.loads((root / f'{v}-{i}.json').read_text())
+                  audits = report.get('audits', {})
+                  details = {k: audits[k].get('details') for k in (
+                      'lcp-breakdown-insight', 'lcp-discovery-insight',
+                      'largest-contentful-paint-element', 'render-blocking-insight'
+                  ) if k in audits}
+                  (root/f'{v}-{i}-lcp.json').write_text(json.dumps(details, indent=2))
           (root/'comparison.json').write_text(json.dumps({'before':b,'after':a}, indent=2))
           ok = a['median'] >= 90 and a['accessibility'] >= b['accessibility']
           summary.write_text(
@@ -131,6 +145,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: lighthouse-map-v2-2-1
+          name: lighthouse-map-v2-8
           path: ${{ runner.temp }}/map-perf/reports/
           retention-days: 14

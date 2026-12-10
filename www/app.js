@@ -163,10 +163,13 @@
   function newer(a, b) { return a && a.updated && (!b || !b.updated || a.updated > b.updated); }
 
   function loadData() {
-    return fetch(ROOT + 'data/restaurants.json', { cache: 'no-cache' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; })
-      .then(function (local) {
+    var boot = window.TayyibMapBoot;
+    var localUrl = new URL(ROOT + 'data/restaurants.json', location.href).href;
+    var pending = boot && boot.dataUrl === localUrl && boot.data ? boot.data :
+      fetch(localUrl, { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    return pending.then(function (local) {
         var data = local;
         if (IS_NATIVE) {
           var cached = store.get('remoteData', null);
@@ -409,6 +412,12 @@
     var list = $('#list'), res = state.results, now = H.parisNow();
     $('#count').textContent = countLabel(res.length);
     $('#mapCount').textContent = countLabel(res.length);
+    // Sur mobile, une liste invisible n'a pas à construire 40 fiches et leurs
+    // états d'ouverture à chaque filtre. Les résultats restent intégralement en mémoire.
+    if (state.view === 'map' && !window.matchMedia('(min-width: 960px)').matches) {
+      if (list.firstChild) list.textContent = '';
+      return;
+    }
     if (!state.loaded) { list.innerHTML = '<div class="empty"><p>' + esc(t('list.loading')) + '</p></div>'; return; }
     if (!state.items.length) {
       list.innerHTML = '<div class="empty">' + icon('clock') + '<p>' + esc(t('empty.noData')) + '</p></div>';
@@ -466,9 +475,12 @@
         document.body.appendChild(t);
       });
     }
-    var core = typeof window.L !== 'undefined' && window.L.map ?
-      Promise.resolve() : js(ROOT + 'vendor/leaflet.js');
-    var coreStyle = css(ROOT + 'vendor/leaflet.css');
+    // Le démarrage HTML fournit une promesse partagée JS + CSS ; en vue liste
+    // mobile elle n'est créée qu'au moment où la carte devient visible.
+    var boot = window.TayyibMapBoot;
+    var core = boot && boot.loadCore ? boot.loadCore() :
+      Promise.all([typeof window.L !== 'undefined' && window.L.map ?
+        Promise.resolve() : js(ROOT + 'vendor/leaflet.js'), css(ROOT + 'vendor/leaflet.css')]);
     var clusterStyle = css(ROOT + 'vendor/MarkerCluster.css');
     // Le préchargement du plugin peut commencer en parallèle, mais son exécution
     // doit impérativement suivre Leaflet. Utile aussi lors d'un passage liste → carte.
@@ -479,7 +491,7 @@
     if (!document.querySelector('link[rel="preload"][as="script"][href="' + ROOT + 'vendor/leaflet.markercluster.js"]')) {
       document.head.appendChild(plugin);
     }
-    leafletPromise = Promise.all([core, coreStyle]).then(function () {
+    leafletPromise = core.then(function () {
       if (!window.L || !window.L.map) throw new Error('Leaflet indisponible');
       leafletReady = true;
     });
@@ -876,6 +888,7 @@
     $('#panes').setAttribute('data-view', v);
     $('#viewMap').setAttribute('aria-pressed', v === 'map');
     $('#viewList').setAttribute('aria-pressed', v === 'list');
+    if (state.loaded) renderList();
     if (v === 'map' || window.matchMedia('(min-width: 960px)').matches) {
       requestAnimationFrame(function () { initMap(); if (state.map) state.map.invalidateSize(); });
     }
@@ -984,7 +997,13 @@
     });
 
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); state.installEvt = e; });
-    window.addEventListener('resize', debounce(function () { if (window.matchMedia('(min-width: 960px)').matches) initMap(); if (state.map) state.map.invalidateSize(); }, 200));
+    var wasWide = window.matchMedia('(min-width: 960px)').matches;
+    window.addEventListener('resize', debounce(function () {
+      var wide = window.matchMedia('(min-width: 960px)').matches;
+      if (wide !== wasWide) { wasWide = wide; renderList(); }
+      if (wide) initMap();
+      if (state.map) state.map.invalidateSize();
+    }, 200));
     window.addEventListener('hashchange', openFromHash);
     // Rafraîchir « ouvert maintenant » chaque minute
     setInterval(function () { if (!document.hidden && state.items.length) { var top = $('#listPane').scrollTop; renderList(); $('#listPane').scrollTop = top; } }, 60000);

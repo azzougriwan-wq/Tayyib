@@ -516,3 +516,35 @@ def test_census_date_is_separate_from_certificate(ctx, server, pages):
     assert passport.locator('a[href="https://example.org/recette"]').is_visible()
     assert "Certification vérifiée" not in passport.inner_text()
     assert not ctx._errors, ctx._errors[:3]
+
+
+# ---------------------------------------------------------------- démarrage parallèle V2.8
+
+def test_map_single_data_request_and_lazy_mobile_list(ctx, server):
+    """Le démarrage anticipé ne double ni les données ni Leaflet ; liste recréée sans recharger."""
+    p = ctx.new_page()
+    requested = []
+    p.on("request", lambda r: requested.append(r.url))
+    p.goto(server + "carte/", wait_until="networkidle")
+    p.wait_for_selector("#map .leaflet-marker-pane .leaflet-marker-icon", timeout=15000)
+    assert p.locator("#list [data-open]").count() == 0
+    count = p.locator("#mapCount").inner_text()
+    p.locator("#viewList").click()
+    p.wait_for_selector("#list [data-open]", timeout=10000)
+    assert p.locator("#count").inner_text() == count
+    p.locator("#viewMap").click()
+    assert p.locator("#list [data-open]").count() == 0
+    p.set_viewport_size({"width": 1200, "height": 800})
+    p.wait_for_selector("#list [data-open]", timeout=10000)
+    assert len([u for u in requested if u.endswith("/data/restaurants.json")]) == 1, requested
+    assert len([u for u in requested if u.endswith("/vendor/leaflet.js")]) == 1, requested
+    assert not ctx._errors, ctx._errors[:3]
+
+
+def test_map_core_failure_restores_list(ctx, server):
+    p = ctx.new_page()
+    p.route("**/vendor/leaflet.js", lambda route: route.abort())
+    p.goto(server + "carte/", wait_until="networkidle")
+    p.wait_for_selector("#list [data-open]", timeout=15000)
+    assert p.locator("#viewList").get_attribute("aria-pressed") == "true"
+    assert not ctx._errors, ctx._errors[:3]
