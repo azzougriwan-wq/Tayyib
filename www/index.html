@@ -17,7 +17,27 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preload" href="vendor/leaflet.js" as="script">
+<!-- Les URL de ce modèle sont également réécrites par build_seo.py pour /carte/. -->
+<template id="mapPreloads">
+  <link rel="preload" href="vendor/leaflet.js" as="script">
+  <link rel="preload" href="vendor/leaflet.markercluster.js" as="script">
+</template>
+<script>
+  (function () {
+    var view = 'map';
+    try {
+      if (localStorage.getItem('tayyib.nostore') !== '1') {
+        view = JSON.parse(localStorage.getItem('tayyib.view') || '"map"');
+      }
+    } catch (e) {}
+    var p = new URLSearchParams(location.search);
+    if (window.matchMedia('(min-width: 960px)').matches ||
+        (view !== 'list' && p.get('vue') !== 'liste' && !p.get('q'))) {
+      var preloads = document.getElementById('mapPreloads');
+      document.head.appendChild(preloads.content.cloneNode(true));
+    }
+  })();
+</script>
 <link rel="stylesheet" href="styles.css">
 <script>
   try { var th = JSON.parse(localStorage.getItem('tayyib.theme') || '"auto"');

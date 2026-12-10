@@ -134,10 +134,12 @@
   /* ---------- Données ---------- */
   function prepare(data) {
     var items = (data && data.items) || [];
+    // Une seule date de référence par lot, sans cache au-delà de cette opération.
+    var today = HAL.todayParis();
     items.forEach(function (it) {
       it._week = H.parse(it.oh);
       it.kind = KINDS.indexOf(it.kind) >= 0 ? it.kind : 'restaurant';
-      it.halal = HAL.current(it, HAL.todayParis());
+      it.halal = HAL.current(it, today);
       if (LEVELS.indexOf(it.halal) < 0) it.halal = 'non_verifie';
       it.cuisines = it.kind !== 'restaurant' ? [] : (it.cuisines && it.cuisines.length ? it.cuisines : ['autre']);
       it._s = norm([it.name, it.city, it.cp, it.addr, it.cuisineRaw, I18N.fr['kind.' + it.kind], (I18N.en || {})['kind.' + it.kind]].concat(it.cuisines.map(function (c) {
@@ -253,7 +255,8 @@
     var res = filterItems(state.filters);
     var now = H.parisNow();
     if (state.userPos) res.forEach(function (it) { it._d = distance(state.userPos, it); });
-    var byName = function (a, b) { return a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }); };
+    var collator = new Intl.Collator('fr', { sensitivity: 'base' });
+    var byName = function (a, b) { return collator.compare(a.name, b.name); };
     var RANK = LEVELS;
     if (state.sort === 'distance' && state.userPos) res.sort(function (a, b) { return a._d - b._d; });
     else if (state.sort === 'price') {
@@ -349,9 +352,9 @@
     }
     return it.city || t('dep.' + it.dep);
   }
-  function tagsOf(it) {
+  function tagsOf(it, today) {
     var out = [];
-    var ah = HAL.allHalal(it, HAL.todayParis(), null);
+    var ah = HAL.allHalal(it, today, null);
     if (ah === 'verifie' || ah === 'declare') out.push(t('allHalal.' + ah));
     if (it.terrace) out.push(t('chip.terrace'));
     if (it.takeaway) out.push(t('chip.takeaway'));
@@ -360,9 +363,9 @@
     if (al.value === false && (al.nature === 'verifie' || al.nature === 'declare')) out.push(t('chip.noalcohol') + ' · ' + t('nature.' + al.nature));
     return out;
   }
-  function rowHtml(it, now) {
+  function rowHtml(it, now, today) {
     var fav = state.favs.has(it.id);
-    var tags = tagsOf(it);
+    var tags = tagsOf(it, today);
     return '<article class="row" data-id="' + esc(it.id) + '">' +
       '<button type="button" class="row-main" data-open="' + esc(it.id) + '">' +
         '<span class="row-top"><span class="row-name">' + esc(it.name) + '</span>' +
@@ -409,8 +412,9 @@
       return;
     }
     var every = (CFG.ads && CFG.ads.every) || 12, html = [promoHtml()], ads = adsOn();
+    var today = HAL.todayParis();
     res.slice(0, state.shown).forEach(function (it, i) {
-      html.push(rowHtml(it, now));
+      html.push(rowHtml(it, now, today));
       if (ads && (i + 1) % every === 0) html.push(adHtml());
     });
     if (res.length > state.shown) html.push('<button type="button" class="more" data-more>' + esc(t('list.more')) + ' (' + (res.length - state.shown) + ')</button>');
@@ -436,19 +440,47 @@
   /* ---------- Carte ---------- */
   var leafletReady = false;
   function hasLeaflet() { return leafletReady && typeof window.L !== 'undefined' && window.L.map; }
-  /* Leaflet n'est chargé qu'une fois la liste affichée : la liste reste utilisable sans la carte */
-  var leafletPromise = null;
+  // Deux étapes : le fond de carte démarre dès Leaflet + son CSS ; les marqueurs
+  // groupés arrivent dès que le plugin est prêt, sans bloquer la première tuile.
+  var leafletPromise = null, clusterPromise = null;
   function loadLeaflet() {
-    if (hasLeaflet()) return Promise.resolve();
-    if (typeof window.L !== 'undefined' && window.L.markerClusterGroup) { leafletReady = true; return Promise.resolve(); }
     if (leafletPromise) return leafletPromise;
-    function css(href) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
-    function js(src) {
-      return new Promise(function (ok, ko) { var t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = ko; document.body.appendChild(t); });
+    function css(href) {
+      return new Promise(function (ok, ko) {
+        var l = document.createElement('link');
+        l.rel = 'stylesheet'; l.href = href; l.onload = ok; l.onerror = ko;
+        document.head.appendChild(l);
+      });
     }
-    css(ROOT + 'vendor/leaflet.css'); css(ROOT + 'vendor/MarkerCluster.css');
-    leafletPromise = js(ROOT + 'vendor/leaflet.js').then(function () { return js(ROOT + 'vendor/leaflet.markercluster.js').catch(function () { /* sans regroupement */ }); })
-      .then(function () { leafletReady = true; });
+    function js(src) {
+      return new Promise(function (ok, ko) {
+        var t = document.createElement('script');
+        t.src = src; t.onload = ok; t.onerror = ko;
+        document.body.appendChild(t);
+      });
+    }
+    var core = typeof window.L !== 'undefined' && window.L.map ?
+      Promise.resolve() : js(ROOT + 'vendor/leaflet.js');
+    var coreStyle = css(ROOT + 'vendor/leaflet.css');
+    var clusterStyle = css(ROOT + 'vendor/MarkerCluster.css');
+    // Le préchargement du plugin peut commencer en parallèle, mais son exécution
+    // doit impérativement suivre Leaflet. Utile aussi lors d'un passage liste → carte.
+    var plugin = document.createElement('link');
+    plugin.rel = 'preload'; plugin.as = 'script';
+    plugin.href = ROOT + 'vendor/leaflet.markercluster.js';
+    if (!document.querySelector('link[rel="preload"][as="script"][href="' + ROOT + 'vendor/leaflet.markercluster.js"]')) {
+      document.head.appendChild(plugin);
+    }
+    leafletPromise = Promise.all([core, coreStyle]).then(function () {
+      if (!window.L || !window.L.map) throw new Error('Leaflet indisponible');
+      leafletReady = true;
+    });
+    clusterPromise = Promise.all([core, clusterStyle]).then(function () {
+      if (window.L && window.L.markerClusterGroup) return true;
+      return js(ROOT + 'vendor/leaflet.markercluster.js').then(function () {
+        return !!(window.L && window.L.markerClusterGroup);
+      });
+    }).catch(function () { return false; }); // repli : marqueurs non groupés
     return leafletPromise;
   }
   function mapFailed(msg) {
@@ -456,6 +488,8 @@
   }
   function initMap() {
     if (state.map) return;
+    // visibility:hidden conserve offsetWidth : vérifier aussi la vue réelle.
+    if (state.view !== 'map' && !window.matchMedia('(min-width: 960px)').matches) return;
     if (!hasLeaflet()) {
       loadLeaflet().then(initMap, function () { mapFailed(t('map.fail')); if (!window.matchMedia('(min-width: 960px)').matches) setView('list'); });
       return;
@@ -473,17 +507,21 @@
     // « Rechercher dans cette zone » apparaît quand la personne déplace la carte
     map.on('dragend zoomend', function (e) { if (state.mapReady && !state.programMove) $('#zoneBtn').hidden = false; state.programMove = false; });
     setTimeout(function () { state.mapReady = true; }, 800);
-    state.cluster = L.markerClusterGroup ? L.markerClusterGroup({
-      showCoverageOnHover: false, maxClusterRadius: 64, // ≥ taille d’icône + marge : cibles qui ne se chevauchent pas (WCAG 2.5.8)
-      chunkedLoading: true, spiderfyOnMaxZoom: true,
-      iconCreateFunction: function (c) {
-        var n = c.getChildCount(), size = n < 10 ? 34 : n < 100 ? 40 : 46;
-        return L.divIcon({ html: '<span>' + n + '</span>', className: 'cluster', iconSize: [size, size] });
-      }
-    }) : L.layerGroup();
-    map.addLayer(state.cluster);
     state.map = map;
-    renderMarkers();
+    clusterPromise.then(function (grouped) {
+      state.cluster = grouped && L.markerClusterGroup ? L.markerClusterGroup({
+        showCoverageOnHover: false, maxClusterRadius: 64,
+        chunkedLoading: true, spiderfyOnMaxZoom: true,
+        iconCreateFunction: function (c) {
+          var n = c.getChildCount(), size = n < 10 ? 34 : n < 100 ? 40 : 46;
+          return L.divIcon({ html: '<span>' + n + '</span>', className: 'cluster', iconSize: [size, size] });
+        }
+      }) : L.layerGroup();
+      map.addLayer(state.cluster);
+      // Les données et filtres ont pu changer durant le téléchargement du plugin :
+      // utiliser les résultats actuels, jamais un instantané périmé.
+      renderMarkers();
+    });
     if (state.userPos) showMe();
   }
   function pinIcon(it) {
@@ -496,7 +534,7 @@
     return state.iconCache[key];
   }
   function renderMarkers() {
-    if (!state.map) return;
+    if (!state.map || !state.cluster) return;
     state.cluster.clearLayers();
     var markers = state.results.map(function (it) {
       var m = L.marker([it.lat, it.lon], { icon: pinIcon(it), title: it.name, keyboard: true, riseOnHover: true });
@@ -938,7 +976,6 @@
       input.value = q;
       $('#qClear').hidden = false;
       state.filters.q = q;
-      applyFilters();
     }
     state.urlRead = true;
     var f = state.filters;
@@ -950,10 +987,9 @@
     if (['noconf', 'no', 'yes'].indexOf(p.get('alcool')) !== -1) f.alcohol = p.get('alcool');
     // Valeur comparée aux options, jamais insérée dans un sélecteur (une adresse piégée ne casse plus la page)
     if (p.get('tri') && Array.prototype.some.call($('#sort').options, function (o) { return o.value === p.get('tri') && !o.disabled; })) { state.sort = p.get('tri'); $('#sort').value = state.sort; }
-    applyFilters();
-    if (p.get('ouvert') && !state.filters.openNow) toggleChip('openNow');
+    if (p.get('ouvert')) state.filters.openNow = true;
     if (p.get('vue') === 'liste' || q) setView('list');
-    if (p.get('pres')) locate();
+    return !!p.get('pres');
   }
 
   /* ---------- Démarrage ---------- */
@@ -968,14 +1004,15 @@
     store.on(function (type) { if (type === 'corrupted' || (type === 'memory' && !document.getElementById('storeNotice'))) storageNotice(type); });
     bind();
     setView(window.matchMedia('(min-width: 960px)').matches ? 'list' : state.view, true);
+    // Lire tous les critères AVANT les données : un seul premier tri/rendu des résultats.
+    var near = applyUrlParams();
     renderList();
-    // La carte se charge en parallèle des données si elle est visible ; sinon, au premier passage en vue carte
-    var wantsList = /[?&]vue=liste/.test(location.search) && !window.matchMedia('(min-width: 960px)').matches;
-    if (!wantsList) loadLeaflet().then(initMap, function () { /* repli géré par initMap */ });
+    // Carte visible : lancement en parallèle des données. Vue liste mobile :
+    // aucun chargement Leaflet avant le passage en carte (setView).
+    initMap();
     loadData().then(function () {
-      initMap();
       openFromHash();
-      applyUrlParams();
+      if (near) locate();
     });
     if ('serviceWorker' in navigator && !IS_NATIVE && location.protocol === 'https:') {
       navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () { /* hors ligne indisponible */ });

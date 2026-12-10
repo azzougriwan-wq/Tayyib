@@ -370,3 +370,33 @@ def test_hostile_url_values(ctx, server):
     p = open_page(ctx, server, "favoris/?ids=constructor,toString,__proto__")
     txt = p.locator("main").inner_text()
     assert "toString" not in txt and "Object" not in txt.split("\n")[0:40].__str__()
+
+
+# ---------------------------------------------------------------- performance carte V2.2 (non-régression)
+
+def test_map_list_does_not_load_leaflet_until_requested(ctx, server):
+    """Sur mobile, une recherche en liste ne télécharge ni Leaflet ni les tuiles."""
+    p = ctx.new_page()
+    requested = []
+    p.on("request", lambda request: requested.append(request.url))
+    p.goto(server + "carte/?vue=liste&q=Recette", wait_until="networkidle")
+    p.wait_for_selector("#list [data-open]", timeout=10000)
+    assert p.locator("#panes").get_attribute("data-view") == "list"
+    assert all("Recette" in n for n in p.locator("#list .row-name").all_text_contents())
+    assert not any("/vendor/leaflet" in u.lower() or "/vendor/markercluster" in u.lower()
+                   or "tile.openstreetmap.org" in u for u in requested), requested
+    p.locator("#viewMap").click()
+    p.wait_for_selector("#map .leaflet-marker-pane .leaflet-marker-icon", timeout=15000)
+    assert p.locator("#panes").get_attribute("data-view") == "map"
+    assert any("/vendor/leaflet.js" in u for u in requested)
+    assert not ctx._errors, ctx._errors[:3]
+
+
+def test_map_without_cluster_plugin_keeps_markers(ctx, server):
+    """Un plugin indisponible ne doit empêcher ni le fond de carte ni les marqueurs."""
+    p = ctx.new_page()
+    p.route("**/vendor/leaflet.markercluster.js", lambda route: route.abort())
+    p.goto(server + "carte/", wait_until="networkidle")
+    p.wait_for_selector("#map .leaflet-marker-pane .pin", timeout=15000)
+    assert "leaflet-container" in (p.locator("#map").get_attribute("class") or "")
+    assert not ctx._errors, ctx._errors[:3]

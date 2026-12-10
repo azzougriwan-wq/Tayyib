@@ -1,0 +1,136 @@
+name: Performance carte V2.2 (recette)
+
+# Comparaison contrôlée, sans publication et sans interrogation du serveur de tuiles public.
+on:
+  pull_request:
+    paths:
+      - 'www/app.js'
+      - 'www/index.html'
+      - '.github/workflows/map-performance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-map:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 62de6df134f29fa73443802c91f39c9657ca4e7e
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Préparer les deux sites de recette et les outils
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/map-perf"/{before,after,serve,reports}
+          export MINIFY=1
+          bash baseline/tests/e2e/build.sh "$RUNNER_TEMP/map-perf/before"
+          export VENDOR_DIR="$RUNNER_TEMP/map-perf/before/vendor"
+          bash candidate/tests/e2e/build.sh "$RUNNER_TEMP/map-perf/after"
+          npm install --prefix "$RUNNER_TEMP/map-perf" --no-audit --no-fund lighthouse@12.8.2
+          node --version
+          google-chrome --version
+          "$RUNNER_TEMP/map-perf/node_modules/.bin/lighthouse" --version
+          python3 - "$RUNNER_TEMP/map-perf" <<'PY'
+          import json, pathlib, random, struct, sys, zlib
+          root = pathlib.Path(sys.argv[1])
+          before, after = [json.loads((root / v / 'data/restaurants.json').read_text()) for v in ('before', 'after')]
+          assert before == after, 'Les jeux de données doivent être identiques'
+          # Tuile synthétique 256x256, non géographique, identique pour les deux versions.
+          # Texture et grille assurent un coût de décodage/transfert non nul.
+          rng = random.Random(2026)
+          rows = []
+          for y in range(256):
+              row = bytearray([0])
+              for x in range(256):
+                  bg = (238, 235, 221)
+                  if x % 53 < 5 or y % 47 < 4:
+                      bg = (252, 251, 247)
+                  elif (x + 2*y) % 97 < 7:
+                      bg = (195, 220, 187)
+                  n = rng.randrange(5)
+                  row.extend(max(0, min(255, v + n - 2)) for v in bg)
+              rows.append(bytes(row))
+          def chunk(t, data):
+              return struct.pack('>I', len(data)) + t + data + struct.pack('>I', zlib.crc32(t + data) & 0xffffffff)
+          png = (bytes.fromhex('89504e470d0a1a0a') + chunk(b'IHDR', struct.pack('>IIBBBBB', 256,256,8,2,0,0,0))
+                 + chunk(b'IDAT', zlib.compress(b''.join(rows), 9)) + chunk(b'IEND', b''))
+          (root / 'serve' / 'tile.png').write_bytes(png)
+          print('Tuile synthétique (octets) :', len(png), '; établissements :', len(before['items']))
+          for v in ('before','after'):
+              p = root / v / 'config.js'
+              text = p.read_text()
+              old = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+              assert old in text
+              p.write_text(text.replace(old, 'http://127.0.0.1:8799/tile.png?z={z}&x={x}&y={y}'))
+          PY
+      - name: Trois mesures mobiles indépendantes par version
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/map-perf"
+          python3 -m http.server 8799 --bind 127.0.0.1 --directory "$root/serve" > "$root/reports/server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8799/tile.png -o /dev/null; then break; fi
+            sleep 1
+          done
+          for i in 1 2 3; do
+            for v in before after; do
+              ln -sfn "$root/$v" "$root/serve/Tayyib"
+              timeout 100s "$root/node_modules/.bin/lighthouse" http://127.0.0.1:8799/Tayyib/carte/ \
+                --quiet --form-factor=mobile --throttling-method=simulate \
+                --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+                --only-categories=performance,accessibility --output=json \
+                --output-path="$root/reports/$v-$i.json"
+            done
+          done
+      - name: Médianes et décision de recette
+        shell: bash
+        run: |
+          python3 - "$RUNNER_TEMP/map-perf/reports" "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, pathlib, statistics, sys
+          root, summary = map(pathlib.Path, sys.argv[1:])
+          def scores(v):
+              reports = [json.loads((root / f'{v}-{i}.json').read_text()) for i in range(1,4)]
+              assert all(not x.get('runtimeError') for x in reports), 'Erreur Lighthouse'
+              def values(key):
+                  return [round(100*x['categories'][key]['score']) for x in reports]
+              def metric(key):
+                  return round(statistics.median([x['audits'][key]['numericValue'] for x in reports]), 2)
+              p, a = values('performance'), values('accessibility')
+              return {'scores': p, 'accessibility_scores': a, 'median': statistics.median(p),
+                      'accessibility': statistics.median(a), 'variance': max(p)-min(p),
+                      'lcp_ms': metric('largest-contentful-paint'), 'tbt_ms': metric('total-blocking-time'),
+                      'cls': metric('cumulative-layout-shift'), 'bytes': metric('total-byte-weight')}
+          b, a = scores('before'), scores('after')
+          print(json.dumps({'before':b,'after':a}, indent=2))
+          (root/'comparison.json').write_text(json.dumps({'before':b,'after':a}, indent=2))
+          ok = a['median'] >= 90 and a['accessibility'] >= b['accessibility']
+          summary.write_text(
+              '# Carte — Lighthouse mobile (laboratoire, tuiles synthétiques locales)\n\n'
+              + '| Mesure | Avant | Après |\n|---|---:|---:|\n'
+              + ''.join(f'| {key} | {b[key]} | {a[key]} |\n' for key in b)
+              + '\n' + ('Cible atteinte dans cette recette contrôlée.' if ok else 'Cible non atteinte dans cette recette contrôlée.')
+              + '\nCe protocole n’est pas identique aux mesures historiques : ne pas comparer directement avec 81/100. '
+                'Aucune conclusion sur les Core Web Vitals de terrain ni sur les tuiles réelles.\n')
+          sys.exit(0 if ok else 1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-map-v2-2
+          path: ${{ runner.temp }}/map-perf/reports/
+          retention-days: 14
