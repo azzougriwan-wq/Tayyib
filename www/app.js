@@ -697,12 +697,12 @@
         '<div class="d-actions">' + actions + '</div>' +
         (configured(CFG.googlePlacesKey) ? '<div class="google" id="gRating">' + esc(t('detail.googleLoading')) + '</div>' : '') +
         '<div class="sec"><h3>' + esc(t('detail.halal')) + '</h3><div class="halal-box"><span class="lvl lvl-' + it.halal + '">' + esc(t('level.' + it.halal)) + '</span>' +
-          (function () { var ah = HAL.allHalal(it, HAL.todayParis(), null); return ah ? '<strong>' + esc(t('allHalal.' + ah)) + '</strong>' : ''; })() + '<p>' + esc(levelHelp) + '</p>' +
+          '<details class="source-details"><summary>' + esc(t('detail.src')) + '</summary>' +
           (it.src ? '<p>' + esc(t('detail.src')) + ' ' + (safeUrl(it.src) ? extLink(it.src, it.srcName || it.src, null, 'src-link') : esc(it.src)) + '</p>' : '') +
           '<p>' + esc(it.recensementDate ? t('detail.censusDate', { d: fmtDate(it.recensementDate) }) : t('detail.censusUnknown')) + '</p>' +
           (it.recensementNote ? '<p>' + esc(it.recensementNote) + '</p>' : '') +
           (it.page ? '<p>' + (IS_NATIVE ? (configured(CFG.siteUrl) ? extLink(CFG.siteUrl + it.page + '#passeport', t('detail.passport'), null, 'src-link') : '')
-            : '<a class="src-link" href="' + esc(ROOT + it.page) + '#passeport">' + esc(t('detail.passport')) + '</a>') + '</p>' : '') + '</div></div>' +
+            : '<a class="src-link" href="' + esc(ROOT + it.page) + '#passeport">' + esc(t('detail.passport')) + '</a>') + '</p>' : '') + '</details></div></div>' +
         '<div class="sec"><h3>' + esc(t('detail.info')) + '</h3><dl class="attrs">' +
           '<div><dt>' + esc(t('detail.price')) + '</dt><dd class="' + (it.price ? '' : 'v-unknown') + '">' + esc(price) + '</dd></div>' +
           attrs.map(function (a) { return '<div><dt>' + esc(t(a[0])) + '</dt><dd class="' + a[1].cls + '">' + esc(a[1].txt) + '</dd></div>'; }).join('') +
@@ -767,6 +767,7 @@
 
   /* ---------- Feuille des filtres ---------- */
   function optBtn(group, value, label, count) {
+    if (count === 0) return '';
     return '<button type="button" class="opt" data-g="' + group + '" data-v="' + esc(value) + '" aria-pressed="false">' + esc(label) +
       (count != null ? ' <small>' + count + '</small>' : '') + '</button>';
   }
@@ -811,7 +812,7 @@
             return '<label><input type="radio" name="alcohol" id="alc-' + v + '" value="' + v + '"><span>' + esc(t('alcohol.' + v)) + '</span></label>';
           }).join('') + '</div><p class="hint">' + esc(t('filters.alcoholHint')) + '</p></div>' +
         '<div class="sec"><h3>' + esc(t('filters.level')) + '</h3><div class="opts">' +
-          LEVELS.map(function (l) { return optBtn('levels', l, t('level.' + l), levelCounts[l] || 0); }).join('') + '</div></div>' +
+          LEVELS.filter(function(l) { return levelCounts[l] > 0; }).map(function (l) { return optBtn('levels', l, t('level.' + l), levelCounts[l]); }).join('') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('filters.dep')) + '</h3><div class="opts">' +
           DEPS.map(function (d) { return optBtn('deps', d, d + ' · ' + t('dep.' + d), depCounts[d] || 0); }).join('') + '</div></div>' +
       '</div>' +

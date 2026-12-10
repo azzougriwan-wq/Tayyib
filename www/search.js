@@ -218,7 +218,7 @@
   }
 
   /* ---------- autocomplétion accessible (motif combobox) ---------- */
-  function combobox(input, list, D, idx, onPick) {
+  function combobox(input, list, D, idx, onPick, dishOnly) {
     var opts = [], active = -1;
     input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list');
     input.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-controls', list.id);
@@ -226,24 +226,43 @@
     function render() {
       var t = norm(input.value), M = D.meta;
       opts = [];
-      if (!t) {
-        searchHistory().slice(0, 6).forEach(function (h) { opts.push({ type: 'Recherche récente', label: h, q: h }); });
-      } else if (t.length >= 2) {
-        D.items.filter(function (it) { return norm(it.name).indexOf(t) !== -1; }).slice(0, 4)
-          .forEach(function (it) { opts.push({ type: (it.kind ? M.kinds[it.kind] : 'Restaurant') + (it.loc ? ' · ' + it.loc : ''), label: it.name, href: T.BASE + (it.page || 'carte/#r-' + it.id) }); });
-        Object.keys(M.plats).filter(function (k) { return [M.plats[k].label].concat(M.plats[k].syn || []).some(function (f) { return norm(f).indexOf(t) === 0; }); }).slice(0, 2)
-          .forEach(function (k) { opts.push({ type: 'Plat', label: M.plats[k].label, q: M.plats[k].label }); });
-        idx.cuisines.filter(function (c) { return c.aliases.some(function (a) { return a.indexOf(t) === 0; }); }).slice(0, 2)
-          .forEach(function (c) { opts.push({ type: 'Cuisine', label: c.label, q: c.label }); });
-        idx.places.filter(function (p) { return p.aliases.some(function (a) { return a.indexOf(t) === 0; }); }).slice(0, 3)
-          .forEach(function (p) { opts.push({ type: 'Lieu', label: p.label, q: p.label }); });
-        idx.kinds.filter(function (k) { return k.aliases.some(function (a) { return a.indexOf(t) === 0; }); }).slice(0, 1)
-          .forEach(function (k) { opts.push({ type: 'Commerce', label: M.kinds[k.key] + 's halal', q: k.aliases[0] }); });
+      function add(o) { if (!opts.some(function (x) { return x.label === o.label && x.type === o.type; })) opts.push(o); }
+      var matches = function (s) { return !t || norm(s).indexOf(t) !== -1; };
+      if (!t && !dishOnly) searchHistory().slice(0, 3).forEach(function (h) { add({ type: 'Récent', label: h, q: h }); });
+      if (!dishOnly) {
+        if (t) D.items.filter(function (it) { return matches(it.name); }).sort(function (a,b) {
+          return (norm(a.name).indexOf(t) === 0 ? 0 : 1) - (norm(b.name).indexOf(t) === 0 ? 0 : 1);
+        }).slice(0,4).forEach(function (it) {
+          add({ type: it.loc || 'Restaurant', label: it.name, href: T.BASE + (it.page || 'carte/#r-' + it.id) });
+        });
+        idx.cuisines.filter(function (c) { return matches(c.label) || c.aliases.some(matches); }).slice(0,4).forEach(function (c) {
+          var n = D.items.filter(function (it) { return (it.cuisines || []).indexOf(c.key) !== -1; }).length;
+          var slug = Object.keys(M.cuisinePages || {}).find(function (k) { return M.cuisinePages[k] === c.label; });
+          if (n && slug) add({ type: 'Cuisine · ' + n, label: c.label, href: T.BASE + 'halal/' + slug + '/' });
+        });
+        if (t) idx.places.filter(function (p) { return p.n && (matches(p.label) || p.aliases.some(matches)); }).slice(0,3)
+          .forEach(function (p) { add({ type: 'Lieu · ' + p.n, label: p.label, q: p.label }); });
       }
+      Object.keys(M.plats || {}).filter(function (k) {
+        var p = M.plats[k]; return [p.label].concat(p.syn || []).some(matches);
+      }).some(function (k) {
+        if (opts.length >= (dishOnly ? 8 : 10)) return true;
+        var n = D.items.filter(function (it) { return T.dishMatches(it, k, M).length; }).length;
+        if (n) add({ type: 'Plat · ' + n, label: M.plats[k].label,
+          q: M.plats[k].label, href: dishOnly ? null : T.BASE + 'plats/?q=' + encodeURIComponent(M.plats[k].label) });
+        return false;
+      });
+      if (t && opts.length < 8) {
+        D.items.forEach(function (it) { (it.dishes || []).forEach(function (d) {
+          if (opts.length < 8 && matches(d.name)) add({ type: 'À la carte', label: d.name, q: d.name,
+            href: dishOnly ? null : T.BASE + 'plats/?q=' + encodeURIComponent(d.name) });
+        }); });
+      }
+      opts = opts.slice(0,10);
       if (!opts.length) { close(); return; }
       list.innerHTML = opts.map(function (o, i) {
         return '<li role="option" id="' + list.id + '-' + i + '" aria-selected="false" data-i="' + i + '"><strong>' + T.esc(o.label) + '</strong><small>' + T.esc(o.type) + '</small></li>';
-      }).join('') + (!t && opts.length ? '<li class="sg-clear" role="option" id="' + list.id + '-x" data-clear="1"><small>Effacer l’historique</small></li>' : '');
+      }).join('') + (!t && opts.some(function (o) { return o.type === 'Récent'; }) ? '<li class="sg-clear" role="option" id="' + list.id + '-x" data-clear="1"><small>Effacer l’historique</small></li>' : '');
       list.hidden = false; input.setAttribute('aria-expanded', 'true'); active = -1;
     }
     function move(d) {
@@ -279,7 +298,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('form[data-usearch]'), function (form) {
       var input = form.querySelector('input[name=q]'), list = form.querySelector('[role=listbox]');
       if (!input || !list) return;
-      combobox(input, list, D, idx, function (q) { remember(q); form.submit(); });
+      combobox(input, list, D, idx, function (q) { remember(q); if (form.requestSubmit) form.requestSubmit(); else form.submit(); }, form.getAttribute('data-suggest') === 'dish');
       form.addEventListener('submit', function () { remember(input.value.trim()); });
     });
   }
@@ -370,7 +389,7 @@
       var html = '';
       if (ctx.geoError) html += '<p class="notice" role="alert">' + T.esc(ctx.geoError) + '</p>';
       if (!last.text && !crit.filter(function (c) { return !c.hidden; }).length) {
-        box.innerHTML = html + '<p class="empty">Tapez ce que vous cherchez : un plat, une cuisine, un lieu, un budget, un moment…</p>'; return;
+        res = D.items.slice().sort(function(a,b) { return T.LEVEL_RANK(a.halal) - T.LEVEL_RANK(b.halal) || a.name.localeCompare(b.name, 'fr'); });
       }
       html += '<h2 class="h-sub" role="status">' + (res.length ? res.length + (res.length > 1 ? ' adresses' : ' adresse') : 'Aucune adresse') + ' pour votre recherche</h2>';
       if (q.when) {
@@ -378,7 +397,7 @@
         html += '<p class="hint">Horaires issus d’OpenStreetMap : ils peuvent être incomplets ou dépassés. ' + (unknown ? unknown + ' adresses n’ont pas d’horaires et ne peuvent pas apparaître ici.' : '') + '</p>';
       }
       if (!res.length) {
-        html += '<div class="empty"><p><strong>Rien ne correspond à tous ces critères.</strong> Tayyib n’élargit pas la recherche sans vous : retirez un critère.</p><p class="chips">' +
+        html += '<div class="empty"><p><strong>Rien ne correspond à tous ces critères.</strong> Essayez une autre recherche ou retirez un filtre.</p><p class="chips">' +
           crit.filter(function (c) { return !c.hidden; }).map(function (c) { return '<button type="button" class="chip" data-drop="' + c.key + '">Sans « ' + T.esc(c.label) + ' »</button>'; }).join('') + '</p></div>';
       } else {
         html += '<ul class="cards">' + res.slice(0, shown).map(function (it) {

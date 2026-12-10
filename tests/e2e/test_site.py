@@ -189,15 +189,15 @@ def test_zero_results_offers_way_out(ctx, server):
 def test_expired_certificate_not_shown_as_verified(ctx, server, pages):
     p = open_page(ctx, server, pages["e2e-echu"])
     head = p.locator("main").inner_text()
-    assert "Certification vérifiée" not in head
-    assert re.search(r"[Nn]on vérifié", head)
+    assert "Halal certifié" not in head
+    assert "Halal signalé" in head
 
 
 def test_expiry_passed_after_build_is_degraded_on_display(ctx, server, pages):
     p = open_page(ctx, server, pages["e2e-bientot"])
     badge = p.locator("[data-halal-expires]").first
     assert badge.count() == 1
-    assert re.search(r"[Nn]on vérifié|échu", badge.inner_text()), badge.inner_text()
+    assert re.search(r"Halal signalé|échu", badge.inner_text()), badge.inner_text()
     assert p.locator("[data-expiry-note]").first.is_visible()
     # aucune mention « vérifié » restante visible pour cette fiche
     shown = p.evaluate("Array.from(document.querySelectorAll('[data-verified-until]')).filter(el => !el.hidden && /vérifi/i.test(el.textContent) && !/échue/.test(el.textContent)).length")
@@ -510,6 +510,7 @@ def test_invalid_or_expired_ad_consent_requires_new_choice(ctx, server):
 def test_census_date_is_separate_from_certificate(ctx, server, pages):
     p = open_page(ctx, server, pages["e2e-nuit"])
     passport = p.locator("#passeport")
+    passport.locator("summary").click()
     assert passport.locator('time[datetime="2026-12-10"]').is_visible()
     assert "Information halal recensée le" in passport.inner_text()
     assert "aucun certificat consulté" in passport.inner_text()
@@ -552,11 +553,24 @@ def test_map_core_failure_restores_list(ctx, server):
 
 def test_web_home_transparency_and_categories(ctx, server):
     p = open_page(ctx, server, "")
-    assert p.locator(".quality-grid > div").count() == 4
-    assert p.locator(".quality-panel").is_visible()
+    assert p.locator(".quality-panel").count() == 0
     assert p.locator(".category-grid a").count() > 0
-    assert "recensées" in p.locator(".category-grid").inner_text()
+    assert "adresses" in p.locator(".category-grid").inner_text()
+    assert p.locator(".budget-pills a").count() > 0
     assert p.locator("#h-documented").is_visible()
     assert p.locator("#h-cheap").inner_text() == "Prix relevés"
     assert not p.locator('a[href*="/releases/download/android/"]').count()
+    assert not ctx._errors, ctx._errors[:3]
+
+
+def test_quick_budget_and_suggestions(ctx, server):
+    p = open_page(ctx, server, "")
+    p.locator("#h-q").fill("Rec")
+    p.wait_for_selector("#h-sg [role=option]", timeout=10000)
+    assert p.locator("#h-sg [role=option]").count() > 0
+    p.locator("#h-q").press("Escape")
+    p.locator(".budget-pills a").first.click()
+    p.wait_for_selector("#budgetResult .rcard", timeout=10000)
+    assert not p.locator("#budgetFilters").evaluate("(e) => e.open")
+    assert not p.locator("#budget [name=guests]").is_visible()
     assert not ctx._errors, ctx._errors[:3]

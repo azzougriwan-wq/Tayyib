@@ -923,6 +923,48 @@
       "menuSrc": "https://pizzeriacordial.fr/",
       "menuBy": "restaurateur",
       "menuScope": "Sélection de prix affichés sur la carte en ligne ; pas de prix moyen par personne."
+    },
+    "n4748913524": {
+      "halal": "declare",
+      "src": "https://chickenspot.com/menu/",
+      "srcName": "Site officiel Chicken Spot",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "L'enseigne annonce toutes ses viandes halal ; l'adresse 74 boulevard Barbès est recensée par iMuslim Life. Aucun certificat nominatif consulté."
+    },
+    "n11952061799": {
+      "halal": "non_verifie",
+      "src": "https://www.ubereats.com/fr/store/l-chez-lancien-saint-denis/4EU5bdqRQH6PxHnyDxPbyA",
+      "srcName": "Uber Eats",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Fiche de commande du 1 avenue Roger Sémat : mention halal. Source tierce."
+    },
+    "n10790509404": {
+      "halal": "non_verifie",
+      "src": "https://rankeat.fr/restaurants/babel-dwichs-paris-1er",
+      "srcName": "Rankeat",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Signalement de propositions halal à cette adresse ; le périmètre de la carte n'est pas établi."
+    },
+    "n11395886750": {
+      "halal": "non_verifie",
+      "src": "https://imuslimlife.com/fr/place/bol-a5m5/",
+      "srcName": "iMuslim Life",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Adresse 3b rue de la Bienfaisance référencée halal ; aucun garant ni certificat consulté."
+    },
+    "w1172972003": {
+      "halal": "non_verifie",
+      "src": "https://imuslimlife.com/fr/place/burger-grill-and-co-a6xe/",
+      "srcName": "iMuslim Life",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Adresse 61 rue Danielle Casanova référencée halal ; aucun certificat nominatif consulté."
+    },
+    "n8175124517": {
+      "halal": "contradictoire",
+      "src": "https://halal-ou-pas.fr/restaurant/156757",
+      "srcName": "Halal ou Pas / Mon Resto Halal",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Deux annuaires se contredisent : halal-ou-pas.fr indique absence d'options halal, mon-resto-halal.com/restaurant/arco-bbq-steak-house-paris présente l'adresse comme halal. À confirmer auprès du restaurant ; écartée du catalogue public."
     }
   },
   "add": [

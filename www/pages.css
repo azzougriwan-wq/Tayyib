@@ -509,3 +509,29 @@ a.chip { text-decoration: none; color: var(--ink); }
 @media (max-width:380px) { .category-grid a,.quality-grid > div { padding:9px; } }
 .hero-v2 .hero-art:empty { display:none; }
 .hero-v2:has(.hero-art:empty) { grid-template-columns:minmax(0,1fr); }
+
+/* V2.11 — découverte visuelle et parcours courts. */
+.hero-v2 .hero-art:not(:empty) { display:block; }
+@media (max-width:939px) {
+  .hero-v2 .hero-art:not(:empty) { order:1; }
+  .hero-v2 .hero-art .h-main { height:clamp(150px,40vw,260px); border-radius:18px; }
+  .hero-v2 .hero-art .h-inset { display:none; }
+  .hero-v2 h1 { font-size:clamp(32px,8vw,46px); }
+}
+.category-grid { gap:12px; }
+.category-grid a { display:flex; flex-direction:column; align-items:stretch; justify-content:stretch; gap:0; position:relative; padding:0; overflow:hidden; min-height:86px; }
+.category-grid .category-photo { display:block; aspect-ratio:3/2; object-fit:cover; width:100%; height:auto; background:var(--surface-2); }
+.category-caption { display:grid; gap:3px; padding:12px; }
+.photo-label { position:absolute; top:7px; right:7px; padding:3px 6px; border-radius:6px; background:rgba(0,0,0,.62); color:white; font-size:10px; }
+.budget-pills { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.budget-pill { display:flex; align-items:center; justify-content:center; min-height:54px; padding:10px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink); text-align:center; font-weight:700; text-decoration:none; }
+.budget-pill:hover { border-color:var(--accent); background:var(--accent-soft); }
+.budget-choices { gap:10px; }
+.budget-choices .chip { min-height:46px; }
+#budgetFilters:not([open]) > :not(summary), .tf-adv:not([open]) > :not(summary) { display:none; }
+.tf-search { position:relative; }
+.sg { max-height:min(340px,55vh); }
+.sg li { align-items:center; }
+.sg strong { font-weight:600; overflow-wrap:anywhere; }
+.card .card-census { display:none; }
+@media (min-width:760px) { .budget-pills { grid-template-columns:repeat(4,minmax(0,1fr)); } }

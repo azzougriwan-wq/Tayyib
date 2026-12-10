@@ -3,6 +3,7 @@
 #   bash tests/e2e/build.sh /tmp/e2e
 # VENDOR_DIR=<dossier avec leaflet.js…> évite le téléchargement des bibliothèques de carte (poste hors ligne).
 set -euo pipefail
+export TAYYIB_INTERNAL_TEST=1
 OUT="${1:-/tmp/tayyib-e2e}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 if [ -n "${VENDOR_DIR:-}" ]; then

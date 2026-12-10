@@ -124,8 +124,8 @@
     if (pm != null) return pm >= lo && pm <= hi ? 'moyen' : null;
     if (mealOffers(it, lo, hi).length) return 'menu';
     var b = BUCKETS[it.price];
-    if (b && b[0] < hi && b[1] > lo) return 'estime';
     if (dishesIn(it, lo, hi).length) return 'plat';
+    if (b && b[0] < hi && b[1] > lo) return 'estime';
     return null;
   }
   function dishesIn(it, lo, hi) {
@@ -252,12 +252,11 @@
     var lines = [];
     lines.push('<p class="card-meta">' + esc([labels(it, M).join(', '), it.loc].filter(Boolean).join(' · ')) + '</p>');
     if (opts.extra) lines.push(opts.extra);
-    lines.push('<p class="card-census">' + esc(it.recensementDate ? 'Source consultée le ' + frDate(it.recensementDate) : 'Recensement documentaire non renseigné') + '</p>');
+    // Les dates restent dans la fiche pour alléger les résultats.
     lines.push('<p class="card-line"><span>' + (p ? esc(p.txt) + (p.ver ? ' <em class="pv">relevé' + (p.date ? ' le ' + esc(frDate(p.date)) : '') + '</em>' : '') : 'Prix non renseigné') + '</span></p>');
     lines.push('<p class="card-line"><span class="' + (os && os.open ? 'st-open' : '') + '">' + esc(openTxt(it)) + '</span>' + (d != null ? '<span class="dist">' + distTxt(d) + '</span>' : '') + '</p>');
     var tags = [lvlBadge(it, M)];
-    var ah = allHalal(it);
-    if (ah === 'verifie' || ah === 'declare') tags.push('<span class="tag tag-strong">Tout halal · ' + NATURE[ah] + '</span>');
+    // Un seul statut halal visible dans les résultats.
     var al = alcoholInfo(it);
     if (al.value === false && (al.nature === 'verifie' || al.nature === 'declare')) tags.push('<span class="tag">Sans alcool · ' + NATURE[al.nature] + '</span>');
     activeOffers(it).slice(0, 2).forEach(function (o) { tags.push('<span class="tag tag-offer">' + esc(M.offerTypes[o.type] || 'Offre') + '</span>'); });
@@ -508,6 +507,7 @@
     }).catch(function () { fail(box, LOAD_ERR); });
     form.addEventListener('change', function (ev) {
       if (ev.target.name === 'tranche' && ev.target.value !== 'perso') { form.min.value = ''; form.max.value = ''; }
+      if (ev.target.name === 'tranche' && ev.target.value === 'perso') { var adv = $('#budgetFilters'); if (adv) adv.open = true; }
       if (ev.target.name === 'total' || ev.target.name === 'guests') return;
       run();
     });
@@ -536,7 +536,7 @@
       return { lo: p[0], hi: p[1] || Infinity };
     }
     function group(title, n, hint, html) {
-      return '<section class="p-sec"><h2>' + esc(title) + ' <small>' + n + '</small></h2>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + html + '</section>';
+      return n ? '<section class="p-sec"><h2>' + esc(title) + ' <small>' + n + '</small></h2>' + html + '</section>' : '';
     }
     function run() {
       if (!D) return;
@@ -557,9 +557,9 @@
       g.menu.sort(byName); g.plat.sort(byName);
       g.estime.sort(function (a, b) { var oa = openState(a), ob = openState(b); return (ob && ob.open ? 1 : 0) - (oa && oa.open ? 1 : 0) || byName(a, b); });
       var lbl = isFinite(r.hi) ? (r.lo ? 'entre ' + eur(r.lo) + ' et ' + eur(r.hi) : 'jusqu’à ' + eur(r.hi)) : 'à partir de ' + eur(r.lo);
-      var M = D.meta, html = '<p class="h-sub">Budget ' + esc(lbl) + ' par personne.</p>';
+      var M = D.meta, total = g.moyen.length + g.menu.length + g.estime.length + g.plat.length, html = '<p class="h-sub">' + total + ' adresse(s) · ' + esc(lbl) + '</p>'; if (!total) html += '<p class="empty">Aucune adresse pour ce choix. Essayez un autre prix ou retirez un filtre.</p>';
       function src(it, p) { return p && safeUrl(p.src) ? ' · <a href="' + esc(p.src) + '" target="_blank" rel="noopener nofollow">source</a>' : ''; }
-      html += group('Prix moyen vérifié', g.moyen.length, 'Prix moyen par personne relevé par Tayyib ou transmis par le restaurateur, avec sa date.',
+      html += group('Prix par personne', g.moyen.length, 'Prix moyen par personne relevé par Tayyib ou transmis par le restaurateur, avec sa date.',
         g.moyen.length ? '<ul class="cards">' + g.moyen.map(function (it) {
           var pm = meta(it.prixMoyen);
           return resultCard(it, M, { extra: '<p class="card-kicker">Prix moyen : ' + esc(eur(val(it.prixMoyen))) + (pm.date ? ', relevé le ' + esc(frDate(pm.date)) : '') + src(it, it._price) + '</p>' });
@@ -570,11 +570,11 @@
             return '<p class="card-kicker">' + esc((M.offerTypes[o.type] || 'Menu') + ' : ' + o.title + ' — ' + eur(o.price) + (o.to ? ' (jusqu’au ' + frDate(o.to) + ')' : '')) + '</p>';
           }).join('') });
         }).join('') + '</ul>' : '<p class="empty">Aucun menu en cours dans cette tranche.</p>');
-      html += group('Fourchette estimée, à confirmer', g.estime.length, 'Estimée d’après le type d’établissement (un fast-food : moins de 15 €). Elle peut être fausse : vérifiez sur place.',
+      html += group('Prix estimés', g.estime.length, 'Estimée d’après le type d’établissement (un fast-food : moins de 15 €). Elle peut être fausse : vérifiez sur place.',
         g.estime.length ? '<ul class="cards">' + g.estime.slice(0, SHOW).map(function (it) { return resultCard(it, M); }).join('') + '</ul>' +
           (g.estime.length > SHOW ? '<p><button type="button" class="btn" data-more>Afficher plus</button></p>' : '') : '<p class="empty">Aucune adresse estimée dans cette tranche.</p>');
       if (g.plat.length) {
-        html += group('Des plats à ce prix, sans garantie pour le repas', g.plat.length, 'Ces adresses ont des plats dans votre tranche, mais leur prix moyen n’est pas connu : un repas complet peut coûter plus.',
+        html += group('Plats à ce prix', g.plat.length, 'Ces adresses ont des plats dans votre tranche, mais leur prix moyen n’est pas connu : un repas complet peut coûter plus.',
           '<ul class="cards">' + g.plat.map(function (it) {
             var ds = dishesIn(it, r.lo, r.hi).slice(0, 4);
             return resultCard(it, M, { extra: '<p class="card-kicker">' + esc(ds.map(function (d) { return d.name + ' (' + eur(d.price) + ')'; }).join(', ')) + (it.menuDate ? ' — carte du ' + esc(frDate(it.menuDate)) : '') + '</p>' });
@@ -691,8 +691,8 @@
       var note = keys.length && found[0].score >= 2 && norm(M.plats[keys[0]].label) !== text ? '<p class="hint">Résultats pour <strong>' + esc(title) + '</strong> (recherche corrigée).</p>' : '';
       if (!rows.length) {
         box.innerHTML = note + '<div class="empty"><p><strong>Aucune adresse de Tayyib n’indique encore ' + esc(title) + '.</strong></p>' +
-          '<p>Tayyib n’affiche un plat que s’il figure sur la carte d’un restaurant, dans ses spécialités citées par une source, ou dans OpenStreetMap. Nous ne devinons pas ce qu’un restaurant sert d’après son type de cuisine.</p>' +
-          '<p><a class="lnk" href="' + esc(BASE) + 'proposer/?type=menu">Vous connaissez un restaurant halal qui en sert ? Signalez-le</a></p></div>' + extras;
+          '<p>Essayez un autre plat ou une cuisine.</p>' +
+          '<p><a class="lnk" href="' + esc(BASE) + 'proposer/?type=menu">Vous connaissez un restaurant halal qui en sert ? Signalez-le</a></p></div>';
         return;
       }
       var SRC = { carte: 'sur la carte', specialite: 'spécialité citée', osm: 'étiquette OpenStreetMap' };
