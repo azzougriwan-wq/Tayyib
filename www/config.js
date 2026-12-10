@@ -6,7 +6,8 @@ window.TAYYIB_CONFIG = {
   // Adresse publique du site et de la liste (remplies automatiquement)
   siteUrl: '__SITE_URL__',
   remoteDataUrl: '__SITE_URL__data/restaurants.json',
-  apkUrl: 'https://github.com/__REPO__/releases/download/android/tayyib.apk',
+  // V2.10 : site web prioritaire ; lien Android retiré de l'interface.
+  apkUrl: '',
 
   // DONS — colle ici ton lien PayPal.Me (ex. 'https://paypal.me/tonpseudo')
   // V2.5 : désactivé jusqu'à validation d'un lien dédié sans adresse personnelle publique.

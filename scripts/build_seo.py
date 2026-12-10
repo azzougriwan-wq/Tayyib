@@ -768,15 +768,42 @@ def badges(it):
     return '<div class="tags">%s</div>' % "".join(b)
 
 
+def census_text(it):
+    return ("Source consultée le %s" % short_date(it["recensementDate"])) if it.get("recensementDate") else "Recensement documentaire non renseigné"
+
+
+def coverage_html(site, items):
+    """Comptages de la base réelle, sans confondre consultation et certification."""
+    total = len(items)
+    dated = sum(bool(it.get("recensementDate") and it.get("src")) for it in items)
+    verified = sum(it.get("halal") in ("certification", "fournisseurs") for it in items)
+    priced = sum(bool(price_info(it)[1]) for it in items)
+    cells = [(total, "Adresses répertoriées"), (dated, "Sources consultées et datées"),
+             (verified, "Statuts vérifiés (certificat / fournisseur)"), (priced, "Fiches avec prix relevés")]
+    return ('<section class="quality-panel" aria-label="État des informations"><h2>Ce que nous savons vraiment</h2>'
+            '<div class="quality-grid">%s</div><p>Une fiche recensée n’est pas nécessairement halal vérifiée. '
+            'Les informations manquantes restent visibles comme telles. <a href="%s">Notre méthode</a>.</p></section>') % (
+        "".join('<div><strong>%d</strong><span>%s</span></div>' % (n, e(label)) for n, label in cells),
+        e(site.href("transparence/")))
+
+
 def card(site, it, extra=None):
-    meta = " · ".join(x for x in [", ".join(cuisine_labels(it)), PRICE.get(it.get("price"), "")] if x)
+    price, measured, date = price_info(it)
+    price_label = price or "Prix non renseigné"
+    if measured and date:
+        price_label += " · relevé le " + short_date(date)
+    elif price and not measured and "estimé" not in price:
+        price_label += " (non vérifié)"
+    meta = ", ".join(cuisine_labels(it)) or "Cuisine non renseignée"
     where = address_line(it) or (it["_loc"][1] if it["_loc"] else DEP_NAME[it["dep"]])
     hrs = hours_summary(it.get("_week")) if it.get("_week") else ""
     return ('<li class="card"><a class="card-name" href="%s">%s</a><p class="card-meta">%s</p>%s'
-            '<p class="card-line">%s<span>%s</span></p>%s%s</li>') % (
+            '<p class="card-line">%s<span>%s</span></p>%s%s<p class="card-price">%s</p>'
+            '<p class="card-census">%s</p></li>') % (
         e(site.href(it["_page"])), e(it["name"]), e(meta),
         (('<p class="card-note">%s</p>' % e(it["note"])) if it.get("note") else "") + (('<p class="card-note">%s</p>' % e(extra(it))) if extra and extra(it) else ""), icon("pin"), e(where),
-        ('<p class="card-line">%s<span>%s</span></p>' % (icon("clock"), e(hrs))) if hrs else "", badges(it))
+        ('<p class="card-line">%s<span>%s</span></p>' % (icon("clock"), e(hrs))) if hrs else '<p class="card-line">Horaires non renseignés</p>',
+        badges(it), e(price_label), e(census_text(it)))
 
 
 def cards(site, items, extra=None):
@@ -1001,9 +1028,10 @@ def restaurant_page(site, it, nearby, ctx):
     where_a = a_loc(where_name) if loc else DEP_IN[it["dep"]]
     kinds = cuisine_labels(it)
     label = it["name"] + ((" (%s)" % it["_suffix"]) if it.get("_suffix") else "")
-    title = "%s — %s halal %s | Tayyib" % (label, kind_of(it), where_a)
-    desc = "%s, %s halal%s %s. Adresse, horaires, services et information halal." % (
-        it["name"], kind_of(it), (" (%s)" % ", ".join(kinds).lower()) if kinds and kinds != ["Autre"] else "", where_a)
+    title = "%s — %s %s, statut halal : %s | Tayyib" % (label, kind_of(it), where_a, LEVEL.get(it.get("halal"), LEVEL["non_verifie"]))
+    desc = "%s, %s%s %s. Statut halal : %s. Consultez les informations disponibles et leurs sources." % (
+        it["name"], kind_of(it), (" (%s)" % ", ".join(kinds).lower()) if kinds and kinds != ["Autre"] else "", where_a,
+        LEVEL.get(it.get("halal"), LEVEL["non_verifie"]))
     addr = address_line(it)
     route = "https://www.google.com/maps/dir/?api=1&destination=%s,%s" % (it["lat"], it["lon"])
     actions = ['<a class="act act-primary" href="%s" target="_blank" rel="noopener">%s<span>Itinéraire</span></a>' % (e(route), icon("route"))]
@@ -1337,8 +1365,24 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
     if "hero2" in photos:
         hero_imgs += img_tag(photos["hero2"], 300, 300, "h-inset", eager=True)
 
-    cheap, week = weekly_cheap(items)
-    cheap_html = ordered_cards(site, [it for _c, it in cheap]) if cheap else ""
+    # Mise en avant : uniquement des statuts déclarés/vérifiés avec une source datée.
+    documented = [it for it in items if it.get("recensementDate") and it.get("src")
+                  and it.get("halal") in ("declare", "certification", "fournisseurs")]
+    documented.sort(key=lambda it: (not price_info(it)[1], not bool(it.get("addr")), it["name"].lower()))
+    featured, seen = [], set()
+    for it in documented:
+        key = re.split(r"\s*[-–·]\s*", it["name"].lower())[0]
+        if key not in seen:
+            featured.append(it)
+            seen.add(key)
+        if len(featured) >= 6:
+            break
+    priced = [it for it in documented if price_info(it)[1]]
+    priced_html = ordered_cards(site, priced[:6]) if priced else '<p class="hint">Aucun prix sourcé disponible pour cette sélection.</p>'
+    categories = "".join('<li><a href="%s"><strong>%s</strong><span>%d adresses · %d recensées</span></a></li>' %
+        (e(site.href(cuisine_pages[c])), e(CUISINES[c][1]), len(by_cuisine[c]),
+         sum(bool(it.get("recensementDate") and it.get("src")) for it in by_cuisine[c]))
+        for c in order[:16])
     ev_html = ""
     for ev in (events or {}).values():
         if event_active(ev) is False:
@@ -1364,6 +1408,13 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
   <div class="hero-art" aria-hidden="true">{hero_imgs}</div>
 </section>
 <nav class="h-sec" aria-label="Raccourcis">{shortcuts}</nav>
+{coverage}
+<section class="h-sec" aria-labelledby="h-documented">
+  <div class="h-head"><div><p class="kicker">Sources consultées</p><h2 id="h-documented">Adresses à explorer</h2></div>
+  <a class="lnk" href="{base}carte/?statut=declare,certification,fournisseurs&amp;vue=liste">Voir les statuts déclarés ou vérifiés</a></div>
+  <p class="h-intro">Sélection avec source et date de consultation. Une déclaration du restaurateur ne remplace pas un certificat.</p>
+  {featured}
+</section>
 
 <section class="h-sec omq-card" aria-labelledby="h-omq">
   <div><p class="kicker">Vous hésitez ?</p><h2 id="h-omq">On mange quoi ?</h2><p>Cinq questions, une adresse, et la raison du choix.</p></div>
@@ -1372,13 +1423,8 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
 
 <section class="h-sec" aria-labelledby="h-monde">
   <div class="h-head"><div><p class="kicker">Découvrir</p><h2 id="h-monde">Par cuisine ou par plat</h2></div><a class="lnk" href="{base}decouvrir/">Tout découvrir</a></div>
-  {monde_tiles}
-  <p class="chips">{dish_chips}</p>
-</section>
-
-<section class="h-sec" aria-labelledby="h-tables">
-  <div class="h-head"><div><p class="kicker">À table</p><h2 id="h-tables">Tables à découvrir</h2></div><div class="h-links">{table_links}</div></div>
-  <ul class="tcards">{tables}</ul>
+  <ul class="category-grid">{categories}</ul>
+  <p class="hint">Une catégorie décrit la cuisine, pas une preuve halal. Le nombre recensé indique les sources déjà consultées.</p>
 </section>
 
 <section class="h-sec" aria-labelledby="h-occ">
@@ -1395,9 +1441,9 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
 </section>
 
 <section class="h-sec" aria-labelledby="h-cheap">
-  <div class="h-head"><div><p class="kicker">Semaine {week}</p><h2 id="h-cheap">Petits prix de la semaine</h2></div></div>
-  <p class="h-intro">Six adresses à petit budget, une par type de cuisine, renouvelées chaque lundi. Prix estimé (moins de 15 €), à confirmer sur place.</p>
-  {cheap}
+  <div class="h-head"><div><p class="kicker">Cartes et tarifs datés</p><h2 id="h-cheap">Prix relevés</h2></div><a class="lnk" href="{base}budget/">Explorer les budgets</a></div>
+  <p class="h-intro">Prix de plats ou menus réellement relevés. Un tarif de plat ne garantit pas le budget d’un repas complet.</p>
+  {priced}
 </section>
 {recent}
 <section class="h-sec halal-info" aria-labelledby="h-halal">
@@ -1408,10 +1454,9 @@ def home_page(site, items, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_ite
 <script id="home-data" type="application/json">{hd}</script>""".format(
         events=ev_html, ad1=ad_slot(site), n=n, base=e(site.base), search=usearch_form(site, hero=True, fid="h"),
         hero_imgs=hero_imgs, shortcuts=shortcuts_html(site, sel_pages), dice=icon("dice"), locate_icon=icon("locate"),
-        monde_tiles=photo_tiles(site, (monde_tiles[:4] + street_tiles[:4]), by_cuisine, cuisine_pages, photos, 260, 180, "t-street"),
-        dish_chips="".join('<a class="chip" href="%s?q=%s">%s</a>' % (e(site.href("plats/")), e(urllib.parse.quote(d)), e(d)) for d in POPULAR_DISHES[:10]),
-        table_links="".join(table_links), tables="".join(table_card(site, it) for it in tables[:4]),
-        occasions=occasions_html(site, sel_pages, events), week=week, cheap=cheap_html,
+        coverage=coverage_html(site, items), categories=categories,
+        featured=ordered_cards(site, featured) if featured else '<p class="hint">Aucune fiche avec déclaration datée pour le moment.</p>',
+        priced=priced_html, occasions=occasions_html(site, sel_pages, events),
         recent=('<section class="h-sec" aria-labelledby="h-new"><div class="h-head"><div><p class="kicker">Nouveautés</p><h2 id="h-new">Récemment</h2></div><a class="lnk" href="%s">Mes nouveautés</a></div><ul class="alist">%s</ul></section>' % (
             e(site.href("nouveautes/")), "".join(change_line(c, by_id_, site) for c in recent))) if recent else "",
         levels="".join('<li><span class="lvl lvl-%s">%s</span></li>' % (lv, e(LEVEL_LONG[lv])) for lv in LEVELS),
@@ -1824,7 +1869,7 @@ def budget_page(site):
 
 def plats_page(site):
     chips = "".join('<button type="button" class="chip" data-dish="%s">%s</button>' % (e(d), e(d)) for d in POPULAR_DISHES)
-    body = tool_head("Recherche par plat", "Envie d’un plat précis ?", "Ramen, entrecôte, couscous, raclette… Tapez un plat : Tayyib cherche les restaurants qui le proposent vraiment.") + """
+    body = tool_head("Recherche par plat", "Envie d’un plat précis ?", "Recherchez un plat : les résultats distinguent les plats relevés sur une carte et les indications de spécialités ou d’OpenStreetMap. Les menus sont encore peu documentés.") + """
 <form class="tool-form tf-search" id="plat" role="search">
   <label class="sr" for="platQ">Plat recherché</label>
   <input id="platQ" name="q" type="search" placeholder="Ex. : entrecôte, ramen, bœuf bourguignon…" autocomplete="off" enterkeyhint="search">
@@ -2177,7 +2222,7 @@ def admin_page(site, all_items, changes, today=None):
 
 def tools_section(site, sel_pages, events):
     cards_ = [("on-mange-quoi/", "dice", "On mange quoi ?", "Une idée selon vos envies"),
-              ("budget/", "euro", "Selon mon budget", "De moins de 10 € à plus de 50 €"),
+              ("budget/", "euro", "Selon mon budget", "Prix relevés et estimations distincts"),
               ("plats/", "search", "Chercher un plat", "Ramen, entrecôte, couscous…"),
               ("comparer/", "scale", "Comparer", "Jusqu’à 4 restaurants"),
               ("alertes/", "bell", "Mes alertes", "Nouvelles adresses et offres")]
@@ -2327,7 +2372,7 @@ def occasions_html(site, sel_pages, events):
 
 def shortcuts_html(site, sel_pages):
     sc = [("Autour de moi", "carte/?pres=1", "locate"), ("Ouverts maintenant", "carte/?ouvert=1", "clock"),
-          ("Halal vérifié", "carte/?statut=verifie", "star"), ("Petit budget", "budget/?t=0-15", "euro"),
+          ("Statuts halal", "transparence/", "star"), ("Petit budget", "budget/?t=0-15", "euro"),
           ("Sans alcool confirmé", "recherche/?q=sans+alcool", "heart"),
           ("En famille", sel_pages.get("en-famille") or "on-mange-quoi/", "family")]
     return '<ul class="shortcuts">%s</ul>' % "".join(
@@ -2347,8 +2392,9 @@ def decouvrir_page(site, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items
     paris = sorted([k for k in loc_pages if k.startswith("paris-")], key=paris_sort)
     villes = sorted([k for k in loc_pages if not k.startswith("paris-")], key=lambda k: slugify(loc_name[k]))
     shops = [(KINDS[k][1], site.href(path), shop_count(n)) for k, (path, n) in (kind_pages or {}).items()]
-    body = tool_head("Découvrir", "Découvrir", "Par plat, par cuisine, par budget, en famille, selon l’occasion : toutes les façons de trouver où manger.") + \
-        usearch_form(site, fid="d") + """
+    all_restaurants = {it["id"]: it for its in by_loc.values() for it in its}
+    body = tool_head("Découvrir", "Découvrir", "Par cuisine, quartier et budget. Vérifiez le statut halal et la disponibilité des informations avant de choisir.") + \
+        usearch_form(site, fid="d") + coverage_html(site, list(all_restaurants.values())) + """
 <section class="p-sec" aria-labelledby="d-plats"><h2 id="d-plats">Par plat</h2><p class="chips">{dish_chips}</p>
 <p><a class="lnk" href="{plats}">Chercher un autre plat</a> · {nplats} plats reconnus, avec leurs synonymes</p></section>
 <section class="p-sec" aria-labelledby="d-monde"><h2 id="d-monde">Cuisines du monde</h2>{monde}</section>

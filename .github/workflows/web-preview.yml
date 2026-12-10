@@ -1,0 +1,28 @@
+name: Site test V2.10 (web uniquement)
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Construire le site test avec les données réelles
+        run: bash scripts/build_preview.sh dist-test/Tayyib
+      - name: Instructions de consultation
+        run: |
+          printf '%s\n' 'Décompresser cette archive. Dans le dossier contenant Tayyib, lancer python3 -m http.server 8799 --bind 127.0.0.1 puis ouvrir http://127.0.0.1:8799/Tayyib/ dans un navigateur. Préversion non publiée ; mentions légales incomplètes ; aucun service facultatif activé.' > dist-test/LIRE-MOI.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tayyib-site-test-v2-10
+          path: dist-test/
+          if-no-files-found: error
+          retention-days: 14

@@ -68,3 +68,9 @@ Rien n'est publié tant que le propriétaire n'a pas coché cette liste et fusio
 - Les services publicitaires, statistiques, dons, Google Places et formulaire externe restent désactivés et verrouillés. La monétisation n'est pas un préalable au lancement gratuit. Voir [MONETISATION_PREPARATION.md](MONETISATION_PREPARATION.md).
 - La décision de publier le site web et celle de publier un APK signé sont indépendantes. Variables de production opt-in distinctes, à définir par le propriétaire seulement après validation. Aucun changement de variable, protection ou secret GitHub dans V2.9.
 - Effectuer [RECETTE_V2_9.md](RECETTE_V2_9.md) sur appareils réels. Le contrôle automatisé ne remplace ni cette recette ni la validation juridique. La cible carte ≥90 demeure ouverte : ne pas déclarer l'objectif 9/10 atteint, ni valider silencieusement une dérogation.
+
+
+## V2.10 — site web prioritaire
+- Le propriétaire a recentré Tayyib sur le site, sur mobile et ordinateur. APK hors périmètre de recette et des critères qualité ; compilations debug sur demande manuelle uniquement. Code Android conservé.
+- Préversion distincte du site public : voir [SITE_TEST_V2_10.md](SITE_TEST_V2_10.md). Aucune publication production, aucun changement DNS ou compte sans décision explicite.
+- Les rubriques à couverture faible restent identifiées. Déclaration du restaurateur, certification vérifiée et simple consultation ne sont jamais confondues. Continuer le recensement des 396 adresses et la validation visuelle avant la V3.

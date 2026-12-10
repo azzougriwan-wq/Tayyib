@@ -1,15 +1,7 @@
 name: Android — compilation de recette (PR)
 # APK debug uniquement. Pas de release, pas de signature de production, pas de déploiement.
 on:
-  pull_request:
-    paths:
-      - 'www/**'
-      - 'scripts/build_web.sh'
-      - 'scripts/patch_android.py'
-      - 'resources/**'
-      - 'package.json'
-      - 'capacitor.config.json'
-      - '.github/workflows/android-recette.yml'
+  # Suspendre les compilations automatiques : APK hors périmètre web.
   workflow_dispatch:
 permissions:
   contents: read

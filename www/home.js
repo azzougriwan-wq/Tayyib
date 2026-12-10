@@ -62,10 +62,16 @@
     var meta = (it.cuisines || []).filter(function (c) { return c !== 'autre'; })
       .map(function (c) { return D.short[c] || c; }).join(', ');
     var where = it.addr ? it.addr + (it.loc ? ', ' + it.loc : '') : (it.loc || '');
+    var levels = { certification: 'Certification vérifiée', fournisseurs: 'Fournisseurs vérifiés', declare: 'Halal déclaré', partiel: 'Halal partiel', non_verifie: 'Non vérifié', contradictoire: 'Informations contradictoires' };
+    var lv = window.TayyibHalal ? window.TayyibHalal.current(it) : 'non_verifie';
+    if (!levels[lv]) lv = 'non_verifie';
+    var census = it.recensementDate ? 'Source consultée le ' + it.recensementDate.split('-').reverse().join('/') : 'Recensement documentaire non renseigné';
     return '<li class="card"><a class="card-name" href="' + esc(BASE + it.page) + '">' + esc(it.name) + '</a>' +
       (meta ? '<p class="card-meta">' + esc(meta) + '</p>' : '') +
       '<p class="card-line"><span>' + esc(where) + (o.d != null ? ' · <strong>' + fmtDist(o.d) + '</strong>' : '') + '</span></p>' +
-      '<p class="card-open"><span class="dot"></span>' + esc(until) + '</p></li>';
+      '<p class="card-open"><span class="dot"></span>' + esc(until) + ' · selon les horaires renseignés</p>' +
+      '<div class="tags"><span class="lvl lvl-' + esc(lv) + '">' + esc(levels[lv]) + '</span></div>' +
+      '<p class="card-census">' + esc(census) + '</p></li>';
   }
 
   function renderOpen() {

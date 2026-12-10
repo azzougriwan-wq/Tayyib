@@ -548,3 +548,15 @@ def test_map_core_failure_restores_list(ctx, server):
     p.wait_for_selector("#list [data-open]", timeout=15000)
     assert p.locator("#viewList").get_attribute("aria-pressed") == "true"
     assert not ctx._errors, ctx._errors[:3]
+
+
+def test_web_home_transparency_and_categories(ctx, server):
+    p = open_page(ctx, server, "")
+    assert p.locator(".quality-grid > div").count() == 4
+    assert p.locator(".quality-panel").is_visible()
+    assert p.locator(".category-grid a").count() > 0
+    assert "recensées" in p.locator(".category-grid").inner_text()
+    assert p.locator("#h-documented").is_visible()
+    assert p.locator("#h-cheap").inner_text() == "Prix relevés"
+    assert not p.locator('a[href*="/releases/download/android/"]').count()
+    assert not ctx._errors, ctx._errors[:3]

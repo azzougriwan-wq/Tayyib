@@ -252,6 +252,7 @@
     var lines = [];
     lines.push('<p class="card-meta">' + esc([labels(it, M).join(', '), it.loc].filter(Boolean).join(' · ')) + '</p>');
     if (opts.extra) lines.push(opts.extra);
+    lines.push('<p class="card-census">' + esc(it.recensementDate ? 'Source consultée le ' + frDate(it.recensementDate) : 'Recensement documentaire non renseigné') + '</p>');
     lines.push('<p class="card-line"><span>' + (p ? esc(p.txt) + (p.ver ? ' <em class="pv">relevé' + (p.date ? ' le ' + esc(frDate(p.date)) : '') + '</em>' : '') : 'Prix non renseigné') + '</span></p>');
     lines.push('<p class="card-line"><span class="' + (os && os.open ? 'st-open' : '') + '">' + esc(openTxt(it)) + '</span>' + (d != null ? '<span class="dist">' + distTxt(d) + '</span>' : '') + '</p>');
     var tags = [lvlBadge(it, M)];

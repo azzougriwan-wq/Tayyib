@@ -490,3 +490,22 @@ a.chip { text-decoration: none; color: var(--ink); }
 #cmpKeep { display: inline-block; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start; min-height: 24px; }
 #cmpResult .cmp-wrap { position: relative; inline-size: 100%; min-inline-size: 0; contain: inline-size; }
 #cmpResult .cmp .lvl { white-space: normal; overflow-wrap: anywhere; }
+
+/* V2.10 : contenu éditorial visible, présentation homogène, catégories indépendantes des photos. */
+.quality-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: clamp(16px,3vw,26px); display:grid; gap:14px; }
+.quality-panel h2 { margin:0; font-size:clamp(20px,3vw,26px); line-height:1.2; }
+.quality-panel p { margin:0; font-size:14px; color:var(--muted); }
+.quality-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.quality-grid > div { background:var(--surface-2); padding:12px; border-radius:12px; min-width:0; display:grid; gap:5px; }
+.quality-grid strong { font-size:clamp(24px,4vw,36px); color:var(--brand-ink); line-height:1.1; }
+.quality-grid span { font-size:13px; overflow-wrap:anywhere; }
+.category-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.category-grid a { min-height:72px; display:grid; align-content:center; gap:5px; border:1px solid var(--line); border-radius:var(--r-card); padding:12px; background:var(--surface); color:var(--ink); text-decoration:none; overflow-wrap:anywhere; }
+.category-grid a:hover { border-color:var(--accent); }
+.category-grid span { font-size:12px; color:var(--muted); }
+.card .card-price { margin:3px 0 0; font-size:14px; font-weight:600; overflow-wrap:anywhere; }
+.card .card-census { margin:0; color:var(--muted); font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+@media (min-width:760px) { .quality-grid,.category-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (max-width:380px) { .category-grid a,.quality-grid > div { padding:9px; } }
+.hero-v2 .hero-art:empty { display:none; }
+.hero-v2:has(.hero-art:empty) { grid-template-columns:minmax(0,1fr); }
