@@ -26,7 +26,8 @@ concurrency:
 
 jobs:
   apk:
-    if: github.ref == 'refs/heads/main'
+    # Indépendant de la publication web et de toute monétisation.
+    if: github.ref == 'refs/heads/main' && vars.TAYYIB_ANDROID_RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

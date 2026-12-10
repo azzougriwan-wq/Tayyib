@@ -29,7 +29,8 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    # Opt-in du propriétaire après recette du lancement gratuit.
+    if: github.ref == 'refs/heads/main' && vars.TAYYIB_WEB_RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write   # enregistrer la liste mise à jour et le cache de géocodage

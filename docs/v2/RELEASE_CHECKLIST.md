@@ -21,13 +21,13 @@ Rien n'est publié tant que le propriétaire n'a pas coché cette liste et fusio
 ## 3. Contrôles manuels (15 minutes)
 
 - [ ] Ouvrir l'accueil, la carte, une fiche, « On mange quoi ? », le budget, le comparateur, Contribuer sur un téléphone réel (Android et iPhone si possible).
-- [ ] Vérifier la fiche d'une adresse certifiée : organisme, référence, date de fin, périmètre, source.
+- [ ] Vérifier une fiche déclarée et une fiche partielle réelle : sources, dates, périmètres et tarifs. Pour le parcours certification, utiliser une fiche synthétique de recette uniquement tant qu'aucun certificat nominatif réel n'est vérifié. Ne pas inventer une certification.
 - [ ] Mode avion après une première visite : la carte et les fiches déjà vues s'ouvrent, un message clair s'affiche sinon.
 - [ ] Navigation privée Safari : bandeau « Mode temporaire » si le stockage est refusé.
 
 ## 4. Publication
 
-1. Fusionner la demande de fusion dans `main` (action du propriétaire).
+1. Après recette et décision explicite de lancement, fusionner la demande de fusion dans `main` (action du propriétaire). Les variables GitHub `TAYYIB_WEB_RELEASE_ENABLED` et `TAYYIB_ANDROID_RELEASE_ENABLED` doivent être explicitement mises à `true` pour autoriser respectivement les workflows de production ; sinon aucun des deux ne s'exécute. Le propriétaire choisit le moment d'activer chacune puis déclenche le workflow correspondant. Ces variables ne sont pas définies par V2.9.
 2. Le workflow « Site et liste des restaurants » se lance : tests → mise à jour de la liste → génération → `check_site.py` → déploiement GitHub Pages.
 3. Si une étape échoue, **rien n'est déployé** : la version précédente reste en ligne.
 4. Vérifier la page publiée, puis `robots.txt` et `sitemap.xml`.
@@ -61,3 +61,10 @@ Rien n'est publié tant que le propriétaire n'a pas coché cette liste et fusio
 - [ ] Confirmer la compatibilité de l'hébergeur avec le modèle économique AVANT la V3.0. Les conditions GitHub Pages limitent l'usage pour une entreprise en ligne ou les sites principalement transactionnels. Une monétisation éditoriale n'est pas assimilée automatiquement à une interdiction ; vérifier le cas précis, ou migrer vers un hébergement compatible. https://docs.github.com/fr/pages/getting-started-with-github-pages/github-pages-limits
 - [ ] Compléter la base éditoriale avec des preuves réelles, datées, sourcées et périmètre explicite. Aucun statut ni prix inventé. Voir CONTRE_AUDIT_V2_6.md.
 - [ ] Les workflows web et APK de production sont limités à main, même lors d'un déclenchement manuel. Les verrous documentaires demeurent. Le propriétaire doit néanmoins autoriser la mise en production après recette.
+
+
+## V2.9 — lancement gratuit, monétisation différée
+
+- Les services publicitaires, statistiques, dons, Google Places et formulaire externe restent désactivés et verrouillés. La monétisation n'est pas un préalable au lancement gratuit. Voir [MONETISATION_PREPARATION.md](MONETISATION_PREPARATION.md).
+- La décision de publier le site web et celle de publier un APK signé sont indépendantes. Variables de production opt-in distinctes, à définir par le propriétaire seulement après validation. Aucun changement de variable, protection ou secret GitHub dans V2.9.
+- Effectuer [RECETTE_V2_9.md](RECETTE_V2_9.md) sur appareils réels. Le contrôle automatisé ne remplace ni cette recette ni la validation juridique. La cible carte ≥90 demeure ouverte : ne pas déclarer l'objectif 9/10 atteint, ni valider silencieusement une dérogation.

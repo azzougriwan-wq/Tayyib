@@ -537,6 +537,13 @@ def write_list(args, previous, items, online):
         "license": "ODbL 1.0 — © les contributeurs OpenStreetMap",
         "items": items,
     }
+    # Dernier recensement documentaire effectivement présent, jamais la date
+    # du passage automatique. Une correction retirée ne laisse pas une date fictive.
+    editorial_dates = [it["recensementDate"] for it in items
+                       if halal_rules.is_date(it.get("recensementDate"))
+                       and it["recensementDate"] <= dt.date.today().isoformat()]
+    if editorial_dates:
+        out["editorialUpdated"] = max(editorial_dates)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

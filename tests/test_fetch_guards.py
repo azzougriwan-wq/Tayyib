@@ -68,6 +68,23 @@ try:
     r = subprocess.run(FETCH + ["--refresh", "--out", out, "--overrides", ov, "--raw", raw], capture_output=True, text=True)
     got = next(x for x in json.load(open(out))["items"] if x["id"] == rid)
     assert got["halal"] != "fournisseurs" and "src" not in got or got.get("src") != "factures vues", got
+    # 8. Recensement : la date documentaire reste stable à travers les passages,
+    # ne devient pas la date du robot et disparaît si la correction est retirée.
+    old_date = "2024-06-15"
+    json.dump({"edit": {rid: {"halal": "declare", "src": "https://example.org/restaurant",
+                               "recensementDate": old_date, "recensementNote": "Déclaration de recette"}}}, open(ov, "w"))
+    r = subprocess.run(FETCH + ["--refresh", "--out", out, "--overrides", ov, "--raw", raw], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-300:]
+    first = json.load(open(out))
+    assert first.get("editorialUpdated") == old_date, first.get("editorialUpdated")
+    r = subprocess.run(FETCH + ["--refresh", "--out", out, "--overrides", ov, "--raw", raw], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-300:]
+    second = json.load(open(out))
+    assert second.get("editorialUpdated") == old_date and second["updated"] == first["updated"], second.get("editorialUpdated")
+    json.dump({}, open(ov, "w"))
+    r = subprocess.run(FETCH + ["--refresh", "--out", out, "--overrides", ov, "--raw", raw], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-300:]
+    assert "editorialUpdated" not in json.load(open(out))
 finally:
     shutil.rmtree(tmp)
 print("fetch_osm : liste vide refusée, panne Overpass sans perte, chute anormale bloquée, passage quotidien OK")
