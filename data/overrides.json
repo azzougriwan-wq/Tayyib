@@ -11,15 +11,80 @@
       "price": "gt30",
       "note": "Cuisine française gastronomique dans un cadre feutré, à deux pas des Champs-Élysées.",
       "src": "https://www.restaurantleconfidentiel.fr/",
-      "srcName": "site du restaurant",
-      "halal": "declare"
+      "srcName": "Site officiel du restaurateur",
+      "halal": "declare",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le restaurateur annonce une cuisine entièrement halal. Prix des plats principaux relevés sur sa carte en ligne ; le coût d'un repas complet n'est pas calculé.",
+      "passport": {
+        "perimetre": {
+          "v": "integral",
+          "by": "restaurateur",
+          "src": "https://www.restaurantleconfidentiel.fr/",
+          "date": "2026-12-10"
+        }
+      },
+      "dishes": [
+        {
+          "name": "Bœuf façon tigre qui pleure",
+          "price": 30
+        },
+        {
+          "name": "Filet de bœuf",
+          "price": 37
+        },
+        {
+          "name": "Souris d’agneau",
+          "price": 29
+        },
+        {
+          "name": "Entrecôte Black Angus",
+          "price": 37
+        },
+        {
+          "name": "Poulet croustillant à l’italienne",
+          "price": 27
+        },
+        {
+          "name": "Filet de poulet miel-balsamique",
+          "price": 25
+        },
+        {
+          "name": "Burger du chef",
+          "price": 24
+        },
+        {
+          "name": "Saumon miso",
+          "price": 29
+        },
+        {
+          "name": "Duo de bar",
+          "price": 30
+        },
+        {
+          "name": "Faux-filet Le Relais du Confidentiel",
+          "price": 30
+        },
+        {
+          "name": "Fusilli au poulet",
+          "price": 23
+        }
+      ],
+      "menuDate": "2026-12-10",
+      "menuSrc": "https://www.restaurantleconfidentiel.fr/menu",
+      "menuBy": "restaurateur",
+      "menuScope": "Plats principaux de la carte consultée, hors suppléments. Prix susceptibles d’évoluer."
     },
     "n6655614255": {
       "cuisines": [
         "indienne"
       ],
-      "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/",
-      "srcName": "Le Bonbon"
+      "src": "https://www.yasminhalalrestoparis.fr/",
+      "srcName": "Site officiel du restaurateur",
+      "halal": "non_verifie",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site identifie l'adresse 71–73 passage Brady, mais ne formule pas de déclaration halal explicite dans la page consultée. Le nom de domaine ne constitue pas une preuve.",
+      "addr": "71-73 Passage Brady",
+      "cp": "75010"
     },
     "n2847602303": {
       "cuisines": [
@@ -31,6 +96,451 @@
     "n3390831489": {
       "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/",
       "srcName": "Le Bonbon"
+    },
+    "n10002137296": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/montfermeil-dame-des-anges/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Montfermeil Dame des Anges : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n10603366997": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/paris-18/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Paris La Chapelle : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n11862632311": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/paris-19/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Paris Crimée : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n13860645182": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/les-lilas/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Les Lilas : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n14356228278": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/champigny-sur-marne/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Champigny-sur-Marne : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n2191750645": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/kremlin-bicetre/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Le Kremlin-Bicêtre : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n3048851406": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/ivry-sur-seine/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Ivry-sur-Seine : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n3281892465": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/saint-ouen-avenue-michelet/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Saint-Ouen avenue Michelet : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n3409192659": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/paris-avenue-clichy/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Paris avenue de Clichy : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n3632709393": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/burger-boulogne-billancourt/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Boulogne-Billancourt : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n3635439666": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/paris-chatelet/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Paris Châtelet : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n5908272637": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/villemomble-gagny/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Villemomble/Gagny : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n8302997749": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/montrouge-malakoff/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Montrouge/Malakoff : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n9373875806": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/clichy-jean-jaures/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Clichy Jean Jaurès : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n9666084617": {
+      "halal": "declare",
+      "src": "https://restaurants.chickenstreet.fr/burger-noisy-le-sec/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Page officielle de Noisy-le-Sec Jean Jaurès : l'enseigne présente cet établissement comme halal. Aucun certificat de cet établissement ni détail complet du périmètre consulté."
+    },
+    "n1180738772": {
+      "halal": "declare",
+      "src": "https://www.quick.fr/restaurants/saint-denis-cv",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La fiche officielle indique que les viandes de ce restaurant sont certifiées par l'ARGML. Certificat nominatif, échéance et périmètre complet non consultés.",
+      "city": "Saint-Denis",
+      "addr": "62 Rue de la République",
+      "cp": "93200",
+      "passport": {
+        "certBody": {
+          "v": "ARGML (annoncé par Quick)",
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/saint-denis-cv",
+          "date": "2026-12-10"
+        }
+      },
+      "family": {
+        "pmr": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/saint-denis-cv",
+          "date": "2026-12-10"
+        }
+      }
+    },
+    "n14140957145": {
+      "halal": "declare",
+      "src": "https://www.quick.fr/restaurants/paris-barbes",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La fiche officielle indique que les viandes de ce restaurant sont certifiées par l'ARGML. Certificat nominatif, échéance et périmètre complet non consultés.",
+      "city": "Paris",
+      "addr": "1-3 Rue de Clignancourt",
+      "cp": "75018",
+      "passport": {
+        "certBody": {
+          "v": "ARGML (annoncé par Quick)",
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/paris-barbes",
+          "date": "2026-12-10"
+        }
+      },
+      "family": {
+        "tableLanger": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/paris-barbes",
+          "date": "2026-12-10"
+        }
+      }
+    },
+    "n2299895366": {
+      "halal": "declare",
+      "src": "https://www.quick.fr/restaurants/aulnay-cc",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La fiche officielle indique que les viandes de ce restaurant sont certifiées par l'ARGML. Certificat nominatif, échéance et périmètre complet non consultés.",
+      "city": "Aulnay-sous-Bois",
+      "addr": "Centre commercial Parinor, Le Haut de Galy",
+      "passport": {
+        "certBody": {
+          "v": "ARGML (annoncé par Quick)",
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/aulnay-cc",
+          "date": "2026-12-10"
+        }
+      },
+      "family": {
+        "jeux": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/aulnay-cc",
+          "date": "2026-12-10"
+        },
+        "tableLanger": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/aulnay-cc",
+          "date": "2026-12-10"
+        },
+        "pmr": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/aulnay-cc",
+          "date": "2026-12-10"
+        }
+      }
+    },
+    "n2301673907": {
+      "halal": "declare",
+      "src": "https://www.quick.fr/restaurants/beausevran",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La fiche officielle indique que les viandes de ce restaurant sont certifiées par l'ARGML. Certificat nominatif, échéance et périmètre complet non consultés.",
+      "city": "Sevran",
+      "addr": "Centre commercial Beausevran, porte 1",
+      "cp": "93270",
+      "passport": {
+        "certBody": {
+          "v": "ARGML (annoncé par Quick)",
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/beausevran",
+          "date": "2026-12-10"
+        }
+      },
+      "family": {
+        "jeux": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/beausevran",
+          "date": "2026-12-10"
+        },
+        "parking": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/beausevran",
+          "date": "2026-12-10"
+        },
+        "tableLanger": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/beausevran",
+          "date": "2026-12-10"
+        },
+        "pmr": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/beausevran",
+          "date": "2026-12-10"
+        }
+      }
+    },
+    "n4596867490": {
+      "halal": "declare",
+      "src": "https://www.quick.fr/restaurants/la-courneuve-2",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La fiche officielle indique que les viandes de ce restaurant sont certifiées par l'ARGML. Certificat nominatif, échéance et périmètre complet non consultés.",
+      "city": "La Courneuve",
+      "addr": "Impasse Bloch Praeger",
+      "cp": "93120",
+      "passport": {
+        "certBody": {
+          "v": "ARGML (annoncé par Quick)",
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/la-courneuve-2",
+          "date": "2026-12-10"
+        }
+      },
+      "family": {
+        "jeux": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/la-courneuve-2",
+          "date": "2026-12-10"
+        },
+        "parking": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/la-courneuve-2",
+          "date": "2026-12-10"
+        },
+        "tableLanger": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/la-courneuve-2",
+          "date": "2026-12-10"
+        },
+        "pmr": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.quick.fr/restaurants/la-courneuve-2",
+          "date": "2026-12-10"
+        }
+      }
+    },
+    "n10047018582": {
+      "halal": "declare",
+      "src": "https://restaurants.master-poulet.fr/fr/restaurant-poulet-grille/rue-mirabeau-ivry-sur-seine/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La fiche de cette rôtisserie annonce des viandes certifiées halal. Organisme et justificatif nominatif non consultés.",
+      "city": "Ivry-sur-Seine",
+      "cp": "94200",
+      "takeaway": true,
+      "delivery": true
+    },
+    "n11262965037": {
+      "halal": "declare",
+      "src": "https://restaurants.master-poulet.fr/fr/restaurant-poulet-grille/boulevard-maxime-gorki-villejuif/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La fiche de cette rôtisserie annonce des viandes certifiées halal. Organisme et justificatif nominatif non consultés.",
+      "city": "Villejuif",
+      "cp": "94800",
+      "takeaway": true,
+      "delivery": true
+    },
+    "n13860645178": {
+      "halal": "declare",
+      "src": "https://restaurants.master-poulet.fr/fr/restaurant-poulet-grille/bd-de-la-liberte-les-lilas/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La fiche de cette rôtisserie annonce des viandes certifiées halal. Organisme et justificatif nominatif non consultés.",
+      "city": "Les Lilas",
+      "cp": "93260",
+      "takeaway": true,
+      "delivery": true
+    },
+    "n8041219575": {
+      "halal": "declare",
+      "src": "https://www.butcher-square.fr/butcher-square-cachan",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le restaurant annonce une cuisine entièrement halal. Justificatifs non consultés.",
+      "city": "Cachan",
+      "cp": "94230",
+      "passport": {
+        "perimetre": {
+          "v": "integral",
+          "by": "restaurateur",
+          "src": "https://www.butcher-square.fr/butcher-square-cachan",
+          "date": "2026-12-10"
+        }
+      }
+    },
+    "n14403209819": {
+      "halal": "declare",
+      "src": "https://www.caravana.fr/restaurant-choisy-le-roi-caravana",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "L'établissement annonce une carte halal. Organisme et certificat non consultés.",
+      "passport": {
+        "perimetre": {
+          "v": "integral",
+          "by": "restaurateur",
+          "src": "https://www.caravana.fr/restaurant-choisy-le-roi-caravana",
+          "date": "2026-12-10"
+        }
+      },
+      "terrace": true,
+      "takeaway": true,
+      "delivery": true
+    },
+    "w1146056471": {
+      "halal": "declare",
+      "src": "https://restaurants.o-tacos.com/france/ile-de-france/val-de-marne/alfortville/alfortville-dolet",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La page de ce restaurant annonce des viandes certifiées halal. Aucun certificat nominatif ni périmètre complet consulté.",
+      "city": "Alfortville"
+    },
+    "n6577033200": {
+      "halal": "declare",
+      "src": "https://www.surpriz.paris/pages/story",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "L'enseigne annonce une viande halal et liste l'adresse d'Oberkampf. Le reste de la carte et les justificatifs ne sont pas établis."
+    },
+    "n12788057612": {
+      "halal": "declare",
+      "src": "https://www.thefork.fr/restaurant/casa-rosa-r829797?cc=24751-923",
+      "srcName": "Réponse du restaurateur sur TheFork",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Réponse publique du restaurant sur TheFork : cuisine entièrement halal et sans alcool. Aucun certificat consulté. Sélection de prix relevée sur la carte officielle.",
+      "passport": {
+        "perimetre": {
+          "v": "integral",
+          "by": "restaurateur",
+          "src": "https://www.thefork.fr/restaurant/casa-rosa-r829797?cc=24751-923",
+          "date": "2026-12-10"
+        },
+        "alcohol": {
+          "v": false,
+          "by": "restaurateur",
+          "src": "https://www.thefork.fr/restaurant/casa-rosa-r829797?cc=24751-923",
+          "date": "2026-12-10"
+        }
+      },
+      "dishes": [
+        {
+          "name": "Pizza Casa Rosa",
+          "price": 22
+        },
+        {
+          "name": "Pizza Bella Pistacchia",
+          "price": 20
+        },
+        {
+          "name": "Pizza Tartufata",
+          "price": 23
+        },
+        {
+          "name": "Risotto à la truffe",
+          "price": 22
+        },
+        {
+          "name": "Filet de bœuf Rossini",
+          "price": 42
+        },
+        {
+          "name": "Pizza Margherita",
+          "price": 13
+        },
+        {
+          "name": "Penne arrabbiata",
+          "price": 15
+        },
+        {
+          "name": "Escalope milanaise",
+          "price": 18
+        }
+      ],
+      "menuDate": "2026-12-10",
+      "menuSrc": "https://casarosa-restaurant.fr/la-carte/",
+      "menuBy": "restaurateur",
+      "menuScope": "Sélection de plats de la carte ; ni carte exhaustive ni prix moyen d’un repas."
+    },
+    "n14125851641": {
+      "halal": "non_verifie",
+      "src": "https://noowok93.fr/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site associé à cette fiche annonce une certification AVS et présente son adresse de Bagnolet. Certificat nominatif et échéance non consultés ; adresse exacte à confirmer."
+    },
+    "n10210974744": {
+      "halal": "non_verifie",
+      "src": "https://manalrestaurant.fr/fr",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site annonce des options halal, mais ne précise pas le périmètre ni si toute la viande est halal. Statut global non confirmé."
+    },
+    "n913551573": {
+      "halal": "non_verifie",
+      "src": "https://fo-pizza.com/paris/",
+      "srcName": "Site officiel du restaurateur",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La carte mentionne des viandes halal ; le périmètre exact et l'actualité de la carte (mentions anciennes) restent à confirmer. Prix non importés."
     }
   },
   "add": [
@@ -48,9 +558,11 @@
       "price": "gt30",
       "note": "Cuisine française gastronomique halal dans une salle contemporaine du 11e.",
       "website": "http://lejumeyrah.fr/",
-      "src": "http://lejumeyrah.fr/",
-      "srcName": "site du restaurant",
-      "halal": "declare"
+      "src": "https://lejumeyrah.fr/menu/",
+      "srcName": "Site officiel du restaurateur",
+      "halal": "declare",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le menu officiel est présenté comme halal ; l'adresse de l'ajout manuel devra être géocodée au premier passage complet."
     },
     {
       "id": "x-laffame",
@@ -66,8 +578,10 @@
       "note": "Bistrot gastronomique : cuisine française de saison, viandes certifiées halal selon le restaurant.",
       "website": "https://laffame-paris.fr/",
       "src": "https://laffame-paris.fr/",
-      "srcName": "site du restaurant",
-      "halal": "declare"
+      "srcName": "Site officiel du restaurateur",
+      "halal": "declare",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site du restaurateur annonce des viandes certifiées halal. Aucun certificat nominatif consulté."
     },
     {
       "id": "x-tomahawk",

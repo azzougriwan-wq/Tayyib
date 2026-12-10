@@ -26,7 +26,7 @@ def main(dist):
 
     def mk(i, **kw):
         it = copy.deepcopy(base)
-        for k in ("halalDeclared", "halalExpires", "halalExpired", "halalMissing", "passport", "prixMoyen", "offers", "dishes", "src", "verifie", "certBody"):
+        for k in ("halalDeclared", "halalExpires", "halalExpired", "halalMissing", "passport", "prixMoyen", "offers", "dishes", "src", "srcName", "verifie", "certBody", "recensementDate", "recensementNote", "menuDate", "menuSrc", "menuBy", "menuScope"):
             it.pop(k, None)
         it.update({"id": "e2e-%s" % i, "osm": None, "lat": base["lat"] + 0.0001 * len(i), "lon": base["lon"]})
         it.update(kw)
@@ -39,7 +39,9 @@ def main(dist):
         mk("prixok", name="Recette Prix sourcé", prixMoyen={"v": 13, "date": "2026-12-01", "by": "tayyib"}, halal="declare", cuisines=["marocaine"]),
         mk("echu", name="Recette Certificat échu", halal="certification", certBody="Organisme test", verifie="2024-01-15", src="certificat de recette",
            passport={"certRef": "TEST-1", "perimetre": "integral", "certUntil": "2025-01-31"}, cuisines=["turque"]),
-        mk("nuit", name="Recette Ouvert la nuit", halal="declare", cuisines=["libanaise"], oh="Mo-Su 18:00-02:00"),
+        mk("nuit", name="Recette Ouvert la nuit", halal="declare", cuisines=["libanaise"], oh="Mo-Su 18:00-02:00",
+           recensementDate="2026-12-10", recensementNote="Déclaration de recette, aucun certificat consulté.",
+           src="https://example.org/recette", srcName="Source de recette"),
         mk("boucherie", name="Recette Boucherie", kind="boucherie", type="boucherie", cuisines=[], halal="declare"),
     ]
     items = [fetch_osm.effective_level(it) for it in extra]

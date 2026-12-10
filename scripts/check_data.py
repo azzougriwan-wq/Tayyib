@@ -57,6 +57,12 @@ def check_field(where, x, errors):
 
 
 def check_item(name, it, errors, warnings, today):
+    if "recensementDate" in it:
+        date = it["recensementDate"]
+        if not is_date(date) or date > today.isoformat():
+            errors.append("%s : date de recensement invalide ou future" % name)
+        if not safe_url(it.get("src")) or not str(it.get("recensementNote") or "").strip():
+            errors.append("%s : recensement sans source HTTP(S) ou précision de périmètre" % name)
     lv = it.get("halal")
     if lv is not None and lv not in LEVELS:
         errors.append("%s : statut halal « %s » inconnu (%s)" % (name, lv, ", ".join(sorted(LEVELS))))

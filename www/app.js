@@ -687,6 +687,8 @@
         '<div class="sec"><h3>' + esc(t('detail.halal')) + '</h3><div class="halal-box"><span class="lvl lvl-' + it.halal + '">' + esc(t('level.' + it.halal)) + '</span>' +
           (function () { var ah = HAL.allHalal(it, HAL.todayParis(), null); return ah ? '<strong>' + esc(t('allHalal.' + ah)) + '</strong>' : ''; })() + '<p>' + esc(levelHelp) + '</p>' +
           (it.src ? '<p>' + esc(t('detail.src')) + ' ' + (safeUrl(it.src) ? extLink(it.src, it.srcName || it.src, null, 'src-link') : esc(it.src)) + '</p>' : '') +
+          '<p>' + esc(it.recensementDate ? t('detail.censusDate', { d: fmtDate(it.recensementDate) }) : t('detail.censusUnknown')) + '</p>' +
+          (it.recensementNote ? '<p>' + esc(it.recensementNote) + '</p>' : '') +
           (it.page ? '<p>' + (IS_NATIVE ? (configured(CFG.siteUrl) ? extLink(CFG.siteUrl + it.page + '#passeport', t('detail.passport'), null, 'src-link') : '')
             : '<a class="src-link" href="' + esc(ROOT + it.page) + '#passeport">' + esc(t('detail.passport')) + '</a>') + '</p>' : '') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('detail.info')) + '</h3><dl class="attrs">' +

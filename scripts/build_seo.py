@@ -160,6 +160,8 @@ def price_info(it):
     if prices:
         lo, hi = min(prices), max(prices)
         txt = ("Plats à %s €" % fmt_eur(lo)) if lo == hi else ("Plats de %s à %s €" % (fmt_eur(lo), fmt_eur(hi)))
+        if it.get("menuScope"):
+            txt = ("Prix relevé : %s €" % fmt_eur(lo)) if lo == hi else ("Prix relevés : %s à %s €" % (fmt_eur(lo), fmt_eur(hi)))
         return txt, True, it.get("menuDate")
     if it.get("price") in PRICE:
         return "%s par personne%s" % (PRICE[it["price"]], " (estimé)" if it.get("priceEst") else ""), False, None
@@ -971,6 +973,8 @@ def dishes_html(it):
         return ('<section class="p-sec" id="carte-plats"><h2>À la carte</h2><table class="dishes"><tbody>%s</tbody></table>'
                 '<p class="hint">Prix non affichés : relevé sans date ou sans source.</p></section>') % rows
     src = src_html(it.get("menuBy"), it.get("menuSrc"), it.get("menuDate"))
+    if it.get("menuScope"):
+        src += " · " + e(it["menuScope"])
     return ('<section class="p-sec" id="carte-plats"><h2>À la carte</h2><table class="dishes"><tbody>%s</tbody></table>'
             '<p class="hint">Prix relevés%s. Ils peuvent avoir changé : vérifiez sur place.</p></section>') % (
         rows, (" : " + src) if src else "")
@@ -1087,7 +1091,7 @@ def restaurant_page(site, it, nearby, ctx):
 {offers}{plats}{dishes}
 <section class="p-sec"><h2>Équipements et services</h2><dl class="attrs">{attrs}</dl></section>
 {family}
-<section class="p-sec" id="passeport"><h2>Passeport halal</h2><div class="halal-box">{level_badge}{only}<p>{help}</p>{hsrc}</div>
+<section class="p-sec" id="passeport"><h2>Passeport halal</h2><div class="halal-box">{level_badge}{only}<p>{help}</p>{hsrc}{recensement}</div>
 {passport}
 <p class="pp-foot"><a href="{report_halal}">Signaler une information incorrecte ou obsolète</a><span>Un statut ne s’achète pas : <a href="{transp}">comment Tayyib vérifie</a>.</span></p></section>
 {ad}
@@ -1108,6 +1112,7 @@ def restaurant_page(site, it, nearby, ctx):
         level_badge=level_badge(it, long=True),
         note=('<p class="p-note">%s</p>' % e(it["note"])) if it.get("note") else "",
         hsrc=('<p>Source de l’information halal : %s</p>' % src_html(None, it["src"], None, it.get("srcName"))) if it.get("src") else "",
+        recensement=('<p class="hint">Information halal recensée le <time datetime="%s">%s</time>.</p>%s' % (e(it["recensementDate"]), e(short_date(it["recensementDate"])), ('<p>%s</p>' % e(it["recensementNote"])) if it.get("recensementNote") else "")) if it.get("recensementDate") else '<p class="hint">Date de recensement documentaire non renseignée.</p>',
         passport=passport_html(site, it, level).replace(e(BY["tayyib"]), '<span%s>%s</span>' % (vu(it, "Vérification échue"), e(BY["tayyib"]))) if it.get("halalExpires") else passport_html(site, it, level), report_halal=e(report_href(site, it, "erreur")),
         transp=e(site.href("transparence/")), offers=offers_html(it), dishes=dishes_html(it),
         family=family_html(site, it) if it.get("kind") not in KINDS else "",

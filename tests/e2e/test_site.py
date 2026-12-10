@@ -505,3 +505,14 @@ def test_invalid_or_expired_ad_consent_requires_new_choice(ctx, server):
         assert p.evaluate("window.TayyibConsent.choice()") is None
         assert not [u for u in ctx._external if "googlesyndication" in u], date
     assert not ctx._errors, ctx._errors[:3]
+
+
+def test_census_date_is_separate_from_certificate(ctx, server, pages):
+    p = open_page(ctx, server, pages["e2e-nuit"])
+    passport = p.locator("#passeport")
+    assert passport.locator('time[datetime="2026-12-10"]').is_visible()
+    assert "Information halal recensée le" in passport.inner_text()
+    assert "aucun certificat consulté" in passport.inner_text()
+    assert passport.locator('a[href="https://example.org/recette"]').is_visible()
+    assert "Certification vérifiée" not in passport.inner_text()
+    assert not ctx._errors, ctx._errors[:3]
