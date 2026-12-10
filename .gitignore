@@ -7,3 +7,5 @@ android/
 *.jks
 resources/signing/
 __pycache__/
+build/
+.cache/

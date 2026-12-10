@@ -45,7 +45,8 @@ def field(it, key):
 
 def effective(it, today=None, rules=RULES):
     today = today or dt.date.today().isoformat()
-    level = it.get("halal") if it.get("halal") in LEVELS else "non_verifie"
+    src = it.get("halalDeclared") or it.get("halal")  # statut saisi, même s'il a déjà été rétrogradé
+    level = src if src in LEVELS else "non_verifie"
     out = {"level": level, "declared": level, "expired": False, "expiresOn": None, "missing": []}
     if level not in VERIFIED:
         return out

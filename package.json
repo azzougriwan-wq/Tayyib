@@ -5,7 +5,7 @@
   "description": "Restaurants halal à Paris et en petite couronne — site et appli Android",
   "scripts": {
     "build": "bash scripts/build_web.sh dist",
-    "test": "node tests/test_hours.js && node tests/test_halal.js && python3 tests/test_halal.py && node tests/test_tools.js && node tests/test_search.js && python3 scripts/check_data.py && python3 tests/test_data.py && python3 scripts/fetch_osm.py --fixture tests/fixture_overpass.json --out /tmp/tayyib-test.json --min-per-dep 1"
+    "test": "node tests/test_hours.js && node tests/test_halal.js && python3 tests/test_halal.py && node tests/test_tools.js && node tests/test_search.js && python3 scripts/check_data.py && python3 tests/test_data.py && python3 tests/test_fetch_guards.py && python3 tests/test_ramadan.py && python3 scripts/fetch_osm.py --fixture tests/fixture_overpass.json --out /tmp/tayyib-test.json --min-per-dep 1"
   },
   "devDependencies": {
     "@capacitor/android": "^7.0.0",

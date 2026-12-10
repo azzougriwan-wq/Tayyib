@@ -17,7 +17,11 @@ assert.deepStrictEqual(T.findDishes('halal paris', M), []);
 
 // Budget : un prix vérifié compte dans sa tranche ; une fourchette estimée est « à confirmer »
 const est = { price: 'lt15' }; est._price = T.priceOf(est);
-const ver = { prixMoyen: { v: 25, date: '2026-12-01' } }; ver._price = T.priceOf(ver);
+const ver = { prixMoyen: { v: 25, date: '2026-12-01', by: 'tayyib' } }; ver._price = T.priceOf(ver);
+// Prix moyen sans date ou sans source : jamais présenté comme vérifié, ignoré
+assert.strictEqual(T.priceOf({ prixMoyen: 25 }), null);
+assert.strictEqual(T.priceOf({ prixMoyen: { v: 25, date: '2026-12-01' } }), null);
+assert.strictEqual(T.priceOf({ prixMoyen: { v: 25, src: 'https://exemple.fr' }, price: 'lt15' }).kind, 'estime');
 const menu = { dishes: [{ name: 'Couscous royal', price: 18 }, { name: 'Thé', price: 3 }], menuDate: '2026-12-01' }; menu._price = T.priceOf(menu);
 assert.strictEqual(T.budgetFit(est, 0, 10), 'estime');
 assert.strictEqual(T.budgetFit(est, 20, 30), null);

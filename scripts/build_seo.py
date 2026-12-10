@@ -11,6 +11,7 @@ Ville et arrondissement manquants dans OpenStreetMap sont complétés par géoco
 Aucune dépendance externe : Python 3 et Node (pour relire les horaires avec www/hours.js).
 """
 import argparse
+import shutil
 import datetime as dt
 import html
 import json
@@ -143,8 +144,9 @@ def family_ok(it):
 def price_info(it):
     """(texte, vérifié ?, date) : prix vérifiés (prixMoyen, carte) d'abord, fourchette estimée sinon."""
     pm = it.get("prixMoyen")
-    if pm is not None and fval(pm) is not None:
-        _by, _src, date = fmeta(pm)
+    by_, src_, date = fmeta(pm) if pm is not None else (None, None, None)
+    # Prix moyen affiché seulement s'il est daté et sourcé (src ou by)
+    if pm is not None and isinstance(fval(pm), (int, float)) and date and (src_ or by_):
         return "Environ %s € par personne" % fmt_eur(fval(pm)), True, date
     prices = [d["price"] for d in it.get("dishes") or [] if isinstance(d.get("price"), (int, float))]
     if prices:
@@ -203,16 +205,52 @@ SELECTIONS = [
 MIN_SELECTION = 3
 
 
+# Photos d'illustration : copiées dans le site (dist/photos/) au moment de la génération, jamais chargées depuis
+# Pexels par le navigateur (l'adresse IP des visiteurs ne part pas chez un tiers). Cache local : .cache/photos/.
+# Sans réseau à la génération et sans cache, la photo est simplement omise.
+PHOTOS = {"dist": None, "base": "/", "cache": os.path.join(ROOT, ".cache", "photos"), "fetch": True, "missing": set()}
+
+
+def pexels_url(pid, w, h):
+    return "https://images.pexels.com/photos/%d/pexels-photo-%d.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=%d&h=%d" % (pid, pid, w, h)
+
+
+def local_photo(pid, w, h):
+    name = "%d-%dx%d.jpg" % (pid, w, h)
+    cached = os.path.join(PHOTOS["cache"], name)
+    if not os.path.exists(cached) and PHOTOS["fetch"] and name not in PHOTOS["missing"]:
+        try:
+            req = urllib.request.Request(pexels_url(pid, w, h), headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                body = r.read()
+            if body[:3] != b"\xff\xd8\xff" or len(body) < 1024:
+                raise ValueError("pas une image JPEG")
+            os.makedirs(PHOTOS["cache"], exist_ok=True)
+            with open(cached, "wb") as f:
+                f.write(body)
+        except Exception as ex:  # noqa: BLE001
+            PHOTOS["missing"].add(name)
+            print("::warning::Photo %s non téléchargée (%s) : omise" % (name, ex), file=sys.stderr)
+    if not os.path.exists(cached) or not PHOTOS["dist"]:
+        return None
+    out = os.path.join(PHOTOS["dist"], "photos", name)
+    if not os.path.exists(out):
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        shutil.copyfile(cached, out)
+    return PHOTOS["base"] + "photos/" + name
+
+
 def photo(ph, w, h):
-    """URL d'une photo Pexels recadrée, et sa version écran haute densité."""
-    base = "https://images.pexels.com/photos/%d/pexels-photo-%d.jpeg?auto=compress&cs=tinysrgb&fit=crop" % (ph["id"], ph["id"])
-    return "%s&w=%d&h=%d" % (base, w, h), "%s&w=%d&h=%d" % (base, w * 2, h * 2)
+    """Adresse locale d'une photo recadrée et de sa version haute densité (None si indisponible)."""
+    return local_photo(ph["id"], w, h), local_photo(ph["id"], w * 2, h * 2)
 
 
 def img_tag(ph, w, h, cls="", eager=False):
     src, src2 = photo(ph, w, h)
-    return '<img class="%s" src="%s" srcset="%s 2x" width="%d" height="%d" alt="%s" %s decoding="async">' % (
-        cls, e(src), e(src2), w, h, e(ph.get("alt", "")), 'fetchpriority="high"' if eager else 'loading="lazy"')
+    if not src:
+        return ""
+    return '<img class="%s" src="%s"%s width="%d" height="%d" alt="%s" %s decoding="async">' % (
+        cls, e(src), (' srcset="%s 2x"' % e(src2)) if src2 else "", w, h, e(ph.get("alt", "")), 'fetchpriority="high"' if eager else 'loading="lazy"')
 
 
 MIN_LOCALITY = 2          # une page par ville à partir de 2 restaurants
@@ -500,9 +538,10 @@ def ad_slot(site):
     """Emplacement publicitaire : rien n'est affiché tant que AdSense n'est pas configuré dans config.js."""
     if not site.ads_client:
         return ""
-    return ('<aside class="ad" aria-label="Publicité"><span class="ad-label">Publicité</span>'
+    # Masqué et inerte tant que la personne n'a pas accepté (consent.js charge alors le script Google)
+    return ('<aside class="ad" aria-label="Publicité" hidden><span class="ad-label">Publicité</span>'
             '<ins class="adsbygoogle" style="display:block" data-ad-client="%s"%s data-ad-format="auto" '
-            'data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></aside>') % (
+            'data-full-width-responsive="true"></ins></aside>') % (
         e(site.ads_client), (' data-ad-slot="%s"' % e(site.ads_slot)) if site.ads_slot else "")
 
 
@@ -526,7 +565,7 @@ NAV_SECTIONS = {
     "carte/": ("carte/", "restaurant/"),
     "decouvrir/": ("decouvrir/", "halal/", "selection/", "guides/", "plats/", "budget/", "ramadan/", "recherche/"),
     "favoris/": ("favoris/", "comparer/"),
-    "plus/": ("plus/", "nouveautes/", "alertes/", "transparence/", "proposer/", "reglages/", "admin/"),
+    "plus/": ("plus/", "nouveautes/", "alertes/", "transparence/", "proposer/", "reglages/"),
 }
 
 
@@ -551,8 +590,21 @@ def tools_script(site, tool=""):
     """Outils du site (favoris, comparateur, alertes…). hours.js seulement là où les horaires servent."""
     hours = '<script src="%shours.js" defer></script>\n' % e(site.base) if tool in ("eat", "budget", "plats", "comparer", "alertes", "home", "recherche", "favoris", "decouvrir") else ""
     search = '<script src="%ssearch.js" defer></script>\n' % e(site.base) if tool in ("home", "recherche", "decouvrir") else ""
-    return ('<script id="tool-cfg" type="application/json">%s</script>\n%s<script src="%shalal.js" defer></script>\n<script src="%stools.js" defer></script>\n%s' % (
-        json.dumps({"base": site.base, "tool": tool}), hours, e(site.base), e(site.base), search))
+    return ('<script id="tool-cfg" type="application/json">%s</script>\n%s<script src="%sstorage.js" defer></script>\n<script src="%shalal.js" defer></script>\n<script src="%stools.js" defer></script>\n%s' % (
+        json.dumps({"base": site.base, "tool": tool}), hours, e(site.base), e(site.base), e(site.base), search))
+
+
+def consent_script(site):
+    """Services tiers : rien n'est émis si ni AdSense ni GoatCounter ne sont configurés (aucun appel externe)."""
+    if not (site.ads_client or site.analytics):
+        return ""
+    cfg = {"base": site.base}
+    if site.ads_client:
+        cfg["ads"] = site.ads_client
+    if site.analytics:
+        cfg["gc"] = site.analytics
+    return '<script id="consent-cfg" type="application/json">%s</script>\n<script src="%sconsent.js" defer></script>\n' % (
+        json.dumps(cfg), e(site.base))
 
 
 def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wide=False, scripts="", foot_extra="", tool=""):
@@ -593,7 +645,7 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wi
 <link rel="manifest" href="{base}manifest.webmanifest">
 <link rel="stylesheet" href="{base}styles.css">
 <link rel="stylesheet" href="{base}pages.css">
-{ads_head}<script>
+<script>
   try {{ var th = JSON.parse(localStorage.getItem('tayyib.theme') || '"auto"');
     if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); }} catch (e) {{}}
 </script>
@@ -626,7 +678,7 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wi
   </nav>
   {donate}
   <p>Liste issue d’<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (licence ODbL), mise à jour chaque semaine{updated}. L’information halal indiquée n’est pas une certification : en cas de doute, demandez sur place.</p>
-  {foot_extra}<p><a href="{base}mentions-legales.html">Mentions légales</a> · <a href="{base}confidentialite.html">Confidentialité</a></p>
+  {foot_extra}<p><a href="{base}mentions-legales.html">Mentions légales</a> · <a href="{base}confidentialite.html">Confidentialité</a>{cookies}</p>
 </footer>
 {tools}{scripts}{analytics}</body>
 </html>
@@ -638,9 +690,8 @@ def page(site, path, title, desc, body, crumbs=None, jsonld=None, index=True, wi
         donate=donate, updated=(" (dernière modification le %s)" % e(site.updated)) if site.updated else "",
         wide=" p-wide" if wide else "", scripts=scripts, foot_extra=foot_extra, bell=icon("bell"),
         tools=tools_script(site, tool) if path != "404.html" else "",
-        analytics=('<script data-goatcounter="https://%s.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n' % e(site.analytics)) if site.analytics else "",
-        ads_head=('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" crossorigin="anonymous"></script>\n'
-                  % e(site.ads_client)) if site.ads_client else "",
+        analytics=consent_script(site) if path != "404.html" else "",
+        cookies=' · <button type="button" class="linkbtn" data-consent-open>Gérer les cookies</button>' if site.ads_client else "",
         ad_bottom=ad_slot(site) if (path not in ("", "404.html", "proposer/")) else "")
 
 
@@ -725,11 +776,28 @@ def count_txt(n):
     return "1 restaurant" if n == 1 else "%d restaurants" % n
 
 
+def shop_count(n):
+    """Commerces : « 12 adresses », ou un état vide explicite."""
+    return "Aucune adresse pour l’instant" if not n else ("1 adresse" if n == 1 else "%d adresses" % n)
+
+
 def top_cuisines_txt(items, k=4):
     c = Counter(x for it in items for x in it["cuisines"] if x in CUISINES and CUISINES[x][0])
     parts = ["%s (%d)" % (CUISINES[key][1].lower(), n) for key, n in c.most_common(k)]
     return ", ".join(parts)
 
+
+
+def safe_url(u):
+    """Adresse externe utilisable dans un lien : http(s) uniquement, avec un domaine, sans espace ni guillemet.
+    Tout le reste (javascript:, data:, chemin relatif, texte libre) est refusé : None."""
+    if not isinstance(u, str):
+        return None
+    u = u.strip()
+    if not re.fullmatch(r"https?://[^\s\"'<>`]+", u, re.I):
+        return None
+    p = urllib.parse.urlparse(u)
+    return u if p.scheme.lower() in ("http", "https") and p.netloc and "." in p.netloc else None
 
 
 def src_html(by, src, date, src_name=None):
@@ -738,7 +806,7 @@ def src_html(by, src, date, src_name=None):
     if by in BY:
         parts.append(e(BY[by]))
     if src:
-        if src.startswith("http"):
+        if safe_url(src):
             label = src_name or urllib.parse.urlparse(src).netloc.replace("www.", "")
             parts.append('<a href="%s" target="_blank" rel="noopener nofollow">%s</a>' % (e(src), e(label)))
         else:
@@ -834,7 +902,11 @@ def passport_html(site, it, level):
             for k in keys))
     order = ["body", "ref", "until", "supplier", "docs", "per", "nonhalal", "alc", "alccuis", "prep", "check"]
     known = sum(1 for k in order if rows[k][1] != "v-unknown")
-    return dl(["per", "alc", "check"], "pp-sum") + (
+    # Échéance qui tombe après la génération de la page : avertissement révélé par tools.js le jour venu
+    exp_note = ('<p class="notice" data-expiry-note="%s" role="note" hidden>Vérification arrivée à échéance le %s : '
+                'ce statut n’est plus garanti et s’affiche « non vérifié » jusqu’à une nouvelle vérification.</p>' % (
+                    e(it["halalExpires"]), e(short_date(it["halalExpires"])))) if it.get("halalExpires") else ""
+    return exp_note + dl(["per", "alc", "check"], "pp-sum") + (
         '<details class="pp-more"><summary>Tout le passeport : %d information%s renseignée%s sur 11, avec leur source</summary>%s</details>' % (
             known, "s" if known > 1 else "", "s" if known > 1 else "", dl(order, "")))
 
@@ -901,10 +973,10 @@ def restaurant_page(site, it, nearby, ctx):
     actions = ['<a class="act act-primary" href="%s" target="_blank" rel="noopener">%s<span>Itinéraire</span></a>' % (e(route), icon("route"))]
     if it.get("phone"):
         actions.append('<a class="act" href="tel:%s">%s<span>Appeler</span></a>' % (e(re.sub(r"[^+\d]", "", it["phone"])), icon("phone")))
-    if it.get("website"):
-        actions.append('<a class="act" href="%s" target="_blank" rel="noopener nofollow">%s<span>Site officiel</span></a>' % (e(it["website"]), icon("globe")))
-    if it.get("menu"):
-        actions.append('<a class="act" href="%s" target="_blank" rel="noopener nofollow">%s<span>Menu</span></a>' % (e(it["menu"]), icon("list")))
+    if safe_url(it.get("website")):
+        actions.append('<a class="act" href="%s" target="_blank" rel="noopener nofollow">%s<span>Site officiel</span></a>' % (e(safe_url(it["website"])), icon("globe")))
+    if safe_url(it.get("menu")):
+        actions.append('<a class="act" href="%s" target="_blank" rel="noopener nofollow">%s<span>Menu</span></a>' % (e(safe_url(it["menu"])), icon("list")))
     actions.append('<a class="act" href="%scarte/#r-%s">%s<span>Voir sur la carte</span></a>' % (e(site.base), e(it["id"]), icon("map")))
     actions.append('<button type="button" class="act" data-fav="%s" aria-pressed="false" hidden>%s<span>Favori</span></button>' % (e(it["id"]), icon("star")))
     if it.get("kind") not in KINDS:
@@ -1027,8 +1099,8 @@ def restaurant_page(site, it, nearby, ctx):
         ld["servesCuisine"] = [k for k in kinds if k != "Autre"]
     if it.get("phone"):
         ld["telephone"] = it["phone"]
-    if it.get("website"):
-        ld["sameAs"] = it["website"]
+    if safe_url(it.get("website")):
+        ld["sameAs"] = safe_url(it["website"])
     if it.get("price") and not it.get("priceEst"):
         ld["priceRange"] = PRICE_RANGE[it["price"]]
     if it.get("reservation") is not None:
@@ -1107,6 +1179,8 @@ def carte_page(site, app_html):
     s = s.replace('<div class="seg" role="group">', nav_html(site, "carte/") + '\n      <div class="seg" role="group">', 1)
     s = re.sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s">' % e(site.abs("carte/")), s, count=1)
     s = re.sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="%s">' % e(site.abs("carte/")), s, count=1)
+    # Consentement (publicité) et statistiques : uniquement si configurés ; l'APK n'en charge jamais
+    s = s.replace("</body>", consent_script(site) + "</body>", 1)
     return s
 
 
@@ -1371,9 +1445,10 @@ def guide_page(site, g, ctx, items, by_id, by_cuisine, sel_items, sel_pages, pho
                 parts.append('<p class="g-p">Aucune adresse dans ce rayon pour le moment.</p>')
         elif t == "offers":
             parts.append('<ul class="offers">%s</ul>' % "".join(
-                '<li><strong>%s</strong>%s<p>%s</p><a href="%s" target="_blank" rel="noopener">Source : %s</a></li>' % (
+                '<li><strong>%s</strong>%s<p>%s</p>%s</li>' % (
                     e(o["name"]), ('<span>%s</span>' % e(o["where"])) if o.get("where") else "", e(o["text"]),
-                    e(o["src"]), e(o.get("srcName") or "source")) for o in b.get("items", [])))
+                    ('<a href="%s" target="_blank" rel="noopener">Source : %s</a>' % (e(safe_url(o.get("src"))), e(o.get("srcName") or "source")))
+                    if safe_url(o.get("src")) else "Source : non renseignée") for o in b.get("items", [])))
         elif t == "selection":
             key = b.get("key")
             its = sorted(sel_items.get(key, []), key=lambda it: (-table_score(it), it["name"].lower()))[:b.get("limit", 9)]
@@ -1440,6 +1515,16 @@ def proposer_page(site):
     fam = "".join('<label class="chip"><input type="checkbox" name="famille" value="%s"><span>%s</span></label>' % (e(l), e(l))
                   for _k, l in FAMILY if _k != "calme")
     offer_types = "".join('<option>%s</option>' % e(l) for k, l in OFFER_TYPES.items())
+    form_host = urllib.parse.urlparse(site.form).netloc if site.form else ""
+    if site.form:
+        how = "Transmission : vous copiez le texte préparé dans le formulaire de contact hébergé par %s (service externe). Une personne de Tayyib le lit et vérifie avant toute publication." % form_host
+        send_btn = '<button class="btn btn-primary" type="button" id="proposeSend">Ouvrir le formulaire</button>'
+    elif site.contact:
+        how = "Transmission : par e-mail depuis votre messagerie, à l’adresse de Tayyib. Une personne le lit et vérifie avant toute publication."
+        send_btn = '<button class="btn btn-primary" type="button" id="proposeSend">Ouvrir ma messagerie</button>'
+    else:
+        how = "Aucun moyen d’envoi n’est encore configuré : le texte préparé reste à copier. Vous pouvez aussi passer par OpenStreetMap."
+        send_btn = ""
     body = """<header class="p-head"><p class="kicker">Participer</p><h1>Proposer, signaler, compléter</h1>
 <p class="p-lead">Un restaurant manque, une information est fausse ou dépassée, vous êtes restaurateur et voulez compléter votre fiche ? Chaque contribution est vérifiée avant publication.</p></header>
 <form class="propose" id="propose">
@@ -1468,42 +1553,101 @@ def proposer_page(site):
   <label data-for="ajout erreur justificatifs menu offre">Lien utile (site, Instagram, carte en ligne)<input name="lien" placeholder="Facultatif"></label>
   <label>Votre message<textarea name="message" rows="4" placeholder="Précisez ce qui est faux, ce que vous avez constaté et quand…"></textarea></label>
   <label>Vous êtes<select name="qui"><option>Client</option><option>Restaurateur</option></select></label>
-  <button class="btn btn-primary" type="submit">Envoyer</button>
-  <p class="hint" id="proposeMsg" aria-live="polite"></p>
-  <p class="hint">Vos informations servent uniquement à traiter la contribution. Elles ne sont ni publiées ni revendues.</p>
+  <p class="hint" id="proposeHow">{how}</p>
+  <p class="field-err" id="proposeErr" role="alert"></p>
+  <button class="btn btn-primary" type="submit">Préparer l’envoi</button>
+  <p class="hint">Vos informations servent uniquement à traiter la contribution. Elles ne sont ni publiées ni revendues. Le brouillon reste dans cet onglet tant qu’il est ouvert.</p>
 </form>
+<section class="p-sec" id="proposeOut" hidden aria-labelledby="h-out"><h2 id="h-out" tabindex="-1">Votre contribution est prête</h2>
+<p id="proposeMsg" role="status"></p>
+<label>Texte complet de la contribution<textarea id="proposeText" rows="10" readonly></textarea></label>
+<div class="tf-acts"><button class="btn" type="button" id="proposeCopy">Copier le texte</button>{send_btn}</div>
+<p class="hint">Rien n’est effacé : vous pouvez revenir au formulaire pour corriger, puis préparer à nouveau l’envoi.</p></section>
 <section class="p-sec"><h2>Autre possibilité : OpenStreetMap</h2><p>Tayyib se met à jour chaque lundi à partir d’OpenStreetMap, la carte collaborative. Un restaurant ajouté ou corrigé là-bas, avec la mention halal (diet:halal=yes), apparaît ici la semaine suivante.</p>
 <p><a class="lnk" href="https://www.openstreetmap.org/" target="_blank" rel="noopener">Ouvrir OpenStreetMap</a></p></section>
 <script>
 (function () {{
-  var f = document.getElementById('propose'), msg = document.getElementById('proposeMsg'), sel = document.getElementById('ptype');
-  var FORM = {form}, MAIL = {mail};
+  var f = document.getElementById('propose'), sel = document.getElementById('ptype'), err = document.getElementById('proposeErr');
+  var out = document.getElementById('proposeOut'), msg = document.getElementById('proposeMsg'), txt = document.getElementById('proposeText');
+  var FORM = {form}, MAIL = {mail}, DRAFT = 'tayyib.proposer';
   var q = new URLSearchParams(location.search);
+  // Brouillon de l'onglet (sessionStorage) : les champs survivent à un aller-retour vers la messagerie ou le formulaire externe
+  try {{ var dr = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); if (dr) Object.keys(dr).forEach(function (k) {{
+    var els = f.querySelectorAll('[name="' + k + '"]');
+    Array.prototype.forEach.call(els, function (el) {{ if (el.type === 'checkbox') el.checked = dr[k].indexOf(el.value) !== -1; else el.value = dr[k][0] || ''; }});
+  }}); }} catch (e) {{ /* stockage indisponible : pas de brouillon */ }}
   if (q.get('type') && sel.querySelector('option[value="' + q.get('type') + '"]')) sel.value = q.get('type');
   if (q.get('nom')) f.nom.value = q.get('nom');
   if (q.get('id')) f.ref.value = q.get('id');
   if (sel.value === 'justificatifs' || sel.value === 'menu' || sel.value === 'offre') f.qui.value = 'Restaurateur';
+  function visible(el) {{ var box = el.closest('[data-for]'); return !(box && box.hidden); }}
   function sync() {{
     Array.prototype.forEach.call(f.querySelectorAll('[data-for]'), function (el) {{
       el.hidden = el.getAttribute('data-for').split(' ').indexOf(sel.value) === -1;
     }});
     f.adresse.required = sel.value === 'ajout';
   }}
+  function draft() {{
+    var d = {{}};
+    Array.prototype.forEach.call(f.elements, function (el) {{
+      if (!el.name || el.type === 'submit') return;
+      d[el.name] = d[el.name] || [];
+      if (el.type === 'checkbox') {{ if (el.checked) d[el.name].push(el.value); }} else d[el.name].push(el.value);
+    }});
+    try {{ sessionStorage.setItem(DRAFT, JSON.stringify(d)); }} catch (e) {{ /* ignoré */ }}
+  }}
   sel.addEventListener('change', sync); sync();
+  f.addEventListener('input', draft); f.addEventListener('change', draft);
+  function label(el) {{
+    var l = el.closest('label'), fs = el.closest('fieldset');
+    if (el.type === 'checkbox' && fs) return fs.querySelector('legend').textContent;
+    return l ? (l.firstChild.textContent || el.name).trim() : el.name;
+  }}
+  function compose() {{
+    var lines = ['Type : ' + sel.options[sel.selectedIndex].text], seen = {{}};
+    Array.prototype.forEach.call(f.elements, function (el) {{
+      if (!el.name || el.name === 'type' || el.type === 'submit' || !visible(el)) return;
+      var v = el.type === 'checkbox' ? (el.checked ? el.value : '') : String(el.value || '').trim();
+      if (!v) return;
+      var k = el.name === 'ref' ? 'Identifiant Tayyib' : label(el);
+      if (seen[k] != null) {{ lines[seen[k]] += ', ' + v; return; }}
+      seen[k] = lines.length; lines.push(k + ' : ' + v);
+    }});
+    return lines.join('\\n');
+  }}
+  function check() {{
+    if (!f.nom.value.trim()) return [f.nom, 'Indiquez le nom de l’établissement.'];
+    if (f.adresse.required && !f.adresse.value.trim()) return [f.adresse, 'Indiquez l’adresse de l’établissement à ajouter.'];
+    if (visible(f.lien) && f.lien.value.trim() && !/^https?:\\/\\/[^\\s"'<>]+\\.[^\\s"'<>]+$/i.test(f.lien.value.trim())) return [f.lien, 'Le lien doit commencer par http:// ou https://.'];
+    if (visible(f.debut) && f.debut.value && f.fin.value && f.fin.value < f.debut.value) return [f.fin, 'La date de fin de l’offre précède sa date de début.'];
+    if (visible(f.offre) && !f.offre.value.trim()) return [f.offre, 'Indiquez l’intitulé de l’offre.'];
+    return null;
+  }}
   f.addEventListener('submit', function (ev) {{
     ev.preventDefault();
-    var d = new FormData(f), lines = [];
-    d.forEach(function (v, k) {{
-      var el = f.querySelector('[name="' + k + '"]');
-      var box = el && el.closest('[data-for]');
-      if (v && !(box && box.hidden)) lines.push(k + ' : ' + v);
-    }});
-    if (FORM) {{ window.open(FORM, '_blank', 'noopener'); msg.textContent = 'Le formulaire s’ouvre dans un nouvel onglet.'; return; }}
-    if (MAIL) {{ location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Tayyib [' + sel.value + '] ' + (d.get('nom') || '')) + '&body=' + encodeURIComponent(lines.join('\\n')); msg.textContent = 'Votre messagerie s’ouvre avec le message prêt à envoyer.'; return; }}
-    msg.textContent = 'L’envoi en ligne arrive bientôt. En attendant, ajoutez le restaurant sur OpenStreetMap (lien ci-dessous).';
+    var bad = check();
+    if (bad) {{ err.textContent = bad[1]; bad[0].setAttribute('aria-invalid', 'true'); bad[0].focus(); return; }}
+    err.textContent = ''; Array.prototype.forEach.call(f.querySelectorAll('[aria-invalid]'), function (el) {{ el.removeAttribute('aria-invalid'); }});
+    draft();
+    txt.value = compose(); out.hidden = false;
+    msg.textContent = FORM ? 'Le formulaire de contact s’ouvre dans un nouvel onglet quand vous cliquez sur « Ouvrir le formulaire ». Il ne reçoit pas vos réponses automatiquement : copiez le texte ci-dessous et collez-le dans son champ message.'
+      : MAIL ? 'Cliquez sur « Ouvrir ma messagerie » : le message s’ouvre prêt à envoyer à ' + MAIL + '. Si votre messagerie ne s’ouvre pas ou coupe le texte, copiez-le et envoyez-le vous-même à cette adresse.'
+      : 'L’envoi en ligne n’est pas encore ouvert. Conservez ce texte (bouton Copier) ou ajoutez l’établissement sur OpenStreetMap.';
+    document.getElementById('h-out').focus();
+  }});
+  document.getElementById('proposeCopy').addEventListener('click', function () {{
+    txt.select();
+    var done = function () {{ msg.textContent = 'Texte copié.'; }};
+    if (navigator.clipboard) navigator.clipboard.writeText(txt.value).then(done, function () {{ document.execCommand('copy'); done(); }});
+    else {{ document.execCommand('copy'); done(); }}
+  }});
+  var send = document.getElementById('proposeSend');
+  if (send) send.addEventListener('click', function () {{
+    if (FORM) window.open(FORM, '_blank', 'noopener');
+    else location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Tayyib [' + sel.value + '] ' + f.nom.value.trim()) + '&body=' + encodeURIComponent(txt.value);
   }});
 }})();
-</script>""".format(form=json.dumps(site.form), mail=json.dumps(site.contact), fam=fam, offer_types=offer_types)
+</script>""".format(form=json.dumps(site.form), mail=json.dumps(site.contact), fam=fam, offer_types=offer_types, how=e(how), send_btn=send_btn)
     return page(site, "proposer/", "Proposer un restaurant halal ou signaler une erreur | Tayyib",
                 "Ajoutez un restaurant halal à Tayyib, signalez une information fausse ou dépassée. Restaurateurs : justificatifs, carte et prix, offres.",
                 body, [("Tayyib", ""), ("Proposer", "proposer/")])
@@ -1696,6 +1840,7 @@ def alerts_form():
   <fieldset class="tf-checks"><legend>Ce qui m’intéresse</legend>%s</fieldset>
   <fieldset class="tf-checks"><legend>Catégories (aucune cochée = toutes)</legend><div id="alertCats" class="chips"></div></fieldset>
   </div>
+  <p class="field-err" id="alertErr" role="alert"></p>
   <div class="tf-acts"><button class="btn btn-primary" type="submit">Enregistrer</button>
     <button class="btn" type="button" id="alertRead">Tout marquer comme lu</button>
     <button class="btn" type="button" id="alertReset">Effacer mes réglages</button></div>
@@ -1895,6 +2040,22 @@ def transparence_page(site, all_items):
                 body, [("Tayyib", ""), ("Transparence halal", "transparence/")])
 
 
+def write_admin_report(path, html_, dist):
+    """Rapport interne autonome : feuilles de style intégrées, aucun script, aucun lien vers des ressources du site."""
+    css = ""
+    for name in ("styles.css", "pages.css"):
+        fp = os.path.join(dist, name)
+        if os.path.exists(fp):
+            with open(fp, encoding="utf-8") as f:
+                css += f.read() + "\n"
+    html_ = re.sub(r'<link rel="stylesheet"[^>]*>\n?', "", html_)
+    html_ = re.sub(r"<script\b(?![^>]*application/ld\+json)[^>]*>.*?</script>\n?", "", html_, flags=re.S)
+    html_ = html_.replace("</head>", "<style>%s</style>\n</head>" % css.replace("</", "<\\/"), 1)
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(html_)
+
+
 def admin_page(site, all_items, changes, today=None):
     """Tableau de bord de suivi des données (non indexé) : ce qu'il faut revoir, et comment modifier."""
     today = today or dt.date.today()
@@ -2000,8 +2161,8 @@ def tools_section(site, sel_pages, events):
 def shops_section(site, kind_pages, photos):
     if not kind_pages:
         return ""
-    tiles = "".join('<li><a class="tile t-street" href="%s">%s<span class="tile-txt"><strong>%s</strong><small>%d adresse%s</small></span></a></li>' % (
-        e(site.href(path)), img_tag(photos[k], 260, 180, "tile-img") if k in photos else "", e(KINDS[k][1].replace(" halal", "")), n, "s" if n > 1 else "")
+    tiles = "".join('<li><a class="tile t-street" href="%s">%s<span class="tile-txt"><strong>%s</strong><small>%s</small></span></a></li>' % (
+        e(site.href(path)), img_tag(photos[k], 260, 180, "tile-img") if k in photos else "", e(KINDS[k][1].replace(" halal", "")), e(shop_count(n)))
         for k, (path, n) in kind_pages.items())
     return ('<section class="h-sec" aria-labelledby="h-shops"><div class="h-head"><div><p class="kicker">Commerces</p><h2 id="h-shops">Boucheries, boulangeries et traiteurs</h2></div></div>'
             '<p class="h-intro">Les commerces halal ont aussi leur passeport : certification, justificatifs ou simple déclaration, la fiche le dit.</p>'
@@ -2148,7 +2309,7 @@ def decouvrir_page(site, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items
     sels = [(s[1], site.href(sel_pages[s[0]]), len(sel_items[s[0]])) for s in SELECTIONS if s[0] in sel_pages]
     paris = sorted([k for k in loc_pages if k.startswith("paris-")], key=paris_sort)
     villes = sorted([k for k in loc_pages if not k.startswith("paris-")], key=lambda k: slugify(loc_name[k]))
-    shops = [(KINDS[k][1], site.href(path), n) for k, (path, n) in (kind_pages or {}).items()]
+    shops = [(KINDS[k][1], site.href(path), shop_count(n)) for k, (path, n) in (kind_pages or {}).items()]
     body = tool_head("Découvrir", "Découvrir", "Par plat, par cuisine, par budget, en famille, selon l’occasion : toutes les façons de trouver où manger.") + \
         usearch_form(site, fid="d") + """
 <section class="p-sec" aria-labelledby="d-plats"><h2 id="d-plats">Par plat</h2><p class="chips">{dish_chips}</p>
@@ -2202,6 +2363,15 @@ def favoris_page(site):
 
 
 def reglages_page(site, cuisine_pages):
+    privacy = ""
+    if site.ads_client or site.analytics:
+        privacy = '<section class="p-sec" aria-labelledby="h-priv"><h2 id="h-priv">Publicité et statistiques</h2>'
+        if site.ads_client:
+            privacy += '<p>Publicité Google : chargée seulement si vous l’acceptez. <button type="button" class="btn" data-consent-open>Gérer les cookies</button></p>'
+        if site.analytics:
+            privacy += ('<p>Statistiques de visite GoatCounter, sans cookie ni identifiant.</p>'
+                        '<label class="chip wrap"><input type="checkbox" id="noCount"><span>Ne pas compter mes visites</span></label>')
+        privacy += '</section>'
     budgets = "".join('<option value="%s">%s</option>' % (v, e(l)) for v, l in BUDGETS)
     cuis = "".join('<label class="chip"><input type="checkbox" name="cuisines" value="%s"><span>%s</span></label>' % (e(c), e(CUISINES[c][1]))
                    for c in sorted(cuisine_pages, key=lambda c: slugify(CUISINES[c][1])))
@@ -2220,8 +2390,10 @@ def reglages_page(site, cuisine_pages):
   <p class="field-err" id="prefsMsg" role="status"></p>
   <div class="tf-acts"><button class="btn btn-primary" type="submit">Enregistrer</button><button class="btn" type="button" id="prefsReset">Réinitialiser</button></div>
 </form>
-<section class="p-sec"><h2>Mes données</h2><p>Favoris, collections, comparaison, historique de recherche, préférences et réglages des nouveautés restent dans ce navigateur. Rien n’est envoyé à Tayyib.</p>
-<p><button type="button" class="btn" id="wipeAll">Effacer toutes mes données sur cet appareil</button></p></section>""".format(budgets=budgets, cuis=cuis, fam=fam)
+<section class="p-sec" aria-labelledby="h-data"><h2 id="h-data">Mes données</h2><p>Favoris, collections, comparaison, historique de recherche, préférences et réglages des nouveautés restent dans ce navigateur. Rien n’est envoyé à Tayyib.</p>
+<p id="storeState" role="status">État de l’enregistrement : vérification…</p>
+<label class="chip wrap"><input type="checkbox" id="noStore"><span>Ne rien enregistrer sur cet appareil (efface les données existantes)</span></label>
+<p><button type="button" class="btn" id="wipeAll">Effacer toutes mes données sur cet appareil</button></p></section>{privacy}""".format(budgets=budgets, cuis=cuis, fam=fam, privacy=privacy)
     return page(site, "reglages/", "Réglages | Tayyib", "Vos préférences de recherche sur Tayyib.", body,
                 [("Tayyib", ""), ("Plus", "plus/"), ("Réglages", "reglages/")], index=False, tool="reglages")
 
@@ -2229,7 +2401,7 @@ def reglages_page(site, cuisine_pages):
 def plus_page(site, kind_pages):
     groups = [
         ("Suivre", [("nouveautes/", "bell", "Mes nouveautés", "Nouvelles adresses, statuts, offres")]),
-        ("Commerces halal", [(path, "pin", KINDS[k][1], count_txt(n)) for k, (path, n) in (kind_pages or {}).items()]),
+        ("Commerces halal", [(path, "pin", KINDS[k][1], shop_count(n)) for k, (path, n) in (kind_pages or {}).items()]),
         ("Comprendre", [("transparence/", "star", "Transparence halal", "Comment Tayyib vérifie"),
                         ("guides/", "list", "Guides", "Où manger, selon les quartiers")]),
         ("Participer", [("proposer/", "plus", "Contribuer", "Ajouter, signaler, compléter une fiche")]),
@@ -2253,7 +2425,7 @@ def plus_page(site, kind_pages):
 
 # ---------------------------------------------------------------- assemblage
 
-def build(dist, site_url, geo_enabled, budget, cache_path, verification):
+def build(dist, site_url, geo_enabled, budget, cache_path, verification, admin_out=None):
     data_path = os.path.join(dist, "data", "restaurants.json")
     with open(data_path, encoding="utf-8") as f:
         data = json.load(f)
@@ -2266,6 +2438,7 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
     except OSError:
         pass
     site = Site(site_url, fr_date(data.get("updated", "")), verification, donate)
+    PHOTOS.update(dist=dist, base=site.base, fetch=geo_enabled or os.environ.get("TAYYIB_PHOTOS") == "1")
     try:
         with open(os.path.join(dist, "config.js"), encoding="utf-8") as f:
             cfg = f.read()
@@ -2545,10 +2718,19 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
     kind_pages = {}
     for k, (slug, title, _one) in KINDS.items():
         its = [it for it in shops if it["kind"] == k]
-        if not its:
-            continue
         path = "halal/%s/" % slug
         kind_pages[k] = (path, len(its))
+        if not its:
+            # Rubrique toujours accessible : état vide utile, non indexé tant qu'il n'y a rien
+            body = ('<header class="p-head"><p class="kicker">Commerces</p><h1>%s à Paris et en petite couronne</h1></header>'
+                    '<div class="empty"><p><strong>Aucune adresse n’est encore référencée.</strong> Tayyib n’invente pas d’adresse : '
+                    'la liste se remplit avec OpenStreetMap et vos contributions, vérifiées avant publication.</p>'
+                    '<p><a class="btn btn-primary" href="%s">Proposer une adresse</a> <a class="btn" href="%s">Voir les restaurants</a></p></div>') % (
+                e(title), e(site.href("proposer/") + "?type=ajout"), e(site.href("carte/")))
+            files[path] = page(site, path, "%s à Paris et en petite couronne | Tayyib" % title,
+                               "%s à Paris et en petite couronne : aucune adresse pour l’instant." % title,
+                               body, [("Tayyib", ""), ("Commerces", "halal/"), (title.replace(" halal", ""), path)], index=False)
+            continue
         secs = "".join('<section class="p-sec"><h2>%s <small>%d</small></h2>%s</section>' % (
             e(DEP_NAME[d]), len([x for x in its if x["dep"] == d]), cards(site, [x for x in its if x["dep"] == d]))
             for d in DEPS if any(x["dep"] == d for x in its))
@@ -2587,7 +2769,10 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
     files["nouveautes/"] = nouveautes_page(site, changes, by_id)
     files["nouveautes/feed.xml"] = feed_xml(site, changes, by_id)
     sitemap.append(("nouveautes/", True))
-    files["admin/"] = admin_page(site, all_items, changes)
+    # Tableau de bord interne : JAMAIS dans dist (le site publié est public, même en noindex).
+    # Écrit à part (--admin-out), autonome, et joint comme artefact privé de la CI.
+    if admin_out:
+        write_admin_report(admin_out, admin_page(site, all_items, changes), dist)
 
     # Proposer un restaurant
     files["proposer/"] = proposer_page(site)
@@ -2620,7 +2805,7 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification):
                 f.write("  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (html.escape(site.abs(rel)), lastmod))
         f.write("</urlset>\n")
     with open(os.path.join(dist, "robots.txt"), "w", encoding="utf-8") as f:
-        f.write("User-agent: *\nAllow: /\nDisallow: %sadmin/\n\nSitemap: %s\n" % (site.base, site.abs("sitemap.xml")))
+        f.write("User-agent: *\nAllow: /\n\nSitemap: %s\n" % site.abs("sitemap.xml"))
 
     # Validation Google Search Console sur la page d'accueil aussi
     if verification:
@@ -2671,13 +2856,15 @@ def site_url_from(dist):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dist", default="dist")
+    ap.add_argument("--admin-out", default=os.path.join(ROOT, "build", "admin.html"),
+                    help="tableau de bord interne, écrit HORS du site publié ('' pour ne pas le produire)")
     ap.add_argument("--site", help="adresse publique (par défaut : celle écrite dans dist/config.js)")
     ap.add_argument("--no-geocode", action="store_true", help="n'interroge pas les services de géocodage")
     ap.add_argument("--budget", type=int, default=800, help="nombre maximal de lieux à géocoder")
     ap.add_argument("--cache", default=os.path.join(ROOT, "data", "geo_cache.json"))
     a = ap.parse_args()
     build(a.dist, a.site or site_url_from(a.dist), not a.no_geocode, a.budget, a.cache,
-          os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip())
+          os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip(), admin_out=a.admin_out or None)
 
 
 if __name__ == "__main__":

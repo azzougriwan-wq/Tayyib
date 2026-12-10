@@ -18,11 +18,15 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function $all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var store = {
-    get: function (k, d) { try { var v = localStorage.getItem('tayyib.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem('tayyib.' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } },
-    del: function (k) { try { localStorage.removeItem('tayyib.' + k); } catch (e) { /* idem */ } }
-  };
+  /* Stockage : module commun www/storage.js (mode temporaire si l'appareil refuse, valeurs corrompues effacées) */
+  var store = (HAS_DOM && window.TayyibStore) || (function () {
+    var m = {};
+    return { get: function (k, d) { return k in m ? m[k] : d; }, set: function (k, v) { m[k] = v; return false; }, del: function (k) { delete m[k]; },
+      wipe: function () { m = {}; }, status: function () { return { persistent: false }; }, on: function () {}, setNoStore: function () {} };
+  })();
+  function safeUrl(u) { return typeof u === 'string' && /^https?:\/\/[^\s"'<>`]+\.[^\s"'<>`]+$/i.test(u.trim()) ? u.trim() : null; }
+  /* Message exact : jamais « enregistré » si rien ne l'a été */
+  function saved(ok, msg) { toast(ok ? msg : msg + ' pour cette visite seulement : ce navigateur n’enregistre rien'); }
   function norm(s) {
     return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -91,9 +95,11 @@
      - prix d'un plat (carte) : un plat à 8 € ne dit pas qu'un repas coûte moins de 10 €. */
   var BUCKETS = { lt15: [0, 15], '15-30': [15, 30], gt30: [30, Infinity] };
   var MEAL_OFFERS = ['menu', 'iftar', 'suhoor', 'buffet'];
+  function verifiedAvg(it) { var v = val(it.prixMoyen), m = meta(it.prixMoyen); return isNum(v) && m.date && (m.src || m.by) ? v : null; }
   function priceOf(it) {
-    var pm = val(it.prixMoyen);
-    if (isNum(pm)) return { kind: 'moyen', lo: pm, hi: pm, ver: true, date: meta(it.prixMoyen).date, src: meta(it.prixMoyen).src, txt: 'Environ ' + eur(pm) + ' par personne' };
+    // Prix moyen « vérifié » seulement s'il est daté ET sourcé (src ou by) ; sinon il est ignoré
+    var pm = verifiedAvg(it);
+    if (pm != null) return { kind: 'moyen', lo: pm, hi: pm, ver: true, date: meta(it.prixMoyen).date, src: meta(it.prixMoyen).src, txt: 'Environ ' + eur(pm) + ' par personne' };
     var b = BUCKETS[it.price];
     var ps = (it.dishes || []).map(function (d) { return d.price; }).filter(isNum);
     if (ps.length) {
@@ -110,8 +116,8 @@
   /* 'moyen' : prix moyen vérifié dans la tranche ; 'menu' : menu ou formule en cours dans la tranche ;
      'estime' : fourchette estimée qui recoupe la tranche ; 'plat' : seuls des plats sont dans la tranche ; null : rien */
   function budgetFit(it, lo, hi) {
-    var pm = val(it.prixMoyen);
-    if (isNum(pm)) return pm >= lo && pm <= hi ? 'moyen' : null;
+    var pm = verifiedAvg(it);
+    if (pm != null) return pm >= lo && pm <= hi ? 'moyen' : null;
     if (mealOffers(it, lo, hi).length) return 'menu';
     var b = BUCKETS[it.price];
     if (b && b[0] < hi && b[1] > lo) return 'estime';
@@ -172,16 +178,18 @@
   function isFav(id) { return favs().indexOf(id) !== -1; }
   function toggleFav(id) {
     var f = favs(), i = f.indexOf(id);
-    if (i === -1) { f.push(id); toast('Ajouté aux favoris'); } else { f.splice(i, 1); toast('Retiré des favoris'); }
-    store.set('favs', f); syncButtons();
+    var added = i === -1;
+    if (added) f.push(id); else f.splice(i, 1);
+    saved(store.set('favs', f), added ? 'Ajouté aux favoris' : 'Retiré des favoris'); syncButtons();
   }
   function cmpList() { return store.get('compare', []); }
   function toggleCmp(id) {
     var c = cmpList(), i = c.indexOf(id);
-    if (i !== -1) { c.splice(i, 1); toast('Retiré du comparateur'); }
+    var msg;
+    if (i !== -1) { c.splice(i, 1); msg = 'Retiré du comparateur'; }
     else if (c.length >= MAX_CMP) { toast('Quatre restaurants au maximum : retirez-en un d’abord'); return; }
-    else { c.push(id); toast('Ajouté au comparateur'); track('comparer'); }
-    store.set('compare', c); syncButtons();
+    else { c.push(id); msg = 'Ajouté au comparateur'; track('comparer'); }
+    saved(store.set('compare', c), msg); syncButtons();
     if (TOOL === 'comparer') renderCompare();
   }
   function syncButtons() {
@@ -346,11 +354,46 @@
     });
     return out;
   }
+  /* État d'un formulaire dans l'adresse (partage, retour arrière, actualisation). Jamais de coordonnées :
+     « autour de moi » s'écrit where=near, la position est redemandée à l'ouverture. */
+  function formToUrl(form, skip) {
+    var p = new URLSearchParams(), multi = {};
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name || (skip || []).indexOf(el.name) !== -1 || el.type === 'submit' || el.type === 'button') return;
+      if (el.type === 'checkbox') { if (el.checked !== el.defaultChecked || el.checked) { multi[el.name] = multi[el.name] || []; if (el.checked) multi[el.name].push(el.value); } return; }
+      if (el.type === 'radio') { if (el.checked && !el.defaultChecked) p.set(el.name, el.value); return; }
+      var def = el.tagName === 'SELECT' ? (Array.prototype.filter.call(el.options, function (o) { return o.defaultSelected; })[0] || el.options[0] || {}).value : el.defaultValue;
+      if (String(el.value) !== String(def || '') && String(el.value).trim() !== '') p.set(el.name, String(el.value).trim().slice(0, 80));
+    });
+    Object.keys(multi).forEach(function (k) { if (multi[k].length) p.set(k, multi[k].join(',')); });
+    var qs = p.toString();
+    history.replaceState(history.state, '', qs ? '?' + qs : location.pathname);
+  }
+  function urlToForm(form, skip) {
+    var p = new URLSearchParams(location.search), any = false;
+    p.forEach(function (v, k) {
+      if ((skip || []).indexOf(k) !== -1) return;
+      var els = form.querySelectorAll('[name="' + k.replace(/[^\w-]/g, '') + '"]');
+      if (!els.length) return;
+      var vals = v.split(',');
+      Array.prototype.forEach.call(els, function (el) {
+        if (el.type === 'checkbox') el.checked = vals.indexOf(el.value) !== -1;
+        else if (el.type === 'radio') el.checked = el.value === v;
+        else if (el.tagName === 'SELECT') { if (Array.prototype.some.call(el.options, function (o) { return o.value === v; })) el.value = v; }
+        else el.value = v.slice(0, 80);
+      });
+      any = true;
+    });
+    return any;
+  }
   function initEat() {
     var form = $('#eat'), box = $('#eatResult'), radiusRow = $('#eatRadius');
     var D, pool = [], seen = [], crit = [], lastMode = 'criteria', shown = 0;
-    loadAll().then(function (d) { D = d; fillLocSelect(form.where, d.items); form.classList.remove('loading'); prefill(); })
-      .catch(function () { fail(box, LOAD_ERR); });
+    loadAll().then(function (d) {
+      D = d; fillLocSelect(form.where, d.items); form.classList.remove('loading');
+      // Adresse partagée ou retour arrière : l'adresse prime sur les préférences
+      if (urlToForm(form)) { syncRadius(); run('criteria'); } else prefill();
+    }).catch(function () { fail(box, LOAD_ERR); });
     function prefill() {
       var p = store.get('prefs', null);
       if (!p) return;
@@ -388,6 +431,7 @@
       if (!D) return;
       track(mode === 'surprise' ? 'surprends-moi' : 'on-mange-quoi');
       lastMode = mode; seen = [];
+      formToUrl(form, mode === 'surprise' ? ['envie', 'ambiance'] : null);
       if (!parseGuests(form.people.value)) { box.innerHTML = '<p class="empty" role="alert">Nombre de personnes : indiquez un nombre entier entre 1 et 60.</p>'; form.people.focus(); return; }
       var needGeo = form.where.value === 'near';
       (needGeo ? locate() : Promise.resolve(null)).then(go, function () {
@@ -449,6 +493,7 @@
       D = d; fillLocSelect(form.where, d.items); fillCuisines(form.cuisine, d);
       var p = store.get('prefs', null), t = new URLSearchParams(location.search).get('t');
       var want = t || (p && p.budget);
+      if (urlToForm(form, ['t', 'total', 'guests'])) want = t;
       if (want) {
         var r = form.querySelector('[name=tranche][value="' + want.replace(/[^\d-]/g, '') + '"]');
         if (r) r.checked = true;
@@ -494,6 +539,7 @@
       err.textContent = r.error || '';
       form.min.setAttribute('aria-invalid', r.error && form.querySelector('[value=perso]').checked ? 'true' : 'false');
       if (r.error) { box.innerHTML = ''; return; }
+      formToUrl(form, ['total', 'guests']);
       var items = D.items.filter(isRestaurant).filter(function (it) { return it.halal !== 'contradictoire'; });
       var w = form.where.value;
       if (w.indexOf('loc:') === 0) items = items.filter(function (it) { return it.loc === w.slice(4); });
@@ -507,7 +553,7 @@
       g.estime.sort(function (a, b) { var oa = openState(a), ob = openState(b); return (ob && ob.open ? 1 : 0) - (oa && oa.open ? 1 : 0) || byName(a, b); });
       var lbl = isFinite(r.hi) ? (r.lo ? 'entre ' + eur(r.lo) + ' et ' + eur(r.hi) : 'jusqu’à ' + eur(r.hi)) : 'à partir de ' + eur(r.lo);
       var M = D.meta, html = '<p class="h-sub">Budget ' + esc(lbl) + ' par personne.</p>';
-      function src(it, p) { return p && p.src && /^https?:/.test(p.src) ? ' · <a href="' + esc(p.src) + '" target="_blank" rel="noopener nofollow">source</a>' : ''; }
+      function src(it, p) { return p && safeUrl(p.src) ? ' · <a href="' + esc(p.src) + '" target="_blank" rel="noopener nofollow">source</a>' : ''; }
       html += group('Prix moyen vérifié', g.moyen.length, 'Prix moyen par personne relevé par Tayyib ou transmis par le restaurateur, avec sa date.',
         g.moyen.length ? '<ul class="cards">' + g.moyen.map(function (it) {
           var pm = meta(it.prixMoyen);
@@ -764,7 +810,7 @@
       '<p class="hint">' + (hidden ? hidden + ' critère' + (hidden > 1 ? 's' : '') + ' masqué' + (hidden > 1 ? 's' : '') + '. ' : '') +
       'Les lignes surlignées diffèrent d’un restaurant à l’autre. Aucune note n’est calculée : Tayyib ne publie pas d’avis, et aucun établissement ne paie pour être mis en avant.</p>';
     var keep = $('#cmpKeep');
-    if (keep) keep.addEventListener('click', function () { store.set('compare', CMP_SHARED); CMP_SHARED = null; history.replaceState(null, '', location.pathname); renderCompare(); syncButtons(); toast('Comparaison enregistrée'); });
+    if (keep) keep.addEventListener('click', function () { var ok = store.set('compare', CMP_SHARED); CMP_SHARED = null; history.replaceState(null, '', location.pathname); renderCompare(); syncButtons(); saved(ok, 'Comparaison enregistrée'); });
     var cn = $('#favCmpN'); if (cn) cn.textContent = '(' + cmpList().length + ')';
     syncButtons(); fillFavSelect();
   }
@@ -772,7 +818,7 @@
   /* ================= Favoris, collections, import et export ================= */
   var SUGGESTED = ['À tester', 'En famille', 'En couple', 'Près du travail', 'Mes restaurants préférés'];
   function collections() { return store.get('collections', []); }
-  function saveCollections(c) { store.set('collections', c); }
+  function saveCollections(c) { return store.set('collections', c); }
   function cleanName(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 40); }
   /* Fichier d'export : { app: "tayyib", version: 1, favs: [id…], collections: [{ name, ids }] } */
   function validateImport(obj, byId) {
@@ -829,14 +875,14 @@
     }
     tabs.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) { tab = b.getAttribute('data-tab'); render(); } });
     $('#favSuggest').addEventListener('click', function (e) { var b = e.target.closest('[data-suggest]'); if (b) { var c = addCollection(b.getAttribute('data-suggest')); if (c) { tab = c.id; render(); } } });
-    $('#favNew').addEventListener('submit', function (e) { e.preventDefault(); var c = addCollection(this.name.value); if (c) { this.name.value = ''; tab = c.id; render(); toast('Collection créée'); } });
+    $('#favNew').addEventListener('submit', function (e) { e.preventDefault(); var c = addCollection(this.name.value); if (c) { this.name.value = ''; tab = c.id; render(); saved(store.status().persistent, 'Collection créée'); } });
     list.addEventListener('change', function (e) {
       var cb = e.target.closest('[data-col]'); if (!cb) return;
       var cs = cols(), c = cs.filter(function (x) { return x.id === cb.getAttribute('data-col'); })[0], id = cb.getAttribute('data-id');
       if (!c) return;
       var i = c.ids.indexOf(id);
       if (cb.checked && i === -1) c.ids.push(id); else if (!cb.checked && i !== -1) c.ids.splice(i, 1);
-      saveCollections(cs); toast(cb.checked ? 'Ajouté à « ' + c.name + ' »' : 'Retiré de « ' + c.name + ' »');
+      saved(saveCollections(cs), cb.checked ? 'Ajouté à « ' + c.name + ' »' : 'Retiré de « ' + c.name + ' »');
       if (tab !== 'all') render();
       else { var tb = tabs.querySelector('[data-tab="' + c.id + '"]'); if (tb) tb.textContent = c.name + ' (' + c.ids.filter(function (id) { return D.byId[id]; }).length + ')'; }
     });
@@ -875,8 +921,8 @@
           if (ex) c.ids.forEach(function (id) { if (ex.ids.indexOf(id) === -1) ex.ids.push(id); });
           else if (cs.length < 50) cs.push({ id: 'c' + Date.now().toString(36) + cs.length, name: c.name, ids: c.ids });
         });
-        saveCollections(cs); render();
-        toast(v.favs.length + ' favori(s) importé(s)' + (v.skipped ? ', ' + v.skipped + ' adresse(s) inconnue(s) ignorée(s)' : ''));
+        var ok = store.set('favs', f) && saveCollections(cs); render();
+        saved(ok, v.favs.length + ' favori(s) importé(s)' + (v.skipped ? ', ' + v.skipped + ' adresse(s) inconnue(s) ignorée(s)' : ''));
       };
       r.readAsText(file);
     });
@@ -892,7 +938,7 @@
         var c = addCollection(name, ids) || addCollection(name + ' (partagée)', ids);
         if (!c) return;
         var f = favs(); ids.forEach(function (id) { if (f.indexOf(id) === -1) f.push(id); }); store.set('favs', f);
-        box.innerHTML = ''; history.replaceState(null, '', location.pathname); tab = c.id; render(); toast('Sélection enregistrée');
+        box.innerHTML = ''; history.replaceState(null, '', location.pathname); tab = c.id; render(); saved(store.status().persistent, 'Sélection enregistrée');
       });
       syncButtons();
     }
@@ -917,15 +963,35 @@
       e.preventDefault();
       store.set('prefs', { budget: form.budget.value, halal: form.halal.value, radius: parseFloat(form.radius.value), noalc: form.noalc.checked,
         fam: $all('[name=fam]:checked', form).map(function (c) { return c.value; }), cuisines: $all('[name=cuisines]:checked', form).map(function (c) { return c.value; }) });
-      store.set('theme', form.theme.value); applyTheme(form.theme.value);
-      msg.textContent = 'Préférences enregistrées sur cet appareil.'; track('reglages');
+      var ok = store.set('theme', form.theme.value); applyTheme(form.theme.value);
+      msg.textContent = ok ? 'Préférences enregistrées sur cet appareil.' : 'Préférences appliquées pour cette visite seulement : ce navigateur n’enregistre rien.'; track('reglages');
     });
     $('#prefsReset').addEventListener('click', function () {
       store.del('prefs'); store.set('theme', 'auto'); applyTheme('auto'); load(); msg.textContent = 'Préférences réinitialisées.';
     });
+    var stEl = $('#storeState'), ns = $('#noStore'), nc = $('#noCount');
+    function showState() {
+      var st = store.status();
+      if (stEl) stEl.textContent = 'État de l’enregistrement : ' + (st.noStore ? 'désactivé à votre demande, rien n’est conservé.'
+        : st.available ? 'actif, vos choix restent sur cet appareil.' : 'impossible sur ce navigateur (navigation privée ou stockage bloqué) : tout est perdu à la fermeture.');
+      if (ns) { ns.checked = st.noStore; ns.disabled = !st.available; }
+    }
+    showState();
+    if (ns) ns.addEventListener('change', function () {
+      if (ns.checked && !window.confirm('Effacer les données déjà enregistrées et ne plus rien conserver sur cet appareil ?')) { ns.checked = false; return; }
+      store.setNoStore(ns.checked); showState(); load(); syncButtons();
+      msg.textContent = ns.checked ? 'Plus rien ne sera enregistré sur cet appareil.' : 'L’enregistrement sur cet appareil est réactivé.';
+    });
+    if (nc && window.TayyibConsent) {
+      nc.checked = window.TayyibConsent.noCount();
+      nc.addEventListener('change', function () {
+        var ok = window.TayyibConsent.setNoCount(nc.checked);
+        msg.textContent = (nc.checked ? 'Vos prochaines visites ne seront pas comptées' : 'Vos visites seront comptées') + (ok ? '.' : ', pour cette visite seulement : ce navigateur n’enregistre rien.');
+      });
+    } else if (nc) { nc.disabled = true; }
     $('#wipeAll').addEventListener('click', function () {
       if (!window.confirm('Effacer favoris, collections, comparaison, historique, préférences et réglages des nouveautés sur cet appareil ?')) return;
-      ['favs', 'collections', 'compare', 'alerts', 'history', 'prefs', 'theme'].forEach(store.del);
+      store.wipe();
       applyTheme('auto'); load(); syncButtons(); msg.textContent = 'Toutes vos données locales ont été effacées.';
     });
   }
@@ -940,7 +1006,8 @@
       var type = c.t === 'ferme' || c.t === 'infos' || c.t === 'menu' ? (isFavC ? 'favori' : null) : c.t;
       if (isFavC && s.types.indexOf('favori') !== -1) { out.push(c); return; }
       if (!type || s.types.indexOf(type) === -1) return;
-      if (s.zone === 'near' && s.lat != null && km({ lat: s.lat, lon: s.lon }, c) > s.radius) return;
+      // « Autour de moi » sans position connue : aucune nouveauté (jamais d'élargissement silencieux à toute la zone)
+      if (s.zone === 'near' && (s.lat == null || km({ lat: s.lat, lon: s.lon }, c) > s.radius)) return;
       if (s.zone === 'loc' && s.loc && c.loc !== s.loc) return;
       if (s.cats.length && !(c.cuisines || []).concat(c.kind ? ['kind:' + c.kind] : []).some(function (x) { return s.cats.indexOf(x) !== -1; })) return;
       out.push(c);
@@ -999,7 +1066,7 @@
     });
     $('#alertRead').addEventListener('click', function () {
       var s = alertSettings(); if (!s) return;
-      s.seen = new Date().toISOString().slice(0, 10) + 'T23:59'; store.set('alerts', s); render(); toast('Tout est marqué comme lu');
+      s.seen = new Date().toISOString().slice(0, 10) + 'T23:59'; var ok = store.set('alerts', s); render(); saved(ok, 'Tout est marqué comme lu');
     });
     function save(quiet) {
       var prev = alertSettings() || {};
@@ -1010,11 +1077,17 @@
         cats: $all('[name=cat]:checked', form).map(function (c) { return c.value; })
       });
       var p = Promise.resolve();
-      if (s.zone === 'near') p = locate().then(function (h) { s.lat = h.lat; s.lon = h.lon; }, function () { s.zone = 'all'; toast('Position indisponible : alertes pour toute la zone'); });
-      p.then(function () {
-        store.set('alerts', s); render(); track('alertes');
-        if (!quiet) toast(s.on ? 'Alertes enregistrées' : 'Alertes désactivées');
+      if (s.zone === 'near') p = locate().then(function (h) { s.lat = h.lat; s.lon = h.lon; }, function () {
+        // Position refusée : rien n'est enregistré, la zone précédente est conservée (jamais élargie)
+        form.zone.value = prev.zone || 'loc'; sync();
+        var err = $('#alertErr'); if (err) err.textContent = 'Position refusée ou indisponible : réglages non modifiés. Choisissez une ville, ou autorisez la position puis réessayez.';
+        throw 'geo';
       });
+      p.then(function () {
+        var err = $('#alertErr'); if (err) err.textContent = '';
+        var ok = store.set('alerts', s); render(); track('alertes');
+        if (!quiet) saved(ok, s.on ? 'Réglages enregistrés' : 'Suivi désactivé');
+      }, function () { /* refus de position : déjà signalé */ });
     }
     function render() {
       if (!D) return;
@@ -1049,6 +1122,7 @@
         el.title = 'Vérification arrivée à échéance le ' + frDate(el.getAttribute('data-halal-expires'));
       }
     });
+    $all('[data-expiry-note]').forEach(function (el) { if (d > el.getAttribute('data-expiry-note')) el.hidden = false; });
     $all('[data-to]').forEach(function (el) { if (el.getAttribute('data-to') && el.getAttribute('data-to') < d && el.classList.contains('offer')) el.hidden = true; });
     $all('[data-window-from]').forEach(function (el) {
       var f = el.getAttribute('data-window-from'), t = el.getAttribute('data-window-to');
@@ -1105,8 +1179,28 @@
     hideExpired();
     syncButtons();
     alertsBadge();
-    var init = { eat: initEat, budget: initBudget, plats: initPlats, comparer: initCompare, alertes: initAlerts, favoris: initFavoris, reglages: initReglages }[TOOL];
+    storeNotice();
+    var init = { eat: initEat, budget: initBudget, plats: initPlats, comparer: initCompare, alertes: initAlerts, favoris: initFavoris }[TOOL];
     if (init) init();
+    // Réglages : après consent.js (chargé en dernier), pour proposer « Ne pas compter mes visites »
+    if (TOOL === 'reglages') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initReglages); else initReglages(); }
+  }
+
+  /* Bandeau exact si l'appareil n'enregistre rien ou si une donnée locale était illisible */
+  function storeNotice() {
+    function show(kind) {
+      var el = document.getElementById('storeNotice');
+      if (!el) {
+        el = document.createElement('p'); el.id = 'storeNotice'; el.className = 'store-notice'; el.setAttribute('role', 'status');
+        var main = document.getElementById('contenu'); (main || document.body).insertBefore(el, (main || document.body).firstChild);
+      }
+      el.textContent = kind === 'corrupted' ? 'Une donnée enregistrée sur cet appareil était illisible ; elle a été effacée.'
+        : kind === 'nostore' ? 'Mode sans enregistrement activé (Réglages) : rien n’est conservé sur cet appareil.'
+        : 'Mode temporaire : ce navigateur n’autorise pas l’enregistrement. Favoris et réglages seront perdus à la fermeture de la page.';
+    }
+    var st = store.status();
+    if (st.corrupted.length) show('corrupted'); else if (st.noStore) show('nostore'); else if (!st.available) show('memory');
+    store.on(function (type) { if (type === 'corrupted' || type === 'mode' && store.status().noStore || (type === 'memory' && !document.getElementById('storeNotice'))) show(type === 'mode' ? 'nostore' : type); });
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = Object.assign({}, API, { validateImport: validateImport, norm: norm, priceOf: priceOf, parseBudget: parseBudget, parseGuests: parseGuests });

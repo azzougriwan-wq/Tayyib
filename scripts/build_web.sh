@@ -58,7 +58,7 @@ for f in "$OUT/config.js" "$OUT/sw.js" "$OUT/index.html" "$OUT/mentions-legales.
 done
 # Scripts du site allégés pour la mise en ligne (MINIFY=1) : esbuild, outil de développement sans dépendance
 if [ "${MINIFY:-0}" = "1" ] && command -v npx >/dev/null 2>&1; then
-  for f in app.js tools.js search.js home.js hours.js halal.js i18n.js; do
+  for f in app.js tools.js search.js home.js hours.js halal.js i18n.js storage.js consent.js; do
     [ -f "$OUT/$f" ] || continue
     npx --yes esbuild@0.24.0 "$OUT/$f" --minify --target=es2017 --log-level=warning --outfile="$OUT/$f.min" && mv "$OUT/$f.min" "$OUT/$f"
   done

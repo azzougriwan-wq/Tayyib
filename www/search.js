@@ -348,6 +348,9 @@
       ctx.geoError = null;
       pre.then(function () {
         var crit = criteria(q, D, ctx).filter(function (c) { return ignored.indexOf(c.key) === -1; });
+        // Position refusée ou lieu introuvable : le critère reste actif et ne laisse rien passer (aucun élargissement),
+        // la personne peut le retirer explicitement
+        if (ctx.geoError) crit.push({ key: q.near ? 'near' : 'around', label: q.near ? 'Autour de moi (position indisponible)' : 'Autour de « ' + q.around + ' » (lieu introuvable)', test: function () { return false; } });
         var res = D.items.filter(function (it) { return crit.every(function (c) { return c.test(it); }); });
         last = { q: q, crit: crit, res: res, text: text };
         T.track('recherche');

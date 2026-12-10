@@ -419,9 +419,15 @@ def main():
     ap.add_argument("--overrides", default="data/overrides.json")
     ap.add_argument("--fixture", help="Fichier JSON local {dep: réponse Overpass} pour les tests")
     ap.add_argument("--min-per-dep", type=int, default=5)
+    ap.add_argument("--refresh", action="store_true",
+                    help="sans OpenStreetMap : réapplique corrections, échéances halal et offres à la liste existante (passage quotidien léger)")
+    ap.add_argument("--max-drop", type=float, default=0.2,
+                    help="baisse maximale admise du nombre de lieux par rapport à la liste précédente (0.2 = 20 %%)")
     args = ap.parse_args()
 
     previous = load_json(args.out, {"items": []})
+    if args.refresh:
+        return write_list(args, previous, [i for i in previous.get("items", []) if not i.get("manual")], online=False)
     prev_items = [i for i in previous.get("items", []) if not i.get("manual")]
     fixture = load_json(args.fixture, None) if args.fixture else None
 
@@ -454,11 +460,37 @@ def main():
                 seen.add(it["id"])
             items.extend(kept)
 
+    return write_list(args, previous, items, online=fixture is None)
+
+
+def check_volume(new_count, prev_count, max_drop):
+    """Garde-fous : jamais de liste vide, jamais de chute anormale (panne Overpass, requête cassée)."""
+    if new_count == 0:
+        return "liste vide"
+    if prev_count and new_count < prev_count * (1 - max_drop):
+        return "chute anormale : %d lieux contre %d la fois précédente (seuil %d %%)" % (new_count, prev_count, round(max_drop * 100))
+    return None
+
+
+def write_list(args, previous, items, online):
     geo_path = os.path.join(os.path.dirname(os.path.abspath(args.overrides)), "geo_add_cache.json")
     geo_cache = load_json(geo_path, {})
-    items = apply_overrides(items, load_json(args.overrides, {}), geo_cache, online=fixture is None)
+    # Pas de géocodage en ligne au passage quotidien : un ajout manuel sans position garde sa position précédente
+    if not online:
+        known = {i["id"]: i for i in previous.get("items", []) if i.get("manual") and i.get("lat") is not None}
+        ov = load_json(args.overrides, {})
+        for extra in ov.get("add", []):
+            if extra.get("lat") is None and extra.get("id") in known:
+                extra["lat"], extra["lon"] = known[extra["id"]]["lat"], known[extra["id"]]["lon"]
+        items = apply_overrides(items, ov, geo_cache, online=False)
+    else:
+        items = apply_overrides(items, load_json(args.overrides, {}), geo_cache, online=True)
     items = [prune_offers(effective_level(it)) for it in items]
-    if fixture is None:
+    problem = check_volume(len(items), len(previous.get("items", [])), args.max_drop)
+    if problem:
+        print("::error::Liste NON écrite (%s). La dernière liste valide est conservée et le site n'est pas republié." % problem, file=sys.stderr)
+        sys.exit(2)
+    if online and not args.fixture:
         with open(geo_path, "w", encoding="utf-8") as f:
             json.dump(geo_cache, f, ensure_ascii=False, indent=1, sort_keys=True)
     items.sort(key=lambda it: (it["name"].lower(), it["id"]))

@@ -28,7 +28,9 @@
   }
 
   function effective(it, today, rules) {
-    var level = levelKeys(rules).indexOf(it.halal) === -1 ? 'non_verifie' : it.halal;
+    // Statut saisi : halalDeclared s'il a déjà été rétrogradé à une mise à jour précédente
+    var src = it.halalDeclared || it.halal;
+    var level = levelKeys(rules).indexOf(src) === -1 ? 'non_verifie' : src;
     var out = { level: level, declared: level, expired: false, expiresOn: null, missing: [] };
     if (!isVerified(level, rules)) return out;
     var req = rules.requirements[level] || {};

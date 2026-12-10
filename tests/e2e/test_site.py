@@ -1,0 +1,329 @@
+"""Parcours de bout en bout : mise en page, stockage, réseau, géolocalisation, minuit, XSS, résultats vides,
+statuts échus, prix sans source, retour arrière / actualisation / partage, clavier, consentement, contribution."""
+import datetime as dt
+import re
+
+import pytest
+
+VIEWPORTS = [(320, 640), (390, 844), (430, 932), (768, 1024), (1024, 768), (1440, 900), (1920, 1080)]
+PAGES = ["", "carte/", "recherche/?q=couscous", "decouvrir/", "on-mange-quoi/", "budget/", "comparer/", "favoris/",
+         "reglages/", "plus/", "proposer/", "nouveautes/", "halal/paris/", "halal/boucheries/", "transparence/"]
+DENY_GEO = """navigator.geolocation.getCurrentPosition = function (ok, err) { setTimeout(function () { err && err({ code: 1, message: 'refus' }); }, 10); };
+navigator.geolocation.watchPosition = function (ok, err) { setTimeout(function () { err && err({ code: 1, message: 'refus' }); }, 10); return 1; };"""
+
+
+def open_page(ctx, base, path, wait="networkidle"):
+    p = ctx.new_page()
+    p.goto(base + path, wait_until=wait)
+    return p
+
+
+# ---------------------------------------------------------------- mise en page, 7 largeurs
+
+@pytest.mark.parametrize("w,h", VIEWPORTS, ids=["%d" % v[0] for v in VIEWPORTS])
+def test_layout(ctx, server, w, h):
+    """Pas de défilement horizontal, un h1, une navigation visible, aucune erreur JavaScript."""
+    problems = []
+    for path in PAGES:
+        p = ctx.new_page()
+        p.set_viewport_size({"width": w, "height": h})
+        p.goto(server + path, wait_until="networkidle")
+        over = p.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+        if over > 1:
+            problems.append("%s : débordement de %d px" % (path, over))
+        if p.locator("h1").count() < 1:
+            problems.append("%s : pas de h1" % path)
+        nav = p.locator("nav.p-nav")
+        if nav.count() and not nav.first.is_visible():
+            problems.append("%s : navigation principale invisible" % path)
+        if not nav.count() and path != "carte/":
+            problems.append("%s : navigation principale absente" % path)
+        p.close()
+    assert not ctx._errors, ctx._errors[:3]
+    assert not problems, problems
+
+
+def test_mobile_nav_has_five_entries(ctx, server):
+    p = open_page(ctx, server, "plats/")
+    links = p.locator("nav.p-nav a")
+    assert links.count() == 5 and all(links.nth(i).is_visible() for i in range(5))
+    box = p.locator("nav.p-nav").bounding_box()
+    assert box["y"] > 600, "la barre de navigation mobile doit être en bas de l'écran"
+
+
+# ---------------------------------------------------------------- stockage
+
+def test_storage_blocked_no_false_success(ctx, server, pages):
+    ctx.add_init_script("Object.defineProperty(window, 'localStorage', { get: function () { throw new Error('bloqué'); } });")
+    p = open_page(ctx, server, pages["e2e-nuit"])
+    assert "Mode temporaire" in p.locator("#storeNotice").inner_text()
+    p.locator("[data-fav]").first.click()
+    msg = p.locator("#t-toast").inner_text()
+    assert "pour cette visite seulement" in msg and "enregistr" in msg, msg
+    p.goto(server + "favoris/", wait_until="networkidle")
+    assert "Mode temporaire" in p.locator("#storeNotice").inner_text()
+
+
+def test_storage_corrupted_is_cleared_and_reported(ctx, server):
+    ctx.add_init_script("try { localStorage.setItem('tayyib.favs', '{pas du json'); } catch (e) {}")
+    p = open_page(ctx, server, "favoris/")
+    assert "illisible" in p.locator("#storeNotice").inner_text()
+    # la valeur corrompue a été effacée (l'init script la réécrit à chaque chargement : on lit avant)
+    assert p.evaluate("localStorage.getItem('tayyib.favs')") is None
+
+
+def test_no_storage_mode(ctx, server, pages):
+    p = open_page(ctx, server, "reglages/")
+    p.on("dialog", lambda d: d.accept())
+    p.locator("#noStore").check()
+    assert "désactivé à votre demande" in p.locator("#storeState").inner_text()
+    p.goto(server + pages["e2e-nuit"], wait_until="networkidle")
+    p.locator("[data-fav]").first.click()
+    assert "pour cette visite seulement" in p.locator("#t-toast").inner_text()
+    assert p.evaluate("Object.keys(localStorage).filter(function (k) { return k !== 'tayyib.nostore'; }).length") == 0
+
+
+# ---------------------------------------------------------------- réseau
+
+def test_network_failure_shows_message(ctx, server):
+    ctx.route("**/data/restaurants.json", lambda r: r.abort())
+    for path in ("on-mange-quoi/", "recherche/?q=couscous", "budget/"):
+        p = open_page(ctx, server, path)
+        txt = p.locator("main").inner_text()
+        assert re.search(r"(impossible|indisponible|réessayez|connexion)", txt, re.I), (path, txt[-300:])
+        p.close()
+
+
+def test_slow_network_then_results(ctx, server):
+    import time
+
+    def slow(r):
+        time.sleep(2)
+        r.continue_()
+    ctx.route("**/data/restaurants.json", slow)
+    p = open_page(ctx, server, "recherche/?q=couscous", wait="domcontentloaded")
+    p.wait_for_selector("#rResults h2.h-sub", timeout=15000)
+    assert re.search(r"\d+ adresses?", p.locator("#rResults h2.h-sub").inner_text())
+
+
+# ---------------------------------------------------------------- géolocalisation refusée : jamais d'élargissement
+
+def test_search_near_me_refused_does_not_widen(ctx, server):
+    ctx.add_init_script(DENY_GEO)
+    p = open_page(ctx, server, "recherche/?q=couscous%20autour%20de%20moi")
+    p.wait_for_selector("#rResults h2.h-sub")
+    assert "Aucune adresse" in p.locator("#rResults h2.h-sub").inner_text()
+    assert "Position indisponible" in p.locator("#rResults").inner_text()
+    assert "position indisponible" in p.locator("#rChips").inner_text()
+
+
+def test_alerts_near_me_refused_keeps_zone(ctx, server):
+    ctx.add_init_script(DENY_GEO)
+    p = open_page(ctx, server, "nouveautes/")
+    p.locator("#alerts [name=on]").check()
+    p.wait_for_timeout(300)
+    p.select_option("#alerts [name=zone]", "near")
+    p.wait_for_timeout(500)
+    assert "Position refusée" in p.locator("#alertErr").inner_text()
+    s = p.evaluate("JSON.parse(localStorage.getItem('tayyib.alerts') || 'null')")
+    assert s is None or s.get("zone") != "near", s
+    assert p.locator("#alerts [name=zone]").input_value() != "near"
+
+
+def test_omq_near_me_refused(ctx, server):
+    ctx.add_init_script(DENY_GEO)
+    p = open_page(ctx, server, "on-mange-quoi/")
+    p.select_option("#eat [name=where]", "near")
+    p.locator("#eat [type=submit]").click()
+    p.wait_for_timeout(300)
+    assert "Position indisponible" in p.locator("#eatResult").inner_text()
+    assert p.locator("#eatResult .rcard, #eatResult .card").count() == 0
+
+
+# ---------------------------------------------------------------- minuit (horloge simulée)
+
+@pytest.mark.parametrize("when,open_", [("2027-01-12T23:59:00+01:00", True), ("2027-01-13T00:30:00+01:00", True),
+                                         ("2027-01-13T02:01:00+01:00", False), ("2027-01-13T17:59:00+01:00", False)])
+def test_midnight_crossing(ctx, server, when, open_):
+    p = ctx.new_page()
+    p.clock.install(time=dt.datetime.fromisoformat(when))
+    p.goto(server + "recherche/?q=ouvert%20maintenant%20libanais", wait_until="networkidle")
+    p.wait_for_selector("#rResults h2.h-sub")
+    txt = p.locator("#rResults").inner_text()
+    assert ("Recette Ouvert la nuit" in txt) == open_, (when, txt[:400])
+
+
+# ---------------------------------------------------------------- XSS
+
+def test_xss_payloads_are_inert(ctx, server, pages):
+    for path in (pages["e2e-xss"], "recherche/?q=Recette%20XSS", "carte/?vue=liste", "comparer/?ids=e2e-xss,e2e-nuit",
+                 "recherche/?q=%3Cimg%20src%3Dx%20onerror%3Dwindow.__xss%3D9%3E"):
+        p = open_page(ctx, server, path)
+        p.wait_for_timeout(400)
+        assert p.evaluate("window.__xss") is None, path
+        assert p.locator("img[src='x']").count() == 0, path
+        bad = p.evaluate("Array.from(document.querySelectorAll('a[href]')).map(a => a.getAttribute('href')).filter(h => /^\\s*(javascript|data|vbscript):/i.test(h))")
+        assert not bad, (path, bad)
+        p.close()
+
+
+# ---------------------------------------------------------------- résultats vides
+
+def test_zero_results_offers_way_out(ctx, server):
+    p = open_page(ctx, server, "recherche/?q=couscous%20zzqqxx%20sans%20alcool%20terrasse")
+    p.wait_for_selector("#rResults h2.h-sub")
+    if "Aucune adresse" in p.locator("#rResults h2.h-sub").inner_text():
+        assert p.locator("#rResults [data-drop]").count() >= 1
+    p2 = open_page(ctx, server, "comparer/")
+    p2.wait_for_selector("#cmpResult .empty")
+    assert "Aucun restaurant à comparer" in p2.locator("#cmpResult").inner_text(), "le comparateur vide doit expliquer quoi faire"
+
+
+# ---------------------------------------------------------------- statuts et prix
+
+def test_expired_certificate_not_shown_as_verified(ctx, server, pages):
+    p = open_page(ctx, server, pages["e2e-echu"])
+    head = p.locator("main").inner_text()
+    assert "Certification vérifiée" not in head
+    assert re.search(r"[Nn]on vérifié", head)
+
+
+def test_expiry_passed_after_build_is_degraded_on_display(ctx, server, pages):
+    p = open_page(ctx, server, pages["e2e-bientot"])
+    badge = p.locator("[data-halal-expires]").first
+    assert badge.count() == 1
+    assert re.search(r"[Nn]on vérifié|échu", badge.inner_text()), badge.inner_text()
+    assert p.locator("[data-expiry-note]").first.is_visible()
+
+
+def test_unsourced_price_not_displayed(ctx, server, pages):
+    p = open_page(ctx, server, pages["e2e-prix"])
+    assert "12 € par personne" not in p.locator("main").inner_text()
+    p = open_page(ctx, server, pages["e2e-prixok"])
+    assert "13 € par personne" in p.locator("main").inner_text()
+
+
+# ---------------------------------------------------------------- retour arrière, actualisation, partage
+
+def test_omq_state_survives_reload_and_back(ctx, server, pages):
+    p = open_page(ctx, server, "on-mange-quoi/")
+    p.select_option("#eat [name=budget]", "10-15")
+    p.locator("#eat details summary").first.click()
+    p.locator("#eat [name=noalc]").check()
+    p.locator("#eat [type=submit]").click()
+    p.wait_for_timeout(400)
+    assert "budget=10-15" in p.url and "noalc=on" in p.url
+    p.reload(wait_until="networkidle")
+    assert p.locator("#eat [name=budget]").input_value() == "10-15" and p.locator("#eat [name=noalc]").is_checked()
+    assert p.locator("#eatResult").inner_text().strip()
+    p.goto(server + pages["e2e-nuit"], wait_until="networkidle")
+    p.go_back(wait_until="networkidle")
+    assert p.locator("#eat [name=budget]").input_value() == "10-15"
+
+
+def test_budget_state_in_url(ctx, server):
+    p = open_page(ctx, server, "budget/")
+    p.locator("#budget [name=tranche][value='15-20']").check()
+    p.wait_for_timeout(300)
+    assert "tranche=15-20" in p.url
+    p.reload(wait_until="networkidle")
+    assert p.locator("#budget [name=tranche][value='15-20']").is_checked()
+
+
+def test_search_dropped_filter_survives_reload_and_share_has_no_position(ctx, server):
+    p = open_page(ctx, server, "recherche/?q=couscous%20pas%20cher")
+    p.wait_for_selector("#rChips [data-drop]")
+    n = p.locator("#rChips [data-drop]").count()
+    p.locator("#rChips [data-drop]").first.click()
+    p.wait_for_timeout(300)
+    assert "sans=" in p.url
+    p.reload(wait_until="networkidle")
+    p.wait_for_selector("#rResults h2.h-sub")
+    assert p.locator("#rChips [data-drop]").count() == n - 1
+    share = p.locator("#rShare").get_attribute("data-url") or p.url
+    assert not re.search(r"(lat|lon|lng)=", share), share
+
+
+# ---------------------------------------------------------------- clavier
+
+def test_keyboard_skip_link_and_focus(ctx, server):
+    p = open_page(ctx, server, "plats/")
+    p.keyboard.press("Tab")
+    assert p.evaluate("document.activeElement.className") == "skip"
+    p.keyboard.press("Enter")
+    assert p.evaluate("document.activeElement.id") == "contenu"
+    # le focus reste visible
+    p.goto(server + "on-mange-quoi/", wait_until="networkidle")
+    for _ in range(4):
+        p.keyboard.press("Tab")
+    outline = p.evaluate("getComputedStyle(document.activeElement).outlineStyle + getComputedStyle(document.activeElement).boxShadow")
+    assert outline and outline != "nonenone", outline
+
+
+# ---------------------------------------------------------------- contribution
+
+def test_propose_keeps_every_field(ctx, server):
+    p = open_page(ctx, server, "proposer/?type=offre&nom=Chez%20Test&id=e2e-nuit")
+    p.fill("#propose [name=adresse]", "3 rue de Test, 75011 Paris")
+    p.select_option("#propose [name=offre_type]", index=1)
+    p.fill("#propose [name=offre]", "Menu iftar — 25 €")
+    p.fill("#propose [name=debut]", "2027-02-08")
+    p.fill("#propose [name=fin]", "2027-02-01")
+    p.fill("#propose [name=lien]", "javascript:alert(1)")
+    p.fill("#propose [name=message]", "Ligne 1\nLigne 2")
+    p.locator("#propose [type=submit]").click()
+    assert "http" in p.locator("#proposeErr").inner_text()
+    p.fill("#propose [name=lien]", "https://exemple.fr/menu")
+    p.locator("#propose [type=submit]").click()
+    assert "fin" in p.locator("#proposeErr").inner_text()
+    p.fill("#propose [name=fin]", "2027-03-09")
+    p.locator("#propose [type=submit]").click()
+    txt = p.locator("#proposeText").input_value()
+    for want in ("Chez Test", "e2e-nuit", "3 rue de Test", "Menu iftar — 25 €", "2027-02-08", "2027-03-09", "https://exemple.fr/menu", "Ligne 2", "Restaurateur"):
+        assert want in txt, (want, txt)
+    p.reload(wait_until="networkidle")
+    assert p.locator("#propose [name=message]").input_value() == "Ligne 1\nLigne 2"
+    assert p.locator("#propose [name=adresse]").input_value() == "3 rue de Test, 75011 Paris"
+
+
+# ---------------------------------------------------------------- consentement et services tiers
+
+def test_no_third_party_call_when_services_disabled(ctx, server, pages):
+    for path in ("", pages["e2e-nuit"], "recherche/?q=couscous", "reglages/"):
+        p = open_page(ctx, server, path)
+        p.close()
+    ext = [u for u in ctx._external if "tile.openstreetmap.org" not in u]
+    assert not ext, ext[:5]
+
+
+def test_consent_gate(ctx, server):
+    ext = lambda: [u for u in ctx._external if "googlesyndication" in u]
+    gc = lambda: [u for u in ctx._external if "gc.zgo.at" in u]
+    p = open_page(ctx, server, "recette-consentement/")
+    assert p.locator("#consent").is_visible()
+    assert not ext(), "aucun script publicitaire avant le choix"
+    assert gc(), "statistiques sans cookie chargées (configurées, pas de refus)"
+    # Refuser = un clic, même poids qu'accepter
+    p.locator("#consent [data-consent=no]").click()
+    p.reload(wait_until="networkidle")
+    assert not p.locator("#consent").count() and not ext()
+    # Retrait / changement aussi simple : « Gérer les cookies »
+    p.locator("[data-consent-open]").first.click()
+    p.locator("#consent [data-consent=yes]").click()
+    p.wait_for_timeout(300)
+    assert ext(), "publicité chargée après acceptation"
+    assert p.locator("aside.ad").first.is_visible()
+    n = len(ext())
+    p.locator("[data-consent-open]").first.click()
+    p.locator("#consent [data-consent=no]").click()
+    p.wait_for_load_state("networkidle")
+    assert len(ext()) == n, "après retrait, plus aucun chargement publicitaire"
+    assert p.evaluate("JSON.parse(localStorage.getItem('tayyib.consent')).ads") is False
+
+
+def test_do_not_count_me(ctx, server):
+    p = open_page(ctx, server, "plats/")
+    p.evaluate("localStorage.setItem('tayyib.nocount', 'true')")
+    before = len([u for u in ctx._external if "gc.zgo.at" in u])
+    p.goto(server + "recette-consentement/", wait_until="networkidle")
+    assert len([u for u in ctx._external if "gc.zgo.at" in u]) == before

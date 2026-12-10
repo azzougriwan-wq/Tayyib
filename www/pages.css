@@ -18,6 +18,9 @@ body.page { overscroll-behavior: auto; min-height: 100vh; display: flex; flex-di
   border-bottom: 1px solid var(--line);
   padding: calc(env(safe-area-inset-top, 0px) + 12px) max(20px, env(safe-area-inset-right, 0px)) 12px max(20px, env(safe-area-inset-left, 0px));
 }
+/* Un en-tête flouté deviendrait le repère de la barre de navigation fixe : fond plein sous 900 px.
+   (Règle placée ici, après .p-bar, pour ne pas être annulée par l'ordre des feuilles de style.) */
+@media (max-width: 899px) { .p-bar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); } }
 .p-bar .brand { min-width: 0; }
 .p-bar .wordmark { font-size: 24px; }
 .p-bar .tagline { letter-spacing: .02em; }
@@ -455,3 +458,8 @@ a.chip { text-decoration: none; color: var(--ink); }
 .tf-checks .chip { white-space: normal; height: auto; flex: 0 1 auto; max-width: 100%; } fieldset { min-inline-size: 0; }
 .crit { min-height: 40px; }
 #rResults { min-height: 70vh; }
+
+/* Textes longs sans espace (noms, adresses, liens saisis) : coupés plutôt que de déborder à 320 px */
+.p-main { overflow-wrap: anywhere; }
+.tcards > li, .tcard a, .cards > li { min-width: 0; }
+.chip.wrap, .chip.wrap span { white-space: normal; height: auto; text-align: left; }

@@ -5,7 +5,7 @@ var DATA_CACHE = 'tayyib-data';
 var TILE_CACHE = 'tayyib-tiles';
 var MAX_TILES = 400;
 var SHELL = [
-  './', 'index.html', 'styles.css', 'app.js', 'hours.js', 'halal.js', 'i18n.js', 'config.js', 'manifest.webmanifest',
+  './', 'index.html', 'styles.css', 'app.js', 'hours.js', 'halal.js', 'storage.js', 'i18n.js', 'config.js', 'manifest.webmanifest',
   'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/leaflet.markercluster.js', 'vendor/MarkerCluster.css',
   'icons/icon-192.png', 'icons/favicon.png'
 ];

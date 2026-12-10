@@ -25,10 +25,8 @@
   function configured(v) { return typeof v === 'string' && v.length > 0 && v.indexOf('__') < 0; }
 
   /* ---------- Stockage local (favoris, préférences) ---------- */
-  var store = {
-    get: function (k, d) { try { var v = localStorage.getItem('tayyib.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem('tayyib.' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
-  };
+  // Module commun www/storage.js : mode temporaire si l'appareil refuse d'enregistrer
+  var store = window.TayyibStore;
 
   var HAL = window.TayyibHalal;
   function defaultFilters() {
@@ -92,6 +90,12 @@
   }
 
   var toastTimer;
+  // Bandeau unique quand l'appareil n'enregistre rien ou qu'une donnée locale était illisible
+  function storageNotice(kind) {
+    var id = 'storeNotice', el = document.getElementById(id);
+    if (!el) { el = document.createElement('p'); el.id = id; el.className = 'store-notice'; el.setAttribute('role', 'status'); document.body.insertBefore(el, document.body.firstChild); }
+    el.textContent = t(kind === 'corrupted' ? 'store.corrupted' : kind === 'nostore' ? 'store.nostore' : 'store.memory');
+  }
   function toast(msg) {
     var el = $('#toast');
     el.textContent = msg;
@@ -101,7 +105,11 @@
   }
 
   /* Liens externes : nouvel onglet sur le site, navigateur du téléphone dans l'APK */
+  // Liens externes : http(s) seulement (jamais javascript:, data:…), sinon rien n'est affiché
+  function safeUrl(u) { return typeof u === 'string' && /^https?:\/\/[^\s"'<>`]+\.[^\s"'<>`]+$/i.test(u.trim()) ? u.trim() : null; }
   function extLink(href, label, iconId, cls) {
+    href = safeUrl(href);
+    if (!href) return '';
     return '<a class="' + (cls || 'act') + '" href="' + esc(href) + '" target="_blank" rel="noopener" data-ext>' +
       (iconId ? icon(iconId) : '') + '<span>' + esc(label) + '</span></a>';
   }
@@ -226,7 +234,12 @@
     if (f.reservation && it.reservation !== true) return false;
     if (f.wheelchair && it.wheelchair !== 'yes') return false;
     if (f.fam.size && !Array.from(f.fam).every(function (k) { return famOk(it, k); })) return false;
-    if (f.alcohol !== 'any') { var al = HAL.alcohol(it).value; if (f.alcohol === 'no' ? al !== false : al !== true) return false; }
+    // noconf : sans alcool vérifié par Tayyib ou déclaré par le restaurateur ; no : toutes sources (OpenStreetMap compris)
+    if (f.alcohol !== 'any') {
+      var ai = HAL.alcohol(it);
+      if (f.alcohol === 'noconf') { if (!(ai.value === false && (ai.nature === 'verifie' || ai.nature === 'declare'))) return false; }
+      else if (f.alcohol === 'no' ? ai.value !== false : ai.value !== true) return false;
+    }
     if (f.favOnly && !state.favs.has(it.id)) return false;
     if (f.zone && !(it.lat >= f.zone[0] && it.lat <= f.zone[2] && it.lon >= f.zone[1] && it.lon <= f.zone[3])) return false;
     if (f.openNow) { var s = H.status(it._week, now); if (!s || !s.open) return false; }
@@ -244,7 +257,7 @@
     var RANK = LEVELS;
     if (state.sort === 'distance' && state.userPos) res.sort(function (a, b) { return a._d - b._d; });
     else if (state.sort === 'price') {
-      var pv = function (it) { var pm = it.prixMoyen && typeof it.prixMoyen === 'object' ? it.prixMoyen.v : it.prixMoyen; return typeof pm === 'number' ? pm : { lt15: 10, '15-30': 22, gt30: 40 }[it.price] || 999; };
+      var pv = function (it) { var m = it.prixMoyen && typeof it.prixMoyen === 'object' ? it.prixMoyen : {}; var pm = m.date && (m.src || m.by) ? m.v : null; return typeof pm === 'number' ? pm : { lt15: 10, '15-30': 22, gt30: 40 }[it.price] || 999; };
       res.sort(function (a, b) { return pv(a) - pv(b) || byName(a, b); });
     } else if (state.sort === 'fresh') res.sort(function (a, b) { return String(b.verifie || b.menuDate || '').localeCompare(String(a.verifie || a.menuDate || '')) || byName(a, b); });
     else if (state.sort === 'halal') res.sort(function (a, b) { return RANK.indexOf(a.halal) - RANK.indexOf(b.halal) || byName(a, b); });
@@ -264,7 +277,7 @@
   function syncChips() {
     var f = state.filters;
     var map = { openNow: f.openNow, terrace: f.terrace, takeaway: f.takeaway, delivery: f.delivery,
-      noAlcohol: f.alcohol === 'no', certified: f.levels.size === VERIFIED.length && VERIFIED.every(function (l) { return f.levels.has(l); }), favOnly: f.favOnly };
+      noAlcohol: f.alcohol === 'noconf', certified: f.levels.size === VERIFIED.length && VERIFIED.every(function (l) { return f.levels.has(l); }), favOnly: f.favOnly };
     $all('[data-chip]').forEach(function (b) { b.setAttribute('aria-pressed', map[b.getAttribute('data-chip')] ? 'true' : 'false'); });
     var n = activeFilterCount(), badge = $('#fCount');
     badge.hidden = n === 0;
@@ -312,7 +325,7 @@
   }
   function toggleChip(name) {
     var f = state.filters;
-    if (name === 'noAlcohol') f.alcohol = f.alcohol === 'no' ? 'any' : 'no';
+    if (name === 'noAlcohol') f.alcohol = f.alcohol === 'noconf' ? 'any' : 'noconf';
     else if (name === 'certified') {
       var on = f.levels.size === VERIFIED.length && VERIFIED.every(function (l) { return f.levels.has(l); });
       f.levels = on ? new Set() : new Set(VERIFIED);
@@ -375,7 +388,9 @@
     }
     return '';
   }
-  function adsOn() { return !IS_NATIVE && CFG.ads && configured(CFG.ads.adsenseClient) && configured(CFG.ads.listSlot); }
+  // Publicité : seulement sur le site, configurée ET acceptée dans le bandeau de consentement (consent.js)
+  function adsConsent() { var c = store.get('consent', null); return !!(c && c.v === 1 && c.ads === true); }
+  function adsOn() { return !IS_NATIVE && CFG.ads && configured(CFG.ads.adsenseClient) && configured(CFG.ads.listSlot) && adsConsent(); }
   function adHtml() {
     return '<div class="ad-slot"><small>' + esc(t('ad.label')) + '</small><ins class="adsbygoogle" style="display:block" data-ad-client="' +
       esc(CFG.ads.adsenseClient) + '" data-ad-slot="' + esc(CFG.ads.listSlot) + '" data-ad-format="auto" data-full-width-responsive="true"></ins></div>';
@@ -515,9 +530,10 @@
 
   /* ---------- Favoris ---------- */
   function toggleFav(id) {
-    if (state.favs.has(id)) { state.favs.delete(id); toast(t('toast.favRemoved')); }
-    else { state.favs.add(id); toast(t('toast.favAdded')); }
-    store.set('favs', Array.from(state.favs));
+    var added = !state.favs.has(id);
+    if (added) state.favs.add(id); else state.favs.delete(id);
+    var ok = store.set('favs', Array.from(state.favs));
+    toast(t(added ? 'toast.favAdded' : 'toast.favRemoved') + (ok ? '' : t('toast.notPersisted')));
     $all('[data-fav="' + CSS.escape(id) + '"]').forEach(function (b) {
       var on = state.favs.has(id);
       b.setAttribute('aria-pressed', on);
@@ -602,7 +618,7 @@
         (configured(CFG.googlePlacesKey) ? '<div class="google" id="gRating">' + esc(t('detail.googleLoading')) + '</div>' : '') +
         '<div class="sec"><h3>' + esc(t('detail.halal')) + '</h3><div class="halal-box"><span class="lvl lvl-' + it.halal + '">' + esc(t('level.' + it.halal)) + '</span>' +
           (function () { var ah = HAL.allHalal(it, HAL.todayParis(), null); return ah ? '<strong>' + esc(t('allHalal.' + ah)) + '</strong>' : ''; })() + '<p>' + esc(levelHelp) + '</p>' +
-          (it.src ? '<p>' + esc(t('detail.src')) + ' ' + (/^https?:\/\//.test(it.src) ? extLink(it.src, it.srcName || it.src, null, 'src-link') : esc(it.src)) + '</p>' : '') +
+          (it.src ? '<p>' + esc(t('detail.src')) + ' ' + (safeUrl(it.src) ? extLink(it.src, it.srcName || it.src, null, 'src-link') : esc(it.src)) + '</p>' : '') +
           (it.page ? '<p>' + (IS_NATIVE ? (configured(CFG.siteUrl) ? extLink(CFG.siteUrl + it.page + '#passeport', t('detail.passport'), null, 'src-link') : '')
             : '<a class="src-link" href="' + esc(ROOT + it.page) + '#passeport">' + esc(t('detail.passport')) + '</a>') + '</p>' : '') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('detail.info')) + '</h3><dl class="attrs">' +
@@ -709,7 +725,7 @@
         '<div class="sec"><h3>' + esc(t('filters.family')) + '</h3><p class="hint">' + esc(t('filters.familyHint')) + '</p><div class="opts">' +
           FAMILY.map(function (k) { return optBtn('fam', k, t('fam.' + k), state.items.filter(function (it) { return famOk(it, k); }).length); }).join('') + '</div></div>' +
         '<div class="sec"><h3>' + esc(t('filters.alcohol')) + '</h3><div class="radios" role="radiogroup">' +
-          ['any', 'no', 'yes'].map(function (v) {
+          ['any', 'noconf', 'no', 'yes'].map(function (v) {
             return '<label><input type="radio" name="alcohol" id="alc-' + v + '" value="' + v + '"><span>' + esc(t('alcohol.' + v)) + '</span></label>';
           }).join('') + '</div><p class="hint">' + esc(t('filters.alcoholHint')) + '</p></div>' +
         '<div class="sec"><h3>' + esc(t('filters.level')) + '</h3><div class="opts">' +
@@ -925,7 +941,7 @@
     }
     if (p.get('statut') === 'verifie') VERIFIED.forEach(function (l) { f.levels.add(l); }); else set('statut', 'levels', LEVELS);
     set('prix', 'prices', PRICES); set('cuisine', 'cuisines'); set('type', 'kinds', KINDS); set('famille', 'fam', FAMILY);
-    if (['no', 'yes'].indexOf(p.get('alcool')) !== -1) f.alcohol = p.get('alcool');
+    if (['noconf', 'no', 'yes'].indexOf(p.get('alcool')) !== -1) f.alcohol = p.get('alcool');
     if (p.get('tri') && $('#sort').querySelector('option[value="' + p.get('tri') + '"]:not([disabled])')) { state.sort = p.get('tri'); $('#sort').value = state.sort; }
     applyFilters();
     if (p.get('ouvert') && !state.filters.openNow) toggleChip('openNow');
@@ -937,6 +953,12 @@
   function start() {
     applyTheme();
     applyI18n();
+    var st = store.status();
+    if (st.corrupted.length) storageNotice('corrupted');
+    else if (st.noStore) storageNotice('nostore');
+    else if (!st.available) storageNotice('memory');
+    document.addEventListener('tayyib-consent', function () { renderList(); });
+    store.on(function (type) { if (type === 'corrupted' || (type === 'memory' && !document.getElementById('storeNotice'))) storageNotice(type); });
     bind();
     setView(window.matchMedia('(min-width: 960px)').matches ? 'list' : state.view, true);
     renderList();

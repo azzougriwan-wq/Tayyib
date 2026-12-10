@@ -442,8 +442,20 @@ dialog.sheet:focus { outline: none; }
   .p-nav a[data-count]::after { left: calc(50% + 4px); top: 2px; }
   body.page { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
   /* Un en-tête flouté deviendrait le repère de la barre fixe : fond plein sur mobile */
-  .p-bar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
   .has-bnav .app { height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px)); }
 }
 @media (min-width: 900px) { .bar .p-nav { margin: 0 8px 0 auto; } .bar .p-nav a { min-height: 40px; padding: 0 10px; font-size: 14px; } }
 @media (min-width: 900px) and (max-width: 1180px) { .bar .p-nav a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+
+/* ---------- Stockage indisponible / consentement (V2) ---------- */
+.store-notice { margin: 0; padding: .55rem 1rem; background: var(--surface-2, #f3efe6); color: var(--ink, #1d2622); border-bottom: 1px solid var(--line, #d9d2c3); font-size: .9rem; line-height: 1.4; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; min-height: 24px; }
+.consent { position: fixed; z-index: 1200; left: .75rem; right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); max-width: 34rem; margin: 0 auto;
+  background: var(--surface, #fff); color: var(--ink, #1d2622); border: 1px solid var(--line, #d9d2c3); border-radius: 12px; padding: 1rem 1.1rem; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
+.has-bnav .consent, body.page .consent { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) { .has-bnav .consent, body.page .consent { bottom: 1rem; } }
+.consent h2 { margin: 0 0 .4rem; font-size: 1.05rem; }
+.consent p { margin: 0 0 .6rem; font-size: .92rem; line-height: 1.45; }
+.consent-acts { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.consent-acts .btn { min-height: var(--tap, 44px); justify-content: center; }
+.consent-more { margin: .5rem 0 0 !important; font-size: .85rem !important; }

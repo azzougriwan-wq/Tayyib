@@ -10,7 +10,9 @@ Avertissements : information déclarative sans source, certificat bientôt échu
 import datetime as dt
 import json
 import os
+import re
 import sys
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -23,6 +25,14 @@ PASSPORT = {"certBody", "certRef", "certUntil", "supplier", "docs", "perimetre",
 PERIMETRES = {"integral", "partiel"}
 OFFERS = {"iftar", "suhoor", "buffet", "promo", "menu", "evenement"}
 PRICES = {"lt15", "15-30", "gt30"}
+
+
+def safe_url(u):
+    """Même règle que build_seo.safe_url : http(s) avec un domaine, sans espace ni guillemet."""
+    if not isinstance(u, str) or not re.fullmatch(r"https?://[^\s\"'<>`]+", u.strip(), re.I):
+        return None
+    p = urllib.parse.urlparse(u.strip())
+    return u.strip() if p.netloc and "." in p.netloc else None
 
 
 def is_date(s):
@@ -88,8 +98,17 @@ def check_item(name, it, errors, warnings, today):
         v = pm.get("v") if isinstance(pm, dict) else pm
         if not isinstance(v, (int, float)):
             errors.append("%s : prixMoyen doit être un nombre" % name)
+        if not (isinstance(pm, dict) and is_date(pm.get("date")) and (pm.get("src") or pm.get("by"))):
+            errors.append("%s : prixMoyen sans date ni source ({\"v\": 18, \"date\": \"AAAA-MM-JJ\", \"src\" ou \"by\"}) — il ne serait pas affiché" % name)
     if it.get("price") is not None and it["price"] not in PRICES:
         errors.append("%s : price doit être %s" % (name, ", ".join(sorted(PRICES))))
+    for k in ("website", "menu"):
+        if it.get(k) is not None and not safe_url(it[k]):
+            errors.append("%s : %s « %s » n'est pas une adresse http(s) valide" % (name, k, str(it[k])[:60]))
+    srcs = [("src", it.get("src")), ("menuSrc", it.get("menuSrc"))] + [("offers.src", o.get("src")) for o in it.get("offers") or []]
+    for k, v in srcs:
+        if isinstance(v, str) and re.match(r"\s*[a-z][a-z0-9+.-]*:", v, re.I) and not safe_url(v):
+            errors.append("%s : %s « %s » : seules les adresses http(s) sont acceptées comme lien" % (name, k, v[:60]))
     for o in it.get("offers") or []:
         t = o.get("title") or "?"
         if o.get("type") not in OFFERS:
