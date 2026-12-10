@@ -2379,7 +2379,7 @@ def shortcuts_html(site, sel_pages):
         '<li><a class="sc" href="%s">%s<span>%s</span></a></li>' % (e(site.href(h)), icon(ic), e(l)) for l, h, ic in sc)
 
 
-def decouvrir_page(site, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, guides, events, kind_pages, photos):
+def decouvrir_page(site, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, guides, events, kind_pages, photos, items):
     loc_pages, cuisine_pages = ctx["loc_pages"], ctx["cuisine_pages"]
     loc_count = {k: len(its) for (k, _n), its in by_loc.items()}
     plats = load_data_file("plats.json", {}).get("plats", {})
@@ -2392,9 +2392,8 @@ def decouvrir_page(site, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items
     paris = sorted([k for k in loc_pages if k.startswith("paris-")], key=paris_sort)
     villes = sorted([k for k in loc_pages if not k.startswith("paris-")], key=lambda k: slugify(loc_name[k]))
     shops = [(KINDS[k][1], site.href(path), shop_count(n)) for k, (path, n) in (kind_pages or {}).items()]
-    all_restaurants = {it["id"]: it for its in by_loc.values() for it in its}
     body = tool_head("Découvrir", "Découvrir", "Par cuisine, quartier et budget. Vérifiez le statut halal et la disponibilité des informations avant de choisir.") + \
-        usearch_form(site, fid="d") + coverage_html(site, list(all_restaurants.values())) + """
+        usearch_form(site, fid="d") + coverage_html(site, items) + """
 <section class="p-sec" aria-labelledby="d-plats"><h2 id="d-plats">Par plat</h2><p class="chips">{dish_chips}</p>
 <p><a class="lnk" href="{plats}">Chercher un autre plat</a> · {nplats} plats reconnus, avec leurs synonymes</p></section>
 <section class="p-sec" aria-labelledby="d-monde"><h2 id="d-monde">Cuisines du monde</h2>{monde}</section>
@@ -2839,7 +2838,7 @@ def build(dist, site_url, geo_enabled, budget, cache_path, verification, admin_o
     files["favoris/"] = favoris_page(site)
     files["reglages/"] = reglages_page(site, cuisine_pages)
     files["plus/"] = plus_page(site, kind_pages)
-    files["decouvrir/"] = decouvrir_page(site, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, guides, events, kind_pages, photos)
+    files["decouvrir/"] = decouvrir_page(site, ctx, by_cuisine, by_loc, loc_name, sel_pages, sel_items, guides, events, kind_pages, photos, items)
     sitemap += [("decouvrir/", True), ("plus/", True)]
     for path, (html_, _n) in dish_pages(site, items, cuisine_pages).items():
         files[path] = html_

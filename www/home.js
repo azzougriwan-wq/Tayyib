@@ -63,7 +63,7 @@
       .map(function (c) { return D.short[c] || c; }).join(', ');
     var where = it.addr ? it.addr + (it.loc ? ', ' + it.loc : '') : (it.loc || '');
     var levels = { certification: 'Certification vérifiée', fournisseurs: 'Fournisseurs vérifiés', declare: 'Halal déclaré', partiel: 'Halal partiel', non_verifie: 'Non vérifié', contradictoire: 'Informations contradictoires' };
-    var lv = window.TayyibHalal ? window.TayyibHalal.current(it) : 'non_verifie';
+    var lv = window.TayyibHalal ? window.TayyibHalal.current(it, window.TayyibHalal.todayParis()) : 'non_verifie';
     if (!levels[lv]) lv = 'non_verifie';
     var census = it.recensementDate ? 'Source consultée le ' + it.recensementDate.split('-').reverse().join('/') : 'Recensement documentaire non renseigné';
     return '<li class="card"><a class="card-name" href="' + esc(BASE + it.page) + '">' + esc(it.name) + '</a>' +
