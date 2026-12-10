@@ -90,8 +90,12 @@
       "cuisines": [
         "couscous"
       ],
-      "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/",
-      "srcName": "Le Bonbon"
+      "src": "https://couscoustolbiac.fr/",
+      "srcName": "Site officiel du restaurant",
+      "halal": "non_verifie",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site du bar-restaurant annonce du couscous sur place et à emporter, tous les jours sauf lundi. L'absence de déclaration halal explicite ne permet pas de confirmer le statut ni la présence ou l'absence d'alcool.",
+      "takeaway": true
     },
     "n3390831489": {
       "src": "https://www.lebonbon.fr/paris/les-tops-food-et-drink/restaurants-halal-paris-les-meilleurs-restaurants-halal-a-paris/",
@@ -541,6 +545,384 @@
       "srcName": "Site officiel du restaurateur",
       "recensementDate": "2026-12-10",
       "recensementNote": "La carte mentionne des viandes halal ; le périmètre exact et l'actualité de la carte (mentions anciennes) restent à confirmer. Prix non importés."
+    },
+    "n12999936951": {
+      "halal": "declare",
+      "src": "https://lepachabourget.com/",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site propre à cette adresse revendique un établissement entièrement halal et certifié. Aucun document nominatif ni organisme identifiable consulté.",
+      "city": "Le Bourget",
+      "cp": "93350",
+      "oh": "Mo,We-Su 10:40-23:45; Tu off",
+      "takeaway": true,
+      "delivery": true,
+      "passport": {
+        "perimetre": {
+          "v": "integral",
+          "by": "restaurateur",
+          "src": "https://lepachabourget.com/",
+          "date": "2026-12-10"
+        }
+      },
+      "dishes": [
+        {
+          "name": "Sandwich kebab",
+          "price": 8.5
+        },
+        {
+          "name": "Sandwich duo mixte",
+          "price": 9.5
+        },
+        {
+          "name": "Sandwich chicken",
+          "price": 9
+        },
+        {
+          "name": "Sandwich Adana",
+          "price": 9
+        }
+      ],
+      "menuDate": "2026-12-10",
+      "menuSrc": "https://lepachabourget.com/",
+      "menuBy": "restaurateur",
+      "menuScope": "Prix des sandwichs affichés sur le site de commande, hors éventuels suppléments ou livraison."
+    },
+    "n13319505724": {
+      "halal": "declare",
+      "src": "https://delysnaan.fr/",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site de l'établissement indique des produits halal ; aucun justificatif ni périmètre exhaustif consulté. L'adresse est recoupée par la fiche locale.",
+      "addr": "12 Rue Vicq d'Azir",
+      "cp": "75010",
+      "takeaway": true,
+      "delivery": true,
+      "oh": "Mo-Sa 11:00-23:45; Su 17:15-23:45",
+      "dishes": [
+        {
+          "name": "Menu Cheese naan tandoori",
+          "price": 9.5
+        },
+        {
+          "name": "Menu Cheese naan crispy",
+          "price": 9.5
+        },
+        {
+          "name": "Menu Cheese naan parisien",
+          "price": 9.5
+        },
+        {
+          "name": "Menu Cheese naan effiloché",
+          "price": 12.5
+        }
+      ],
+      "menuDate": "2026-12-10",
+      "menuSrc": "https://delysnaan.fr/",
+      "menuBy": "restaurateur",
+      "menuScope": "Menus affichés sur le site direct de commande. Les prix de livraison peuvent différer."
+    },
+    "n14075014902": {
+      "halal": "declare",
+      "src": "https://www.flatmyburger.fr/restaurant-paris-chatelet",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La page dédiée affirme que toutes les viandes de cette adresse sont halal et annonce une méthode sans électronarcose. Aucun certificat consulté ; autres ingrédients et alcool non établis.",
+      "addr": "Westfield Forum des Halles, 101 Porte Berger, niveau -3",
+      "cp": "75001",
+      "oh": "Mo-Sa 11:30-21:30; Su 12:30-21:30",
+      "takeaway": true,
+      "delivery": true,
+      "dishes": [
+        {
+          "name": "Menu Flat Texas",
+          "price": 12.9
+        },
+        {
+          "name": "Menu FMB",
+          "price": 10.9
+        },
+        {
+          "name": "Menu Kasbah",
+          "price": 12.9
+        }
+      ],
+      "menuDate": "2026-12-10",
+      "menuSrc": "https://www.flatmyburger.fr/restaurant-paris-chatelet",
+      "menuBy": "restaurateur",
+      "menuScope": "Menus burger, frites et boisson affichés pour cette adresse. Ce ne sont pas des prix moyens."
+    },
+    "n10910986023": {
+      "halal": "declare",
+      "src": "https://lasdushawarma.fr/fr",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site de l'adresse présente sa cuisine comme halal, et signale aussi des options halal dans le menu. Le périmètre intégral et les justificatifs ne sont pas établis.",
+      "cp": "75012",
+      "oh": "Mo-Su 11:00-22:30",
+      "takeaway": true,
+      "delivery": true,
+      "terrace": true,
+      "wheelchair": "yes",
+      "family": {
+        "pmr": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://lasdushawarma.fr/fr",
+          "date": "2026-12-10"
+        }
+      }
+    },
+    "n14131684435": {
+      "halal": "declare",
+      "src": "https://lessaveursdebabi.fr/",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site signé par l'équipe mentionne halal dans sa présentation ; le périmètre et les justificatifs sont inconnus. La FAQ annonce 12 € en moyenne par plat, et non par repas.",
+      "cp": "93160",
+      "reservation": false,
+      "terrace": true,
+      "takeaway": true,
+      "delivery": true
+    },
+    "n2065214032": {
+      "halal": "partiel",
+      "src": "https://www.nouillesamala.com/order-online",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La carte de commande présente une marmite de poulet signalée halal et propose également des plats de porc. Périmètre des autres viandes et séparation des préparations non établis.",
+      "cp": "75020",
+      "halalOnly": false,
+      "partielNote": "Marmite de poulet aux vermicelles indiquée halal (14,50 € sur la carte de commande consultée) ; porc au menu. Demander les conditions de préparation.",
+      "passport": {
+        "perimetre": {
+          "v": "partiel",
+          "by": "restaurateur",
+          "src": "https://www.nouillesamala.com/order-online",
+          "date": "2026-12-10"
+        },
+        "nonHalalMeat": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.nouillesamala.com/order-online",
+          "date": "2026-12-10"
+        }
+      },
+      "oh": "Tu-Su 12:00-15:00,19:00-22:30",
+      "reservation": true,
+      "takeaway": true
+    },
+    "n12747680671": {
+      "halal": "non_verifie",
+      "src": "https://piou-piou.fr/certificat-halal/",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La page intitulée certificat halal contient des images documentaires et identifie le 229 rue Saint-Denis. Leur organisme, date, validité et périmètre n'ont pas été lus : aucun statut de certification attribué. Un menu enfant est proposé dans la carte de l'enseigne.",
+      "cp": "75002",
+      "family": {
+        "menuEnfant": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://piou-piou.fr/menu-1/",
+          "date": "2026-12-10"
+        }
+      }
+    },
+    "n4954891340": {
+      "halal": "non_verifie",
+      "src": "https://restauranthelia.fr/",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site identifie Hélia Grands Boulevards au 3 rue Rougemont et présente une cuisine turque. Aucune affirmation halal explicite dans la page consultée ; statut non relevé.",
+      "cp": "75009"
+    },
+    "n11602300069": {
+      "halal": "non_verifie",
+      "src": "https://www.bayside.restaurant/en/",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site identifie cette adresse à Ivry-sur-Seine et publie ses horaires. Pas d'affirmation halal explicite dans la page consultée.",
+      "cp": "94200",
+      "oh": "Mo-Fr 09:00-24:00; Sa 11:00-24:00"
+    },
+    "n13987980058": {
+      "halal": "non_verifie",
+      "src": "https://elfamilia.fr/",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site de commande identifie le 54 avenue Louis Roche à Gennevilliers, avec grillades, couscous et tajines. Aucun périmètre halal explicite ni justificatif consulté.",
+      "cp": "92230"
+    },
+    "n1702570598": {
+      "halal": "non_verifie",
+      "src": "https://cheznicos.fr/",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site identifie une crêperie au 44 rue Mouffetard. Il propose notamment des crêpes jambon-fromage, sans préciser la nature du jambon ni le statut halal. Ne pas présumer un établissement halal.",
+      "addr": "44 Rue Mouffetard",
+      "cp": "75005",
+      "oh": "Mo-Su 10:00-02:00",
+      "takeaway": true,
+      "wheelchair": "yes"
+    },
+    "n599513428": {
+      "halal": "non_verifie",
+      "src": "https://www.caffe-vito.fr/",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site identifie l'adresse du 12 rue des Archives. Le menu est intégré depuis un autre site ; aucune déclaration halal exploitable consultée.",
+      "cp": "75004"
+    },
+    "n6893770636": {
+      "halal": "non_verifie",
+      "src": "https://www.thefork.fr/restaurant/snooze-r825553/menu",
+      "srcName": "TheFork (options signalées et tarifs du restaurant)",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La plateforme identifie des options halal sans établir le périmètre intégral. Le prix moyen de 20 € correspond à entrée/plat ou plat/dessert, hors boissons, calculé sur les prix fournis par le restaurant.",
+      "cp": "75011",
+      "prixMoyen": {
+        "v": 20,
+        "date": "2026-12-10",
+        "src": "https://www.thefork.fr/restaurant/snooze-r825553/menu"
+      },
+      "dishes": [
+        {
+          "name": "Kunafa french toast",
+          "price": 18
+        },
+        {
+          "name": "Banana waffle",
+          "price": 12
+        },
+        {
+          "name": "Mom's pancake platter",
+          "price": 14
+        }
+      ],
+      "menuDate": "2026-12-10",
+      "menuSrc": "https://www.thefork.fr/restaurant/snooze-r825553/menu",
+      "menuBy": "restaurateur",
+      "menuScope": "Prix de brunch affichés sur la plateforme ; tarifs fournis par le restaurant. Le statut halal de chaque plat n'est pas vérifié."
+    },
+    "n11400030055": {
+      "halal": "non_verifie",
+      "src": "https://www.oseafricancuisine.com/",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site de l'enseigne identifie le 14 rue du Rocher à Paris 8e et les services de réservation, retrait et livraison. Les indications halal trouvées pour d'autres succursales ne sont pas transposées à cette adresse.",
+      "cp": "75008",
+      "reservation": true,
+      "takeaway": true,
+      "delivery": true
+    },
+    "n2327299563": {
+      "halal": "partiel",
+      "src": "https://www.restaurantparismilan.fr/",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "La carte du restaurant au 11 rue Elsa Morante indique une salade César halal, mais comprend aussi jambon de pays, charcuterie et vins. Le reste des viandes et la séparation des préparations ne sont pas établis.",
+      "addr": "11 Rue Elsa Morante",
+      "cp": "75013",
+      "halalOnly": false,
+      "partielNote": "Salade César explicitement signalée halal à 14,50 € ; charcuterie et vins à la carte. Confirmer les conditions de préparation.",
+      "passport": {
+        "perimetre": {
+          "v": "partiel",
+          "by": "restaurateur",
+          "src": "https://www.restaurantparismilan.fr/",
+          "date": "2026-12-10"
+        },
+        "alcohol": {
+          "v": true,
+          "by": "restaurateur",
+          "src": "https://www.restaurantparismilan.fr/",
+          "date": "2026-12-10"
+        }
+      }
+    },
+    "n687218546": {
+      "halal": "declare",
+      "src": "https://sabay-oi.fr/",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site du restaurant présente la cuisine et les ingrédients comme intégralement halal et certifiés. Aucun certificat nominatif ni date de validité consulté.",
+      "cp": "94200",
+      "passport": {
+        "perimetre": {
+          "v": "integral",
+          "by": "restaurateur",
+          "src": "https://sabay-oi.fr/",
+          "date": "2026-12-10"
+        }
+      },
+      "dishes": [
+        {
+          "name": "Nems au poulet",
+          "price": 6
+        },
+        {
+          "name": "Rouleaux de printemps",
+          "price": 7.5
+        },
+        {
+          "name": "Beignets de crevettes",
+          "price": 7
+        },
+        {
+          "name": "Phở",
+          "price": 12.9
+        },
+        {
+          "name": "Salade de papaye",
+          "price": 7.5
+        },
+        {
+          "name": "Bœuf séché cambodgien",
+          "price": 15.5
+        }
+      ],
+      "menuDate": "2026-12-10",
+      "menuSrc": "https://sabay-oi.fr/",
+      "menuBy": "restaurateur",
+      "menuScope": "Sélection de prix affichés sur la carte en ligne ; pas de prix moyen par personne."
+    },
+    "n10078448617": {
+      "halal": "non_verifie",
+      "src": "https://pizzeriacordial.fr/",
+      "srcName": "Site officiel du restaurant",
+      "recensementDate": "2026-12-10",
+      "recensementNote": "Le site propose des pizzas et mentionne du jambon sans en préciser la nature. Aucun statut halal explicite ni justificatif trouvé sur la page consultée ; les prix de pizzas ne démontrent pas le halal.",
+      "takeaway": true,
+      "dishes": [
+        {
+          "name": "Margherita",
+          "price": 7.9
+        },
+        {
+          "name": "4 fromages",
+          "price": 7.9
+        },
+        {
+          "name": "Veggie",
+          "price": 7.9
+        },
+        {
+          "name": "Bufala",
+          "price": 8.9
+        },
+        {
+          "name": "Burrata",
+          "price": 8.9
+        },
+        {
+          "name": "Tartufo",
+          "price": 8.9
+        }
+      ],
+      "menuDate": "2026-12-10",
+      "menuSrc": "https://pizzeriacordial.fr/",
+      "menuBy": "restaurateur",
+      "menuScope": "Sélection de prix affichés sur la carte en ligne ; pas de prix moyen par personne."
     }
   },
   "add": [
