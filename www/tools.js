@@ -26,7 +26,7 @@
   })();
   function safeUrl(u) { return typeof u === 'string' && /^https?:\/\/[^\s"'<>`]+\.[^\s"'<>`]+$/i.test(u.trim()) ? u.trim() : null; }
   /* Message exact : jamais « enregistré » si rien ne l'a été */
-  function saved(ok, msg) { toast(ok ? msg : msg + ' pour cette visite seulement : ce navigateur n’enregistre rien'); }
+  function saved(ok, msg) { toast(ok ? msg : msg + ' ' + (store.why ? store.why() : 'pour cette visite seulement : ce navigateur n’enregistre rien')); }
   function norm(s) {
     return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[^a-z0-9]+/g, ' ').trim();

@@ -104,7 +104,7 @@ def check_item(name, it, errors, warnings, today):
         if not isinstance(v, (int, float)):
             errors.append("%s : prixMoyen doit être un nombre" % name)
         if not (isinstance(pm, dict) and is_date(pm.get("date")) and (pm.get("src") or pm.get("by") in ("tayyib", "restaurateur"))):
-            errors.append("%s : prixMoyen sans date ni source ({\"v\": 18, \"date\": \"AAAA-MM-JJ\", \"src\" ou \"by\"}) — il ne serait pas affiché" % name)
+            errors.append("%s : prixMoyen sans date ni source ({\"v\": 18, \"date\": \"AAAA-MM-JJ\", \"src\": lien ou document, ou \"by\": \"tayyib\" | \"restaurateur\"}) — il ne serait pas affiché" % name)
     if it.get("price") is not None and it["price"] not in PRICES:
         errors.append("%s : price doit être %s" % (name, ", ".join(sorted(PRICES))))
     for k in ("website", "menu"):

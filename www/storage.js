@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   var PREFIX = 'tayyib.', mem = {}, listeners = [];
-  var state = { available: false, noStore: false, corrupted: [] };
+  var state = { available: false, noStore: false, corrupted: [], lastFail: null };
 
   function ls() { try { return root.localStorage || null; } catch (e) { return null; } }
   (function probe() {
@@ -37,13 +37,14 @@
   }
   function kind(x) { return x === null ? 'null' : Array.isArray(x) ? 'array' : typeof x; }
   function set(k, v) {
-    if (!persistent()) { mem[k] = v; notify('memory', k); return false; }
+    if (!persistent()) { mem[k] = v; state.lastFail = state.noStore ? 'nostore' : 'memory'; notify('memory', k); return false; }
     try { ls().setItem(PREFIX + k, JSON.stringify(v)); delete mem[k]; return true; } catch (e) {
       mem[k] = v;
       // Valeur trop grosse (quota) : seule cette clé passe en mémoire ; stockage réellement refusé : tout passe en mémoire
       var still = false;
       try { ls().setItem(PREFIX + '__t', '1'); ls().removeItem(PREFIX + '__t'); still = true; } catch (e2) { /* refusé */ }
       if (!still) state.available = false;
+      state.lastFail = still ? 'quota' : 'memory';
       notify(still ? 'quota' : 'memory', k);
       return false;
     }
@@ -60,9 +61,16 @@
   }
   function on(fn) { listeners.push(fn); }
   function notify(type, k) { listeners.forEach(function (fn) { try { fn(type, k); } catch (e) { /* ignoré */ } }); }
-  function status() { return { persistent: persistent(), available: state.available, noStore: state.noStore, corrupted: state.corrupted.slice() }; }
+  function status() { return { persistent: persistent(), available: state.available, noStore: state.noStore, corrupted: state.corrupted.slice(), lastFail: state.lastFail }; }
+  /* Raison exacte du dernier échec d'enregistrement, pour un message juste */
+  var WHY = {
+    quota: 'pour cette visite seulement : l’espace de stockage de ce navigateur est plein (effacez des données dans Réglages)',
+    nostore: 'pour cette visite seulement : mode « ne rien enregistrer » activé dans Réglages',
+    memory: 'pour cette visite seulement : ce navigateur n’enregistre rien'
+  };
+  function why() { return WHY[state.lastFail] || WHY.memory; }
 
-  var api = { get: get, set: set, del: del, wipe: wipe, setNoStore: setNoStore, status: status, on: on, KEYS: KEYS };
+  var api = { get: get, set: set, del: del, wipe: wipe, setNoStore: setNoStore, status: status, on: on, why: why, KEYS: KEYS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TayyibStore = api;
 })(typeof window !== 'undefined' ? window : this);

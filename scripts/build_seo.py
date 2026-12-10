@@ -1034,7 +1034,7 @@ def restaurant_page(site, it, nearby, ctx):
             return "v-limited", "Partiel"
         return "v-unknown", "Non renseigné"
     ptxt, pver, pdate = price_info(it)
-    price_txt = (ptxt + ((" · vérifié le %s" % short_date(pdate)) if pver and pdate else "")) if ptxt else "Non renseigné"
+    price_txt = (ptxt + ((" · relevé le %s" % short_date(pdate)) if pver and pdate else "")) if ptxt else "Non renseigné"
     attrs = [
         (label, yn(it.get(key))) for key, label in (
             ("terrace", "Terrasse"), ("takeaway", "Vente à emporter"), ("delivery", "Livraison"),

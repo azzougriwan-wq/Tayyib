@@ -257,7 +257,7 @@
     var RANK = LEVELS;
     if (state.sort === 'distance' && state.userPos) res.sort(function (a, b) { return a._d - b._d; });
     else if (state.sort === 'price') {
-      var pv = function (it) { var m = it.prixMoyen && typeof it.prixMoyen === 'object' ? it.prixMoyen : {}; var pm = m.date && (m.src || m.by) ? m.v : null; return typeof pm === 'number' ? pm : { lt15: 10, '15-30': 22, gt30: 40 }[it.price] || 999; };
+      var pv = function (it) { var m = it.prixMoyen && typeof it.prixMoyen === 'object' ? it.prixMoyen : {}; var pm = m.date && (m.src || m.by === 'tayyib' || m.by === 'restaurateur') ? m.v : null; return typeof pm === 'number' ? pm : { lt15: 10, '15-30': 22, gt30: 40 }[it.price] || 999; };
       res.sort(function (a, b) { return pv(a) - pv(b) || byName(a, b); });
     } else if (state.sort === 'fresh') res.sort(function (a, b) { return String(b.verifie || b.menuDate || '').localeCompare(String(a.verifie || a.menuDate || '')) || byName(a, b); });
     else if (state.sort === 'halal') res.sort(function (a, b) { return RANK.indexOf(a.halal) - RANK.indexOf(b.halal) || byName(a, b); });
@@ -536,7 +536,7 @@
     var added = !state.favs.has(id);
     if (added) state.favs.add(id); else state.favs.delete(id);
     var ok = store.set('favs', Array.from(state.favs));
-    toast(t(added ? 'toast.favAdded' : 'toast.favRemoved') + (ok ? '' : t('toast.notPersisted')));
+    toast(t(added ? 'toast.favAdded' : 'toast.favRemoved') + (ok ? '' : (state.lang === 'fr' && store.why ? ' ' + store.why() : t('toast.notPersisted'))));
     $all('[data-fav="' + CSS.escape(id) + '"]').forEach(function (b) {
       var on = state.favs.has(id);
       b.setAttribute('aria-pressed', on);
